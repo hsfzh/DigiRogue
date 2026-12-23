@@ -1,3 +1,5 @@
+import {firstAgumon,recordScan} from './individual';
+import type {Stats} from '../content/catalog';
 import {incubate} from './eggs';
 import {enterTrait,traitFor} from './traits';
 import {cap,foeLevel,guardian,wild,zone} from './encounters';
@@ -39,6 +41,7 @@ export interface Run {
   candidate?: Fighter;
   reward:number;
   scanned:boolean;
+  scanReport?:{before?:Stats};
   escaped?:boolean;
   market?:Market;
   inventory?:Record<string,number>;
@@ -53,6 +56,7 @@ export interface Save {
   eggs?:{id:string;wins:number;study?:boolean}[];
   tickets?:number;
   starterTicketsGranted?:boolean;
+  starterIV?:Record<string,Stats>;
   fragments?:number;
   research?:Record<string,number>;
   duplicates?:Record<number,number>;
@@ -68,19 +72,19 @@ export function roll(s:Battle,limit=1) {
   return s.seed/4294967296*limit;
 }
 
-function create(s:Battle,id:string,level:number,instance:number) {
+function create(s:Battle,id:string,level:number,instance:number,registered?:Stats) {
   const iv=()=>Math.floor(roll(s,32));
-  const unit=fighter(id,level,{hp:iv(),attack:iv(),defense:iv(),spAttack:iv(),spDefense:iv(),speed:iv()});
+  const unit=fighter(id,level,registered??{hp:iv(),attack:iv(),defense:iv(),spAttack:iv(),spDefense:iv(),speed:iv()});
   unit.instance=instance;
   return unit;
 }
 
-export function begin(id:string,unlocked:string[],seed:number,latent=false):Run {
+export function begin(id:string,unlocked:string[],seed:number,latent=false,registered?:Stats):Run {
   if (!unlocked.includes(id) || !species(id).starter) throw new Error('잠긴 파트너');
   const battle=training();
   battle.manualReplacement=true;
   battle.seed=seed || 1;
-  battle.player=create(battle,id,5,0);
+  battle.player=create(battle,id,5,0,registered??(id==='agumon'?firstAgumon:undefined));
   battle.player.boss=false;
   battle.player.latent=latent;
   battle.player.trait=traitFor(id,latent);
@@ -173,6 +177,7 @@ export function enter(run:Run) {
   run.active=[b.player.instance];
   run.failures=0;
   run.scanned=false;
+  delete run.scanReport;
   run.phase='전투';
 }
 
@@ -321,6 +326,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
       candidate.hp=Math.ceil(candidate.maxHp/2);
       run.candidate=candidate;
       run.scanned=true;
+      run.scanReport={before:recordScan(save,f.speciesId,f.iv)};
       if (!save.unlocked.includes(f.speciesId)) save.unlocked.push(f.speciesId);
       b.result='승리';
       settle(save);

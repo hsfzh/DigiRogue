@@ -1,0 +1,59 @@
+import {describe,expect,it} from 'vitest';
+import {begin,enter,recruit,takeTurn,type Save} from '../src/battle/tower';
+import {initialProfile} from '../src/ui/runStore';
+import {fighter,training} from '../src/battle/turn';
+import {axes,firstAgumon,recordScan} from '../src/battle/individual';
+import {incubate} from '../src/battle/eggs';
+import {preview} from '../src/battle/evolution';
+import {statsAt,species} from '../src/content/catalog';
+import {ivChart} from '../src/ui/ivChart';
+
+describe('파트너 개체값',()=>{
+  it('아구몬은 전 항목 20에서 시작하며 더 높은 수치만 갱신한다',()=>{
+    const s=initialProfile();
+    expect(Object.values(s.starterIV!.agumon!)).toEqual([20,20,20,20,20,20]);
+    recordScan(s,'agumon',{...firstAgumon,hp:1,speed:31});
+    const iv=s.starterIV!.agumon!;
+    const f=begin('agumon',s.unlocked,3,false,iv).battle.player;
+    expect(f.iv).toEqual({...firstAgumon,speed:31});
+    expect(f.speed).toBe(statsAt(species('agumon').base,iv,5).speed);
+    expect(preview(f,'greymon').iv).toEqual(iv);
+    expect(ivChart(iv)).toContain('스피드 31');
+    expect(initialProfile().starterIV!.agumon!.speed).toBe(20);
+  });
+  it('스캔 개체와 스타팅 최고값을 구분하고 영입 포기 후에도 보존한다',()=>{
+    let s=initialProfile();
+    const first={hp:0,attack:31,defense:6,spAttack:7,spDefense:8,speed:12};
+    const second={hp:10,attack:9,defense:8,spAttack:7,spDefense:1,speed:0};
+    for(const [i,iv] of [first,second].entries()){
+      const r=s.run=begin('agumon',s.unlocked,41);
+      enter(r);
+      if(i)r.battle.playerBench=Array.from({length:3},()=>training().enemy);
+      r.battle.enemy=fighter('patamon',5,iv);
+      r.battle.seed=1;
+      takeTurn(s,'scan');
+      expect(r.scanned).toBe(true);
+      expect(r.battle.enemy.iv).toEqual(iv);
+      if(!i){
+        expect(s.starterIV!.patamon).toEqual(first);
+        expect(r.battle.playerBench[0]!.iv).toEqual(first);
+      }else{
+        expect(r.candidate?.iv).toEqual(second);
+        expect(r.scanReport?.before).toEqual(first);
+        recruit(r,null);
+      }
+      s=initialProfile(JSON.parse(JSON.stringify(s)));
+    }
+    expect(s.starterIV!.patamon).toEqual({...first,hp:10,defense:8});
+  });
+  it('부화와 구버전 해금 기록의 값은 재접속 시 유지된다',()=>{
+    const s:Save=initialProfile({version:1,unlocked:['agumon','tentomon'],eggs:[{id:'patamon',wins:4}]});
+    incubate(s,[]);
+    for(const id of s.unlocked){
+      const values=s.starterIV![id]!;
+      for(const k of axes)expect(values[k]).toBeGreaterThanOrEqual(0);
+      for(const k of axes)expect(values[k]).toBeLessThanOrEqual(31);
+    }
+    expect(initialProfile(structuredClone(s)).starterIV).toEqual(s.starterIV);
+  });
+});

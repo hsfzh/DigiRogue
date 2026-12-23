@@ -1,3 +1,4 @@
+import { migrateStarters } from '../battle/individual';
 import type { Save } from '../battle/tower';
 
 let database: Promise<IDBDatabase> | undefined;
@@ -12,6 +13,7 @@ async function open() {
 }
 
 export function initialProfile(profile:Save={version:1,unlocked:['agumon']}):Save {
+  migrateStarters(profile);
   if(profile.starterTicketsGranted)return profile;
   return {...profile,tickets:(profile.tickets??0)+20,starterTicketsGranted:true};
 }
@@ -40,7 +42,7 @@ export async function progress(save?:Save):Promise<Save> {
       const request=store.get('profile');
       request.onsuccess=()=>{
         profile=initialProfile(request.result);
-        if(!request.result?.starterTicketsGranted)store.put(profile,'profile');
+        store.put(profile,'profile');
       };
     }
     tx.oncomplete=()=>resolve(profile);

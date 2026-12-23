@@ -1,3 +1,4 @@
+import {registerStarter} from './individual';
 import data from '../../data/game.json';
 import { species } from '../content/catalog';
 import type { Save } from './tower';
@@ -66,6 +67,7 @@ export function incubate(save:Save,report:string[]){
     let result:string;
     if(!save.unlocked.includes(egg.id)){
       save.unlocked.push(egg.id);
+      registerStarter(save,egg.id);
       result=species(egg.id).name+' · 신규 해금';
     }else result=addPoint(save,egg.id);
     if(!egg.study && !save.owned?.includes(egg.id))(save.owned??=[]).push(egg.id);

@@ -1,3 +1,5 @@
+import {axes,labels} from '../battle/individual';
+import {ivChart} from './ivChart';
 import {icons,defaultGear,defaultItem} from '../content/items';
 import {dispenser,eggArt,reveal} from './eggDraw';
 import {spriteUrl} from '../content/sprites';
@@ -215,7 +217,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const unlocked=new Set(save.unlocked);
     const list=[...starters].sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
       || Number(b.id==='agumon')-Number(a.id==='agumon'));
-    show(`<header><button id="back">◀ 뒤로</button><h1>시작 파트너 선택</h1>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
+    show(`<header><button id="back">◀ 뒤로</button><h1>시작 파트너 선택</h1><button id="iv">C 개체값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
       <div class="pick-wrap"><div class="roster box"><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
         const locked=!unlocked.has(f.id);
         return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}>
@@ -223,6 +225,20 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       }).join('')}</div></div><div class="bio box"></div></div>`);
     on('#back',start);
     on('#eggs',()=>nursery(pick));
+    on('#iv',()=>{
+      const iv=save.starterIV![selected]!;
+      const pop=document.createElement('dialog');
+      pop.className='iv-dialog';
+      pop.innerHTML=`<div class="box iv-panel">${ivChart(iv)}
+        <div class="iv-info"><h2>${species(selected).name}</h2>
+        <div class="portrait">${art(selected)}</div><b>스타팅 개체값</b>
+        <p>각 항목 최대 31<br>스캔으로 최고값 갱신</p>
+        <button id="iv-close" autofocus>C 닫기</button></div></div>`;
+      sheet.append(pop);
+      pop.addEventListener('close',()=>pop.remove(),{once:true});
+      on('#iv-close',()=>pop.close());
+      pop.showModal();
+    });
     sheet.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>b.onclick=()=>{
       one('[aria-pressed=true]').setAttribute('aria-pressed','false');
       selected=b.dataset.id!;
@@ -247,7 +263,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <button class="go" id="pick">파트너 선택</button>`;
     on('#trait',()=>details(!latent));
     on('#pick',()=>void update(next=>{
-      next.run=begin(selected,next.unlocked,crypto.getRandomValues(new Uint32Array(1))[0]!,latent);
+      next.run=begin(selected,next.unlocked,crypto.getRandomValues(new Uint32Array(1))[0]!,latent,next.starterIV![selected]);
     }));
   }
 
@@ -553,6 +569,20 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   async function render() {
     cleanup();
     const r=save.run!;
+    if(r.scanReport){
+      const {before}=r.scanReport;
+      const f=r.battle.enemy;
+      const best=save.starterIV![f.speciesId]!;
+      const changed=axes.filter(k=>before && best[k]>before[k]);
+      const updates=before?changed.map(k=>labels[k]+' '+before[k]+' → '+best[k]).join('<br>')||'기존 최고값 유지':'스타팅 개체값 신규 등록';
+      show(`<div class="box iv-panel">${ivChart(f.iv)}
+        <div class="iv-info"><h2>스캔 성공</h2><b>${f.name} · Lv.${f.level}</b>
+        <p>그래프는 스캔한 개체의 값이야.</p>
+        <strong>스타팅 기록</strong><p>${updates}</p>
+        <button id="cancel" class="go" autofocus>${r.phase==='영입'?'영입 선택':'확인'}</button></div></div>`,'dialog');
+      on('#cancel',()=>void update(next=>{delete next.run!.scanReport;}));
+      return;
+    }
     if (r.phase==='영입') {
       const size=members(r.battle).length;
       if (size===4) return recruitment();
@@ -599,6 +629,15 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   }
   window.addEventListener('keydown',e=>{
     if (busy || e.repeat) return;
+    if(!sheet.hidden&&sheet.querySelector('#iv')){
+      const pop=sheet.querySelector<HTMLDialogElement>('.iv-dialog');
+      if(e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+        e.preventDefault();
+        if(pop)pop.close();else one('#iv').click();
+        return;
+      }
+      if(pop)return;
+    }
     if(!sheet.hidden&&sheet.classList.contains('market')){
       marketKeys?.(e);
     }
