@@ -1,10 +1,11 @@
+import {effectivePower} from '../battle/rules';
 import { canEscape, canScan, type Run, type Input } from '../battle/tower';
 import { type Fighter } from '../battle/rules';
 import { choices, resolveTurn, training, type Action } from '../battle/turn';
 import { move } from '../content/catalog';
 import { customBattle } from './battleSetup';
 import { names, stages } from '../battle/stages';
-import { accuracy, currentMove, previewFactor } from '../battle/power';
+import { accuracy, currentMove, fixedDamage, previewFactor } from '../battle/power';
 import { badge } from './icons';
 import '../styles/training.css';
 import { battlePanel, moveTags } from './battleArt';
@@ -44,7 +45,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   const run = live?.run ?? { floor: 1, bits: 100 };
   hud.innerHTML = `<span id="turn"></span>
     <div class="run-info">
-      <span id="floor">${run.floor}층</span>
+      <span id="floor">${live?.run.battle.enemy.boss?run.floor===100?'최종전 · ':'수호자 · ':live?.run.elite?'엘리트 · ':''}${run.floor}층</span>
       <span id="bits">${run.bits.toLocaleString("ko-KR")}비트</span>
       <button id="speed" type="button"></button>
     </div>
@@ -90,8 +91,12 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     const toggle=parent.querySelector('#explain');
     if(toggle)toggle.textContent=help?'C 닫기':'C 설명';
     if(!tip.hidden){
-      const m=move(selected);
-      tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+m.description;
+      const m=currentMove(battle,battle.player,battle.enemy,selected);
+      const power=fixedDamage(m.id)?m.power:effectivePower(battle.player,m);
+      const description=power>m.power
+        ?m.description.replace('위력 '+m.power,'기본 위력 '+m.power+' → 자속 '+power)
+        :m.description;
+      tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+description;
     }
   }
   function rootMenu(){
@@ -148,9 +153,10 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     const type = id === 165 ? '무타입' : skill.type;
     const tags = import.meta.env.DEV ? moveTags(type, skill.category)
       : `<span class="type" data-fire="${type === '불꽃'}">${type}</span>${badge(skill.category)}`;
+    const power=fixedDamage(id)?skill.power:effectivePower(battle.player,skill);
     details.innerHTML = `<div class="tags">${tags}</div>
       <div>PP <b>${id === 165 ? '—' : slot?.pp + '/' + skill.pp}</b></div>
-      <div>위력 <b>${skill.power > 0 ? skill.power : '—'}</b></div>
+      <div>위력 <b class="${power>skill.power?'stab':''}">${power>0?power:'—'}</b></div>
       <div>명중률 <b>${chance < 0 ? 100 : Math.min(100,Math.ceil(chance))}</b></div>`;
   }
 

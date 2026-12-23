@@ -42,8 +42,8 @@ describe('전투 보상 및 상점',()=>{
     expect(r.phase).toBe('전투');
     expect(r.battle.player.hp).toBeGreaterThan(0);
     const last=clear();
-    last.floor=8;claim(last,0);advance(last);
-    expect(last.floor).toBe(8);
+    last.floor=100;claim(last,0);advance(last);
+    expect(last.floor).toBe(100);
     expect(last.market).toBeUndefined();
   });
   it('일반전 등급 구간과 후보 중복, 추가 슬롯을 검사한다',()=>{

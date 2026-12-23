@@ -131,3 +131,23 @@
 .bag-grid button {min-height:6cqw}
 .bag-grid img {float:left;width:5cqw;height:5cqw}
 .bag-grid small {display:block;color:#ffe59d}
+
+.tower .station {width:90cqw;max-height:50cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.station-body {overflow:auto;overscroll-behavior:contain;padding:.6cqw;display:flex;flex-direction:column;gap:1.3cqw;font-size:1.82cqw;line-height:1.5}
+.station-body>* {flex-shrink:0}
+.station .tabs,.transform {display:flex;align-items:center;justify-content:center;gap:1.1cqw}
+.station .tabs button {flex:1;min-height:4.8cqw;font-size:1.75cqw;padding:.8cqw}
+.station .tabs .room {height:14cqw;font-size:2.5cqw}
+.station .station-grid {display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw}
+.station .station-grid button {min-height:6cqw;text-align:left}
+.station .supplies {grid-template-columns:repeat(3,1fr)}
+.station .product {font-size:1.48cqw;padding:.6cqw}
+.product img {width:4.6cqw;height:4.6cqw;float:left}
+.station small {display:block;color:#a7d8fc;font-size:1.49cqw;line-height:1.48}
+.station .route {display:flex;align-items:center;gap:1cqw;padding:.4cqw}
+.station .route .portrait {width:8cqw;height:8cqw}
+.station .route span {display:block;font-size:1.45cqw;color:#ffde8e}
+.station button:disabled {opacity:.64}
+.station .stats {display:grid;grid-template-columns:repeat(3,1fr);background:#0a1930;color:#b5eaff;padding:1cqw}
+.market #ev.ready {color:#95ff99}
+.market .actions button {padding:.9cqw 1cqw;font-size:2cqw}

@@ -1,0 +1,187 @@
+import {describe,it,expect} from 'vitest';
+import data from '../data/game.json';
+import {species,move} from '../src/content/catalog';
+import {begin,enter,advance,canEscape,canScan,takeTurn,prepare,roll,type Save} from '../src/battle/tower';
+import {fighter,choices} from '../src/battle/turn';
+import {cap,guardian,wild,wildStage,foeLevel} from '../src/battle/encounters';
+import {evolve,options,unlockRoutes,setMove} from '../src/battle/evolution';
+import {claim,grant,learnedMoves,team} from '../src/battle/loot';
+import {visit,leave,rest,chooseEvent,specialBuy,research} from '../src/battle/rooms';
+import {previewFactor,calculate} from '../src/battle/power';
+import {effectivePower} from '../src/battle/rules';
+
+function setup(id='agumon',level=5) {
+  const r=begin('agumon',['agumon'],42);
+  const save:Save={version:1,run:r,unlocked:['agumon']};
+  r.battle.player=fighter(id,level,r.battle.player.iv);
+  r.phase='정비';prepare(r);
+  return {r,save,b:r.battle};
+}
+describe('100층 타워',()=>{
+  it('1층부터 100층까지 저장 복원, 수호자 10전, 완전 회복, 마지막 정산과 중복 방지',()=>{
+    let save:Save={version:1,run:begin('agumon',['agumon'],42),unlocked:['agumon']};
+    enter(save.run!);
+    let bosses=0;
+    for(let floor=1;floor<=100;floor++){
+      save=JSON.parse(JSON.stringify(save));
+      const r=save.run!;
+      expect(r.floor).toBe(floor);
+      if(r.phase==='선택'){
+        if(floor%10===9){
+          visit(r,'안전 거점');
+          rest(r,-1);expect(()=>rest(r,-1)).toThrow();leave(r);continue;
+        }
+        visit(r,floor%10===5?'엘리트':'일반전');
+      }
+      expect(r.phase).toBe('전투');
+      const b=r.battle,g=b.enemy;
+      expect(b.levelCap).toBe(cap(floor));
+      expect(g.boss).toBe(floor%10===0);
+      expect(species(g.speciesId).stage).toBeLessThan(4);
+      if(g.boss){
+        bosses++;
+        expect(g.speciesId).toBe(r.guardians![floor]);
+        expect(species(g.speciesId).stage).toBe(floor<=20?1:floor<=40?2:3);
+        expect(canScan(r)||canEscape(r)).toBe(false);
+        const normal=fighter(g.speciesId,g.level,g.iv);
+        expect(g.maxHp).toBe(Math.floor(normal.maxHp*1.25));
+        expect(g.speed).toBe(Math.floor(normal.speed*110/100));
+        b.player.slots=[{id:12,pp:1}];
+        expect(choices(b.player,b)).not.toContain(12);
+        if(floor===100)expect(g).toMatchObject({speciesId:'armagemon',level:100});
+      }
+      // 전투 난이도와 분리해 매 층 승리 및 정산 경로를 검증한다.
+      b.player.slots=[{id:129,pp:5}];g.type='노말';g.hp=1;g.slots=[{id:150,pp:1}];
+      takeTurn(save,129);
+      if(g.boss){
+        expect(r.battle.player.hp).toBe(r.battle.player.maxHp);
+        expect(r.battle.player.slots[0]!.pp).toBe(move(129).pp);
+        expect(r.reward).toBe(Math.floor((100+15*(floor/10))*(100+15*(r.inventory?.['데이터 압축']??0))/100));
+        if(floor<100)expect(r.market!.cards.some(c=>c.rank>=2)).toBe(true);
+      }
+      if(floor===100){
+        expect(r.phase).toBe('클리어');
+        expect(r.market).toBeUndefined();
+        expect(r.chips).toBe(2);
+        expect(()=>takeTurn(save,129)).toThrow();
+        expect(save.clears).toHaveLength(1);break;
+      }
+      expect(r.market).toBeDefined();
+      claim(r,0);advance(r);
+    }
+    expect(bosses).toBe(10);
+  });
+  it('야생 상한, 계열, 전용 종과 시드별 수호자 선택을 검증한다',()=>{
+    const {b}=setup();
+    const excluded=new Set(data.species.flatMap(s=>s.links.filter(l=>l.partner).map(l=>l.id)));
+    for(let floor=1;floor<100;floor++){
+      for(let i=0;i<30;i++){
+        const path=wild(floor,new Set(),()=>roll(b));
+        const id=path.at(-1)!;
+        expect(species(path[0]!).stage).toBe(0);
+        expect(excluded.has(id)||id.startsWith('imperialdramon-')||species(id).boss).toBe(false);
+        expect([wildStage(floor,0),wildStage(floor,.999)]).toContain(species(id).stage);
+      }
+    }
+    expect([20,21,41,71,91].map(n=>wildStage(n,.5))).toEqual([0,1,2,2,3]);
+    expect(guardian(10,()=>0)).not.toBe(guardian(10,()=>.99));
+    expect(foeLevel(100,()=>0)).toBe(100);
+    expect(foeLevel(10,()=>.5)).toBe(7);
+    expect(foeLevel(35,()=>.5,true)).toBe(foeLevel(35,()=>.5)+2);
+  });
+  it('사건, 보물, 특별 상점, 연구소와 침식된 방',()=>{
+    const {r}=setup();
+    r.floor=2;advance(r);visit(r,'사건');chooseEvent(r,2);expect(r.floor).toBe(4);
+    r.phase='정비';r.floor=6;advance(r);visit(r,'보물');expect(r.bits).toBe(200);
+    leave(r);expect(r.floor).toBe(8);
+    r.phase='정비';advance(r);visit(r,'안전 거점');r.bits=1000;
+    specialBuy(r,0);expect(r.cores).toBe(2);
+    expect(()=>specialBuy(r,0)).toThrow();
+    grant(r,'파워',1);research(r,'파워');const key=r.lab!.choices[0]!;
+    research(r,'파워',key);expect(r.inventory![key]).toBe(1);
+    expect(()=>research(r,'파워')).toThrow();
+    leave(r);expect(r.battle.enemy.boss).toBe(true);
+    r.phase='정비';r.floor=16;advance(r);visit(r,'침식된 방');
+    expect(r.elite).toBe(true);expect(r.battle.player.hp).toBeLessThan(r.battle.player.maxHp);
+  });
+});
+describe('진화 및 조그레스',()=>{
+  it('레벨 15·32·55와 단계 건너뛰기, 추가 공개, 코어 보존',()=>{
+    for(const [id,lv] of [['agumon',15],['greymon',32],['metalgreymon',55],['ukkomon',55]] as const){
+      const {r,b}=setup(id,lv-1);
+      expect(options(r,b.player).every(o=>o.reason)).toBe(true);
+      b.player.level++;prepare(r);
+      const rows=options(r,b.player);
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows.filter(o=>!o.reason).length).toBe(Math.ceil(rows.length/2));
+    }
+    const {r,b}=setup('agumon',15);
+    const open=()=>options(r,b.player).filter(o=>!o.reason);
+    expect(open()).toHaveLength(3);b.player.level=16;expect(open()).toHaveLength(3);
+    grant(r,'진화 가속',1);expect(open()).toHaveLength(4);
+    unlockRoutes(r,0);expect(open()).toHaveLength(6);
+    expect(()=>unlockRoutes(r,0)).toThrow();
+    expect(r.cores).toBe(0);
+    const copy=structuredClone(r);prepare(copy);
+    expect(options(copy,copy.battle.player)).toEqual(open());
+  });
+  it('일반 진화 시 체력 비율, 경험치, 장비와 기존 기술 PP를 보존한다',()=>{
+    const {r,b,save}=setup('agumon',15),f=b.player;
+    f.hp=7;f.slots[0]!.pp=1;f.plugins=['파워'];
+    const old=structuredClone(f);
+    unlockRoutes(r,0);evolve(save,0,'greymon');
+    expect(f.hp).toBe(Math.ceil(f.maxHp*7/old.maxHp));
+    expect(f).toMatchObject({experience:old.experience,iv:old.iv,slots:old.slots,plugins:old.plugins,history:['agumon','greymon']});
+    const fresh=learnedMoves(f).find(t=>!f.slots.some(k=>k.id===t.id))!;
+    setMove(r,0,0,fresh.id);setMove(r,0,0,old.slots[0]!.id);
+    expect(f.slots[0]!.pp).toBe(1);
+    expect(save.owned).toContain('greymon');
+  });
+  it('17종 조그레스의 모든 31개 방향에서 정확한 파트너와 칩을 검사한다',()=>{
+    const results=new Set<string>();let total=0;
+    for(const row of data.species)for(const l of row.links){
+      if(!l.partner)continue;
+      total++;results.add(l.id);
+      const {save,r,b}=setup(row.id);
+      const partner={...fighter(l.partner,5,b.player.iv),instance:2,hp:0};
+      b.playerBench=[structuredClone(partner)];
+      expect(()=>evolve(save,0,l.id,2)).toThrow();
+      r.chips=1;expect(()=>evolve(save,0,l.id,3)).toThrow();
+      evolve(save,0,l.id,2);
+      expect(r.chips).toBe(0);
+      expect(b.player.speciesId).toBe(l.id);
+      expect(team(r)[1]).toEqual(partner);
+      expect(r.jogress![0]).toMatchObject({partner:2,mate:l.partner});
+    }
+    expect(results.size).toBe(17);expect(total).toBe(31);
+  });
+  it('황제드라몬 모드 체인지는 단방향이고 칩이 필요 없다',()=>{
+    const {save,b,r}=setup('imperialdramon-dragon-mode');
+    evolve(save,0,'imperialdramon-fighter-mode');
+    expect(()=>evolve(save,0,'imperialdramon-dragon-mode')).toThrow();
+    expect(r.chips).toBe(0);expect(b.player.speciesId).toBe('imperialdramon-fighter-mode');
+  });
+  it('진화 기술을 재장착해도 PP가 복구되지 않는다',()=>{
+    const {r,b,save}=setup('agumon',15);
+    unlockRoutes(r,0);
+    evolve(save,0,'greymon');
+    const f=b.player;
+    const t=learnedMoves(f).find(k=>!f.slots.some(s=>s.id===k.id))!;
+    const old=f.slots[0]!.id;
+    setMove(r,0,0,t.id);
+    f.slots[0]!.pp=0;
+    setMove(r,0,0,old);
+    setMove(r,0,0,t.id);
+    expect(f.slots[0]!.pp).toBe(0);
+  });
+  it('자속은 위력만 바꾸며 피해 배율은 두 상성만 적용한다',()=>{
+    const {b}=setup('agumon',40);
+    const m={...move(52),power:100};
+    b.enemy.attribute='바이러스';b.enemy.type='얼음';b.enemy.spDefense=b.player.spAttack;
+    expect(effectivePower(b.player,m)).toBe(125);
+    expect(previewFactor(b,b.player,b.enemy,m)).toBe(3);
+    expect(calculate(b,b.player,b.enemy,m,()=>0,100)).toBe(141);
+    b.enemy.attribute='데이터';b.enemy.type='물';
+    expect(previewFactor(b,b.player,b.enemy,m)).toBe(.375);
+  });
+});

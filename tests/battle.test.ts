@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { finalBoss, move, species, statsAt } from '../src/content/catalog';
-import { damage, firstSide, hits, multiplier } from '../src/battle/rules';
+import { damage, effectivePower, firstSide, hits, multiplier } from '../src/battle/rules';
 import { choices, chooseEnemy, resolveTurn, training } from '../src/battle/turn';
 
 describe('기획서 3장과 종별 데이터', () => {
@@ -22,12 +22,12 @@ describe('기획서 3장과 종별 데이터', () => {
 
 describe('기획서 4.2절 피해 검산표', () => {
   it.each([
-    ['불꽃', '불꽃', '바이러스', '얼음', 228],
-    ['불꽃', '불꽃', '바이러스', '물', 57],
-    ['불꽃', '전기', '바이러스', '물', 152],
+    ['불꽃', '불꽃', '바이러스', '얼음', 141],
+    ['불꽃', '불꽃', '바이러스', '물', 35],
+    ['불꽃', '전기', '바이러스', '물', 114],
     ['불꽃', '전기', '바이러스', '땅', 0],
     ['전기', '전기', '바이러스', '땅', 0],
-    ['불꽃', '물', '데이터', '풀', 9],
+    ['불꽃', '물', '데이터', '풀', 14],
   ] as const)('%s의 %s → %s %s = %i', (type, attack, attribute, defense, expected) => {
     const { player, enemy } = training();
     const a = { ...player, type, level: 40, attack: 100 };
@@ -110,9 +110,10 @@ function trainingWithSpeed(speed: number) {
 }
 
 
-it('선택한 기술의 배율은 속성·타입·자속을 반영하고 변화기는 구분한다', () => {
+it('선택한 기술의 배율은 속성·타입을 반영하고 변화기는 구분한다', () => {
   const { player, enemy } = training();
-  expect(multiplier(player, enemy, move(52))).toBe(1.5);
+  expect(effectivePower(player,move(52))).toBe(50);
+  expect(multiplier(player, enemy, move(52))).toBe(1);
   expect(multiplier(player, enemy, move(10))).toBe(1);
   expect(multiplier(player, enemy, move(43))).toBeNull();
   enemy.type = '바위';
@@ -122,5 +123,5 @@ it('선택한 기술의 배율은 속성·타입·자속을 반영하고 변화�
   expect(multiplier(player, enemy, move(165))).toBe(1);
   enemy.type = '얼음';
   enemy.attribute = '바이러스';
-  expect(multiplier(player, enemy, move(52))).toBe(6);
+  expect(multiplier(player, enemy, move(52))).toBe(3);
 });

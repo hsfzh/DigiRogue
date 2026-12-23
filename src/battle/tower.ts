@@ -1,4 +1,6 @@
-import { amount,count,grant,market,rebuild,scanners,use,reroll,type Scanner,type Market } from './loot';
+import {cap,foeLevel,guardian,wild,zone} from './encounters';
+import {prepareRoutes} from './evolution';
+import { gearPool,amount,count,grant,market,rebuild,scanners,use,reroll,type Scanner,type Market } from './loot';
 import data from '../../data/game.json';
 import { move, species } from '../content/catalog';
 import { calculate } from '../battle/power';
@@ -7,10 +9,22 @@ import type { Fighter } from '../battle/rules';
 
 export const starters = data.species.filter(f=>f.starter);
 const forestWild = data.species.filter(f=>f.stage===0 && !f.boss);
-export const lastFloor = 8;
+export const lastFloor = 100;
+export type Room='일반전'|'엘리트'|'특별 상점'|'사건'|'보물'|'침식된 방'|'안전 거점';
 export interface Run {
   battle: Battle;
-  phase: '준비'|'전투'|'영입'|'정비'|'패배';
+  phase: '준비'|'전투'|'영입'|'정비'|'패배'|'선택'|'거점'|'클리어';
+  starter?:string;
+  guardians?:Record<number,string>;
+  schedule?:boolean;
+  elite?:boolean;
+  room?:Room;
+  special?:string[];
+  rested?:boolean;
+  event?:number;
+  exchanged?:boolean;
+  lab?:{key:string;choices:string[]};
+  jogress?:{instance:number;partner:number;from:string;to:string;mate:string}[];
   rate?:1|2;
   floor:number;
   bits:number;
@@ -32,11 +46,14 @@ export interface Run {
 export interface Save {
   version:1;
   unlocked:string[];
+  owned?:string[];
+  clears?:{starter:string;party:string[];bits:number}[];
+  eggs?:{id:string;wins:number}[];
   run?:Run;
 }
 export const members=(s:Battle)=>[s.player,...s.playerBench];
 
-function roll(s:Battle,limit=1) {
+export function roll(s:Battle,limit=1) {
   let x=s.seed || 1;
   x^=x<<13; x^=x>>>17; x^=x<<5;
   s.seed=x>>>0;
@@ -58,12 +75,12 @@ export function begin(id:string,unlocked:string[],seed:number):Run {
   battle.player=create(battle,id,5,0);
   battle.player.boss=false;
   battle.levelCap=12;
-  return {battle,phase:'준비',floor:1,bits:100,scans:3,failures:0,patches:2,cores:1,chips:0,
+  return {battle,starter:id,schedule:roll(battle)<.5,guardians:{10:guardian(10,()=>roll(battle))},phase:'준비',floor:1,bits:100,scans:3,failures:0,patches:2,cores:1,chips:0,
     active:[],reward:0,scanned:false};
 }
 
 export function lead(run:Run,index:number) {
-  if (!['준비','정비'].includes(run.phase)) throw new Error('정비 중에만 선발을 정할 수 있다');
+  if (!['준비','정비','거점'].includes(run.phase)) throw new Error('정비 중에만 선발을 정할 수 있다');
   const b=run.battle;
   const next=b.playerBench[index];
   if (!next?.hp) throw new Error('선발 불가');
@@ -75,7 +92,21 @@ export function advance(run:Run) {
   if(run.phase!=='정비'||run.market) throw new Error('진행할 수 없는 상태');
   if(run.floor===lastFloor) return;
   if(!run.battle.player.hp) lead(run,run.battle.playerBench.findIndex(f=>f.hp>0));
+  const next=run.floor+1;
+  if([3,5,7,9].includes(next%10)){
+    run.floor=next;
+    run.phase='선택';
+    run.room=undefined;
+    run.elite=false;
+    run.rested=false;run.exchanged=false;delete run.lab;
+    if(next%10===9)run.room='안전 거점';
+    return;
+  }
   enter(run);
+}
+
+export function prepare(run:Run){
+  prepareRoutes(run,()=>roll(run.battle));
 }
 
 export function enter(run:Run) {
@@ -83,19 +114,23 @@ export function enter(run:Run) {
   run.escaped=false;
   for(const f of members(run.battle)) f.sync=!!count(run,'동기화');
   if (run.phase==='정비' && run.floor<lastFloor) run.floor++;
-  else if (run.phase!=='준비') throw new Error('입장할 수 없는 층');
+  else if (run.phase!=='준비'&&run.phase!=='선택') throw new Error('입장할 수 없는 층');
   const b=run.battle;
   if (!b.player.hp) throw new Error('선발을 선택해 주세요');
   const floor=run.floor;
-  const d=10/floor;
-  let noise=0;
-  for (let i=0;i<Math.ceil(d);i++) noise+=roll(b);
-  const level=Math.max(1,Math.round(1+floor/2+(floor/25)**2+noise/d));
+  const random=()=>roll(b);
+  const boss=floor%10===0;
+  run.elite=run.phase==='선택'&&(run.room==='엘리트'||run.room==='침식된 방');
+  if(run.phase!=='선택')delete run.room;
+  b.levelCap=cap(floor);
+  const end=zone(floor)*10;
+  (run.guardians??={})[end]??=guardian(end,random);
+  const level=foeLevel(floor,random,run.elite);
   Object.assign(b,{field:{},pending:{},terrain:'',weather:'',bonus:0,last:0,turn:1,result:'진행'});
   const owned=new Set(members(b).map(f=>f.speciesId));
-  let pool=forestWild;
+  let history:string[];
   if (floor===1) {
-    pool=forestWild.filter(row=>{
+    const pool=forestWild.filter(row=>{
       if (owned.has(row.id)) return false;
       const target=fighter(row.id,level,b.player.iv);
       return b.player.slots.some(({id,pp})=>{
@@ -106,11 +141,20 @@ export function enter(run:Run) {
         return calculate(b,b.player,target,m,()=>0,85)>0;
       });
     });
-  } else if (floor===2) pool=forestWild.filter(f=>!owned.has(f.id));
-  else if (roll(b)<.5) pool=forestWild.filter(f=>['agumon','palmon'].includes(f.id));
-  if (!pool.length) throw new Error('첫 조우에 유효한 공격 기술이 없습니다.');
-  const foe=pool[Math.floor(roll(b,pool.length))]!;
-  b.enemy=create(b,foe.id,level,floor);
+    if(!pool.length)throw new Error('첫 조우에 유효한 공격 기술이 없습니다.');
+    history=[pool[Math.floor(roll(b,pool.length))]!.id];
+  } else if(boss)history=[run.guardians[end]!];
+  else history=wild(floor,new Set(members(b).map(f=>f.history?.[0]??f.speciesId)),random,run.elite);
+  const enemy=create(b,history.at(-1)!,level,floor);
+  enemy.history=history;
+  enemy.boss=boss;
+  if(boss||run.elite){
+    enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*(boss?125:140)/100);
+    for(const key of ['attack','spAttack','defense','spDefense','speed'] as const){
+      if(boss||key==='attack'||key==='spAttack')enemy.initial[key]=enemy[key]=Math.floor(enemy[key]*110/100);
+    }
+  }
+  b.enemy=enemy;
   run.active=[b.player.instance];
   run.failures=0;
   run.scanned=false;
@@ -132,11 +176,13 @@ const partyXpBonuses:Record<string,number>={
   '경험치 공유':20,'경험치 부적':25,'고급 경험치 부적':60,'황금 경험치 부적':100
 };
 
-function settle(run:Run) {
+function settle(save:Save) {
+  const run=save.run!;
   const s=run.battle;
   const eligible=members(s).filter(f=>f.hp&&f.level<s.levelCap);
   const cooperation=run.active.length>1?count(run,'협동 학습'):0;
-  const source=13*s.enemy.level+1;
+  const base=run.floor===100?450:[65,150,230,300][species(s.enemy.speciesId).stage]!;
+  const source=base*s.enemy.level/5+1;
   const shares=eligible.map(f=>{
     const bonus=run.active.includes(f.instance)?cooperation:0;
     let xp=source*(100+20*bonus)/100;
@@ -163,17 +209,49 @@ function settle(run:Run) {
     const unit=rebuild(f,level);
     unit.experience=exp;
     if(f.status==='맹독')unit.counter=0;
-    if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*(10+4*count(run,'자동 복구'))/100)));
+    if(s.enemy.boss){
+      unit.hp=unit.maxHp;unit.status=null;unit.counter=0;
+      for(const t of [...unit.slots,...unit.learned??[]])t.pp=move(t.id).pp;
+    }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*(10+4*count(run,'자동 복구'))/100)));
     return unit;
   }
   s.player=finish(s.player);
   s.playerBench=s.playerBench.map(finish);
-  const fixed=25+5*Math.ceil(run.floor/10);
+  const z=zone(run.floor);
+  const fixed=s.enemy.boss?100+15*z:run.elite?50+10*z:25+5*z;
   run.reward=Math.floor(fixed*(100+15*count(run,'데이터 압축'))/100)+Math.floor(fixed*s.bonus);
   if([8,25].includes(run.floor)&&count(run,'경험치 공유')<5){grant(run,'경험치 공유',1);report.push('경험치 공유 +1');}
-  run.summary=report.join(' · ');
-  if(!run.candidate) run.market=market(run,()=>roll(s));
   run.bits+=run.reward;
+  const eggs=save.eggs??=[];
+  save.eggs=eggs.filter(egg=>{
+    if(++egg.wins<5)return true;
+    if(!save.unlocked.includes(egg.id))save.unlocked.push(egg.id);
+    report.push(species(egg.id).name+' 부화');
+    return false;
+  });
+  if(s.enemy.boss){
+    save.eggs.push({id:forestWild[Math.floor(roll(s,forestWild.length))]!.id,wins:0});
+    report.push('디지타마 +1');
+    if(run.floor<100){
+      const advanced=run.schedule?[20,50,80]:[30,60,90];
+      const key=advanced.includes(run.floor)?'고급 경험치 부적':'경험치 부적';
+      const qty=run.floor===10?2:1;
+      grant(run,key,qty);report.push(key+' +'+qty);
+    }
+    if([50,80].includes(run.floor)){run.chips++;report.push('조그레스 칩 +1');}
+  }
+  if(run.room==='침식된 방'){
+    const pool=gearPool(run,2),key=pool[Math.floor(roll(s,pool.length))]!;
+    grant(run,key,1);report.push(key);
+  }
+  run.summary=report.join(' · ');
+  if(run.floor===lastFloor){
+    run.phase='클리어';
+    (save.clears??=[]).push({starter:run.starter??s.player.history?.[0]??s.player.speciesId,party:members(s).map(f=>f.speciesId),bits:run.bits});
+    return;
+  }
+  prepare(run);
+  if(!run.candidate) run.market=market(run,()=>roll(s));
   run.phase=run.candidate ? '영입':'정비';
   if (run.candidate && members(s).length<4) recruit(run,members(s).length);
 }
@@ -188,6 +266,7 @@ export function recruit(run:Run,slot:number|null) {
     else b.playerBench[slot-1]=run.candidate;
   }
   delete run.candidate;
+  prepare(run);
   run.market=market(run,()=>roll(b));
   run.phase='정비';
 }
@@ -228,12 +307,13 @@ export function takeTurn(save:Save,input:Input):Action[] {
       const f=b.enemy;
       const candidate=fighter(f.speciesId,f.level,f.iv);
       candidate.instance=f.instance;
+      candidate.history=f.history;
       candidate.hp=Math.ceil(candidate.maxHp/2);
       run.candidate=candidate;
       run.scanned=true;
       if (!save.unlocked.includes(f.speciesId)) save.unlocked.push(f.speciesId);
       b.result='승리';
-      settle(run);
+      settle(save);
       return [];
     }
     run.failures++;
@@ -251,7 +331,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
   }
   run.battle=next;
   if (!run.active.includes(next.player.instance)) run.active.push(next.player.instance);
-  if (next.result==='승리') settle(run);
+  if (next.result==='승리') settle(save);
   if (next.result==='패배') run.phase='패배';
   return actions;
 }

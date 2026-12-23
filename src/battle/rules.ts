@@ -40,6 +40,9 @@ export interface Fighter {
   protections: number;
   failed: boolean;
   plugins?: string[];
+  history?:string[];
+  learned?:{id:number;pp:number}[];
+  routes?:Record<string,{order:string[];core:boolean}>;
   survived?: boolean;
   sync?: boolean;
   item?: string;
@@ -86,10 +89,14 @@ export function affinity(b: Fighter, skill: Move): number {
 export function multiplier(a: Fighter, b: Fighter, skill: Move) {
   if (skill.category === '변화') return null;
   const type = affinity(b,skill);
-  const attribute = strongAgainst[a.attribute] === b.attribute ? 2
-    : strongAgainst[b.attribute] === a.attribute ? 0.5 : 1;
-  const stab = skill.id !== 165 && (skill.type === a.type || skill.type===a.extraType) ? 1.5 : 1;
-  return attribute * type * stab;
+  const attribute = strongAgainst[a.attribute] === b.attribute ? 1.5
+    : strongAgainst[b.attribute] === a.attribute ? 0.75 : 1;
+  return attribute * type;
+}
+
+export function effectivePower(a:Fighter,skill:Move) {
+  const stab=skill.id!==165 && skill.category!=='변화' && (skill.type===a.type||skill.type===a.extraType);
+  return stab && skill.power>0 ? skill.power*1.25 : skill.power;
 }
 
 export function damage(a: Fighter, b: Fighter, skill: Move, roll: number, critical = false, modifier = 1) {
@@ -101,9 +108,9 @@ export function damage(a: Fighter, b: Fighter, skill: Move, roll: number, critic
     ? scaled(a.attack, critical ? Math.max(0, a.attackStage) : a.attackStage) : scaled(a.spAttack, critical ? Math.max(0,a.spAttackStage) : a.spAttackStage);
   const defense = physical
     ? scaled(b.defense, critical ? Math.min(0, b.defenseStage) : b.defenseStage) : scaled(b.spDefense, critical ? Math.min(0,b.spDefenseStage) : b.spDefenseStage);
-  const base = (2 * a.level / 5 + 2) * skill.power * attack / defense / 50 + 2;
+  const base = (2 * a.level / 5 + 2) * effectivePower(a,skill) * attack / defense / 50 + 2;
   const burn = physical && skill.id !== 263 && a.status === '화상' ? 0.5 : 1;
-  return Math.max(1, Math.floor(base * factor * (critical ? 1.5 : 1) * roll / 100 * burn * modifier));
+  return Math.max(1, Math.floor(base * (critical ? 1.5 : 1) * roll / 100 * burn * modifier * factor));
 }
 
 export function hits(accuracy: number, roll: number) {

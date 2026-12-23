@@ -12,11 +12,11 @@ export const upgrades:Record<string,[number,number,string]>={
   '할인 프로그램':[1,2,'상점 가격 −10%'],'재검색':[1,2,'첫 재추첨 비용 −25%'],'경험치 부적':[1,99,'경험치 +25%'],
   '경험치 공유':[2,5,'파티 전원 경험치 +20%'],'협동 학습':[2,5,'복수 출전자 경험치 +20%'],'균형 모듈':[2,4,'저레벨 동료에게 경험치 20% 재분배'],
   '데이터 분석기':[2,1,'스캔 시 개체치 표시'],'동기화':[2,1,'대기 동료 생존 시 피해 +15%'],
-  '고급 경험치 부적':[3,30,'경험치 +60%'],'행운의 디지타마':[3,2,'보상 등급 상승 확률 +10%p'],
+  '진화 가속':[3,1,'추가 진화 후보를 매 레벨 공개'],'고급 경험치 부적':[3,30,'경험치 +60%'],'행운의 디지타마':[3,2,'보상 등급 상승 확률 +10%p'],
   '황금 경험치 부적':[4,10,'경험치 +100%'],'추가 보급 슬롯':[4,2,'다음부터 보상 후보 +1장'],'백업 시스템':[4,1,'첫 전멸 시 출전자 HP 50% 복구']
 };
 const stats={파워:'attack',마인드:'spAttack',터보:'speed',아머:'defense',배리어:'spDefense',생명:'maxHp'} as const;
-const gear:Record<string,[number,string]>={
+export const gear:Record<string,[number,string]>={
   파워:[1,'공격 +10%'],마인드:[1,'특수공격 +10%'],터보:[1,'스피드 +10%'],아머:[1,'방어 +10%'],배리어:[1,'특수방어 +10%'],생명:[1,'최대 HP +10%'],
   관통:[2,'대상 방어 10% 무시'],버서크:[2,'HP 30% 이하 피해 +25%'],'학습 플러그인':[2,'장착한 동료 경험치 +40%'],
   재생:[3,'매 턴 HP 5% 회복'],불굴:[3,'전투당 1회 기절할 공격을 HP 1로 버팀'],'황금 학습 플러그인':[4,'장착한 동료 경험치 +100%']
@@ -82,6 +82,14 @@ const fits=(r:Run,c:Card)=>held(r,c.name)+c.qty<=(upgrades[c.name]?.[1]??(isGear
 const cash=(rank:number)=>({rank,name:'비트',qty:money[rank]!});
 export const cost=(r:Run)=>(20+10*Math.ceil(r.floor/10))*2**r.market!.rolls;
 export const rerollPrice=(r:Run)=>Math.ceil(cost(r)*(r.market!.rolls?1:1-count(r,'재검색')*.25));
+export function gearPool(r:Run,rank:number){
+  const pool=Object.keys(gear).filter(k=>gear[k]![0]===rank);
+  if(rank===2)for(const f of team(r))for(const t of f.slots){
+    const m=move(t.id),key=m.type+' 코어';
+    if(m.category!=='변화'&&!pool.includes(key))pool.push(key);
+  }
+  return pool;
+}
 export function drawCards(r:Run,random:()=>number) {
   const cards:Card[]=[];
   const types=[...new Set(team(r).flatMap(f=>f.slots.map(t=>move(t.id))).filter(m=>m.category!=='변화').map(m=>m.type))];
@@ -96,7 +104,7 @@ export function drawCards(r:Run,random:()=>number) {
   if(types.length) add(2,'타입 코어');
   pool.push(...money.map((_,i)=>cash(i)));
   const pick=<T>(items:T[])=>items[Math.floor(random()*items.length)]!;
-  const weights=r.floor%10===0?[0,30,70,95,100]:[60,85,95,99,100];
+  const weights=r.floor%10===0?[0,30,70,95,100]:r.elite?[35,70,90,98,100]:[60,85,95,99,100];
   for(let i=0;i<3+count(r,'추가 보급 슬롯');i++){
     const roll=random()*100;
     let rank=weights.findIndex(n=>roll<n);
@@ -116,7 +124,7 @@ function check(r:Run) {
   return r.market;
 }
 export function buy(r:Run,k:string) {
-  const m=check(r), g=goods(r).find(g=>g.name===k);
+  const m=r.phase==='거점'&&r.market?r.market:check(r), g=goods(r).find(g=>g.name===k);
   if(!g||g.min>r.floor||!m.stock[k]||r.bits<g.price||held(r,k)>=9) throw new Error('구매 불가');
   r.bits-=g.price; m.stock[k]!--; grant(r,k,1);
   m.cards=m.cards.map(c=>fits(r,c)?c:cash(c.rank));
@@ -131,6 +139,14 @@ export function claim(r:Run,index:number) {
   if(!c||!fits(r,c)) throw new Error('선택 불가');
   grant(r,c.name,c.qty);delete r.market;
 }
+export function learnedMoves(f:Fighter){
+  const bank=new Map((f.learned??[]).map(t=>[t.id,{...t}]));
+  for(const t of species(f.speciesId).learn){
+    if(t.level<=f.level&&!bank.has(t.id))bank.set(t.id,{id:t.id,pp:move(t.id).pp});
+  }
+  for(const t of f.originalSlots??f.slots)bank.set(t.id,{...t});
+  return [...bank.values()];
+}
 export function rebuild(f:Fighter,level=f.level) {
   const unit=fighter(f.speciesId,level,f.iv);
   unit.boss=false;
@@ -141,18 +157,21 @@ export function rebuild(f:Fighter,level=f.level) {
     unit[stat]=Math.floor(unit[stat]*1.1);
     if(stat!=='maxHp') unit.initial[stat]=unit[stat];
   }
+  unit.history=f.history??[f.speciesId];
+  if(f.routes)unit.routes=f.routes;
   unit.instance=f.instance;unit.experience=f.experience;
   unit.hp=Math.ceil(f.hp*unit.maxHp/f.maxHp);
   unit.status=f.status;unit.counter=f.counter;
   unit.slots=structuredClone(f.originalSlots??f.slots);
-  for(const t of species(f.speciesId).learn) {
-    if(t.level>f.level && t.level<=level && unit.slots.length<4 && !unit.slots.some(x=>x.id===t.id)) unit.slots.push({id:t.id,pp:move(t.id).pp});
+  unit.learned=learnedMoves({...f,level});
+  for(const t of unit.learned) {
+    if(unit.slots.length<4 && !unit.slots.some(x=>x.id===t.id)) unit.slots.push({...t});
   }
   return unit;
 }
 export function equip(r:Run,k:string,index:number) {
   const f=team(r)[index];
-  if(r.phase!=='정비'||!f||!isGear(k)) throw new Error('장착 불가');
+  if(!['거점','정비'].includes(r.phase)||!f||!isGear(k)) throw new Error('장착 불가');
   const list=f.plugins??=[];
   if(list.includes(k)){list.splice(list.indexOf(k),1);grant(r,k,1);}
   else if(count(r,k)&&list.length<3){list.push(k);grant(r,k,-1);}
@@ -166,7 +185,7 @@ export function items(r:Run) {
   return ['기본 패치',...Object.keys(r.inventory??{})].filter(k=>amount(r,k)>0&&supplies[k]&&!isScanner(k)&&k!=='비트');
 }
 export function usable(r:Run,k:string,f:Fighter,slot?:number) {
-  if(!amount(r,k)||!['전투','정비','준비'].includes(r.phase)) return false;
+  if(!amount(r,k)||!['전투','정비','준비','거점'].includes(r.phase)) return false;
   if(r.phase==='전투'&&(r.battle.player.forced||r.battle.player.charge||r.battle.player.effects.recharge))return false;
   switch(k){
     case '기본 패치':case '좋은 패치':case '고급 패치':return f.hp>0&&f.hp<f.maxHp;

@@ -74,6 +74,7 @@ function allowed(a:Fighter,id:number,s?:Battle) {
       firstOnly.includes(id) && x.turns || id===747 && a.item!=='열매' || id===562 && !x.ate) return false;
   if (!s) return true;
   const b=a===s.player ? s.enemy : s.player;
+  if (b.boss && has(id,'OneHitKO')) return false;
   if (s.field.gravity && has(id,'중력 제한') || b.effects.imprison && b.slots.some(t=>t.id===id)) return false;
   if (selfSwitch.includes(id) && (!reserve(s,a).some(f=>f.hp) ||
       (id!==361 && id!==461 && (s.field.lock || x.root || (x.trapped || x.bind) && a.type!=='고스트')))) return false;
