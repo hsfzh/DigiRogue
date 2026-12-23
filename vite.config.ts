@@ -1,14 +1,44 @@
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { icons,defaultGear,defaultItem } from './src/content/items.ts';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { spriteFrames } from './src/content/sprites.ts';
 
 export default defineConfig({
   base: './',
 
   plugins: [{
-    name: 'digilog-sprites',
+    name: 'digilog-assets',
     apply: 'build',
+    writeBundle(options) {
+      const root=options.dir!;
+      const reference='assets/reference/pokerogue-assets';
+      const files=new Set(['assets/backgrounds/night.png','assets/effects/playback.json',
+        'assets/reference/NOTICE.txt','assets/effects/README.md','assets/effects/REUSE.toml',
+        reference+'/REUSE.toml']);
+      for(const layer of ['grass_bg','grass_a','grass_b'])files.add(reference+'/images/arenas/'+layer+'.png');
+      for(const name of [...Object.values(icons),defaultGear,defaultItem])files.add(reference+'/images/items/'+name+'.png');
+      for(const sound of ['stat_up','hit'])files.add(reference+'/audio/se/'+sound+'.wav');
+      for(const folder of ['assets/effects',reference]){
+        for(const file of readdirSync(folder,{recursive:true,encoding:'utf8'})){
+          const key=file.replaceAll('\\','/');
+          if(key.endsWith('REUSE.toml')||key.startsWith('LICENSES/')||
+            folder==='assets/effects'&&/^(battle-anims|images|audio)\/.*\.(json|png|wav|m4a)$/i.test(key)){
+            files.add(folder+'/'+key);
+          }
+        }
+      }
+      const playback=JSON.parse(readFileSync('assets/effects/playback.json','utf8'));
+      for(const path of Object.values<string>(playback.paths)){
+        if(!/^\/assets\/(effects|reference)\//.test(path)||path.includes('..'))throw new Error(path);
+        files.add(path.slice(1));
+      }
+      for(const file of files){
+        const target=resolve(root,file);
+        mkdirSync(dirname(target),{recursive:true});
+        copyFileSync(file,target);
+      }
+    },
     buildStart() {
       const {species}: {species:{id:string}[]} = JSON.parse(readFileSync('data/game.json','utf8'));
       for (const {id} of species) {

@@ -6,25 +6,17 @@ import { move } from '../content/catalog';
 import { customBattle } from './battleSetup';
 import { names, stages } from '../battle/stages';
 import { accuracy, currentMove, fixedDamage, previewFactor } from '../battle/power';
-import { badge } from './icons';
+
 import '../styles/training.css';
 import { battlePanel, moveTags } from './battleArt';
 
-if (import.meta.env.DEV) void import('../styles/battleArt.css');
+import '../styles/battleArt.css';
 
 export function panel(actor: Fighter, own: boolean) {
-  const ratio = actor.hp / actor.maxHp;
-  const color = ratio <= .2 ? '#f05847' : ratio <= .5 ? '#f6bd3b' : '#8cf985';
   const effects = [actor.trait, actor.status, actor.effects.confusion && '혼란', actor.team.tailwind && '순풍',
     actor.charge && '충전', actor.effects.recharge && '반동', actor.substitute && '분신',
     ...stages.map((k,i) => actor[k] && names[i] + (actor[k]>0 ? '+' : '') + actor[k])].filter(Boolean);
-  const body = import.meta.env.DEV ? battlePanel(actor, own) : `<div class="frame"><div class="identity">${actor.name}<b><small>Lv.</small>${actor.level}</b></div>
-    <div class="line"><strong>HP</strong><div class="meter" role="meter" aria-label="${actor.name} 체력"
-      aria-valuemin="0" aria-valuemax="${actor.maxHp}" aria-valuenow="${actor.hp}">
-      <i style="width:${100*ratio}%;background:${color}"></i></div></div>
-    ${own ? '<div class="numbers">' + actor.hp + '/' + actor.maxHp + '</div>' : ''}</div>
-    <div class="emblems">${badge(actor.type)}${badge(actor.attribute)}</div>
-    ${own ? '<div class="exp">EXP<i></i></div>' : ''}`;
+  const body = battlePanel(actor, own);
   return body + `${effects.length ? '<div class="effects">' + effects.join(' · ') + '</div>' : ''}
     ${own ? '' : '<output id="factor"></output>'}`;
 }
@@ -151,8 +143,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     output.dataset.strength = factor === null || factor === 1 ? 'normal' : factor > 1 ? 'high' : 'low';
     const slot = battle.player.slots.find(s => s.id === id);
     const type = id === 165 ? '무타입' : skill.type;
-    const tags = import.meta.env.DEV ? moveTags(type, skill.category)
-      : `<span class="type" data-fire="${type === '불꽃'}">${type}</span>${badge(skill.category)}`;
+    const tags = moveTags(type, skill.category);
     const power=fixedDamage(id)?skill.power:effectivePower(battle.player,skill);
     details.innerHTML = `<div class="tags">${tags}</div>
       <div>PP <b>${id === 165 ? '—' : slot?.pp + '/' + skill.pp}</b></div>

@@ -1,6 +1,6 @@
 디지로그 · 로컬 참고자료에서 가져온 리소스
 원본 폴더: DGB/참고자료 (Pagefault Games, https://github.com/pagefaultgames/pokerogue)
-개발 서버의 타워 전투와 연습전에서 아래 이미지 일부를 사용한다. 배포 빌드에는 원본을 포함하지 않는다.
+개발 서버와 웹 빌드에서 아래 자료를 사용한다. 게임에서 참조하는 자료와 관련 라이선스만 배포 빌드에 포함한다.
 전장: images/arenas/grass_bg.png, grass_a.png, grass_b.png (색상 보정 및 발판 위치 조정)
 상태창: images/ui/pbinfo_player.png, pbinfo_enemy_mini.png, numbers.png, overlay_hp.png
 한국어 표시: images/ui/text_images/ko/battle_ui/ 안의 레벨·HP·EXP 라벨과 양측 타입 1번 시트

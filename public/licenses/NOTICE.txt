@@ -14,6 +14,12 @@ Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
 https://github.com/pagefaultgames/pokerogue/blob/0f62edea4f7fc1e42cff5148c882f153eb3def8c/src/data/moves/move.ts
 디지로그에 맞춰 기술명, 설명, 전투 판정 및 데이터 형식을 조정했다.
 
+기술 연출·효과음·전투 화면·도구 이미지 · Pagefault Games 및 기여자
+https://github.com/pagefaultgames/pokerogue-assets
+기술 연출 자료에는 Gen 8 Animation Project, StCooler, DarrylBD99, WolfPP, ardicoozer, riddlemeree, Drake Baku 및 The Pokémon Reborn Team의 자료가 포함될 수 있다.
+원본별 조건은 assets/effects/README.md, 각 REUSE.toml과 LICENSES, assets/reference/NOTICE.txt를 확인한다.
+화면 배치, 색상, 재생 속도와 연출 연결은 디지로그에 맞게 조정했다.
+
 디지몬 도트 · kongtaehun/digimon-assets-VB 및 사용자 제공 자료
 https://github.com/kongtaehun/digimon-assets-VB
 디지몬 관련 명칭과 캐릭터의 권리는 각 권리자에게 있다.

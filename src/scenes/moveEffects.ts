@@ -40,7 +40,7 @@ interface Clip {
   frameTimedEvents: Record<number, Cue[]>;
 }
 
-const base = '/assets/effects/';
+const base = import.meta.env.BASE_URL+'assets/effects/';
 const frameMs = 50;
 const impactFrame: Record<number, number> = { 52: 5, 98: 6, 129: 8, 165: 2 };
 const soundEvent = 'AnimTimedSoundEvent';
@@ -69,7 +69,7 @@ export function effectKeys(scene: Phaser.Scene, id: number): string[] {
 const url = (path: string) => encodeURI(path).replaceAll('#', '%23').replaceAll('?', '%3F');
 function resources(scene: Phaser.Scene, clip: Clip, id: number) {
   const index: Index = scene.cache.json.get('effect-index');
-  const path = (file: string) => url(index.paths[file] ?? base + file);
+  const path = (file: string) => url(index.paths[file] ? import.meta.env.BASE_URL+index.paths[file].slice(1) : base+file);
   const items = new Map<string, () => void>();
   const sheet = clip.graphic;
   if (sheet && !scene.textures.exists(sheet)) {
@@ -78,7 +78,7 @@ function resources(scene: Phaser.Scene, clip: Clip, id: number) {
   }
   function audio(name: string, common = false) {
     if (!scene.cache.audio.exists(name)) items.set(name, () => scene.load.audio(name,
-      common ? '/assets/reference/pokerogue-assets/audio/se/' + name : path('audio/battle_anims/' + name)));
+      common ? import.meta.env.BASE_URL+'assets/reference/pokerogue-assets/audio/se/' + name : path('audio/battle_anims/' + name)));
   }
   for (const cue of Object.values(clip.frameTimedEvents).flat()) {
     const name = cue.resourceName;

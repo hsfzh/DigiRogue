@@ -16,6 +16,16 @@ export function initialProfile(profile:Save={version:1,unlocked:['agumon']}):Sav
   return {...profile,tickets:(profile.tickets??0)+20,starterTicketsGranted:true};
 }
 
+export async function resetProfile():Promise<void> {
+  const db=await open();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('progress','readwrite');
+    tx.objectStore('progress').delete('profile');
+    tx.oncomplete=()=>resolve();
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+
 export async function progress(save?:Save):Promise<Save> {
   const db=await open();
   return new Promise((resolve,reject)=>{

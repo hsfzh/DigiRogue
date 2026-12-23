@@ -16,7 +16,7 @@
 
 ## 그래픽과 음향
 
-웹 빌드에는 디지몬 도트와 속성 아이콘을 포함한다. 개발용 배경·음원·연출 파일은 제외한다. Git 저장소에 있는 파일의 공개 범위는 웹 빌드와 별개다.
+웹 빌드에는 디지몬 도트, 배경, 상태창, 아이템 아이콘, 기술 연출과 효과음을 포함한다. 배포용 고지와 원본 라이선스를 함께 제공한다. Git 저장소에 있는 파일의 공개 범위는 웹 빌드와 별개다.
 
 - **디지몬 도트와 배경**　[도트](assets/digimon/)는 [kongtaehun/digimon-assets-VB](https://github.com/kongtaehun/digimon-assets-VB)와 사용자 제공 자료를 바탕으로 정리했다. 종마다 두 자세와 실루엣을 사용한다. [배경](assets/backgrounds/)과 캐릭터 도트 전체의 재배포 허용 여부는 확인되지 않았다. [속성 아이콘](assets/icons/)은 제공된 참고 이미지에 맞춰 픽셀 형태로 조정했다. 디지몬 관련 명칭·캐릭터·원화의 권리는 각 권리자에게 있다.
 - **기술 연출**　[PokéRogue Assets 원본](https://github.com/pagefaultgames/pokerogue-assets/tree/09e17de735942cf90b23cb90bcb0968df123a9e8)에서 선별한 연출·시트·효과음에 [재생 색인](assets/effects/playback.json)을 추가했다. [최상위 선언](assets/effects/REUSE.toml), [연출](assets/effects/battle-anims/REUSE.toml), [이미지](assets/effects/images/REUSE.toml), [음향](assets/effects/audio/REUSE.toml), [원문 모음](assets/effects/LICENSES/)을 함께 확인한다.

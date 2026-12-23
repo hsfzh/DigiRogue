@@ -1,3 +1,4 @@
+import {icons,defaultGear,defaultItem} from '../content/items';
 import {dispenser,eggArt,reveal} from './eggDraw';
 import {spriteUrl} from '../content/sprites';
 import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,weights} from '../battle/eggs';
@@ -15,7 +16,7 @@ import { begin, enter, lastFloor, lead, members, recruit, starters, takeTurn,
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
-import { progress } from './runStore';
+import { progress, resetProfile } from './runStore';
 import '../styles/tower.css';
 
 async function scanEffect(parent:HTMLElement,success:boolean,rate:number) {
@@ -33,17 +34,9 @@ async function scanEffect(parent:HTMLElement,success:boolean,rate:number) {
   } finally { frame.remove(); }
 }
 
-const icons:Record<string,string>={
-  '기본 패치':'potion','좋은 패치':'super_potion','고급 패치':'hyper_potion','복구 키트':'revive','PP 회복 셀':'ether',
-  '기본 스캐너':'scanner','정밀 스캐너':'scope_lens','고성능 스캐너':'multi_lens',비트:'nugget',
-  '완전 복구 디스크':'max_revive','진화 코어':'light_ball','조그레스 칩':'dubious_disc','레벨업 데이터':'rare_candy',
-  '분석 렌즈':'wide_lens','경험치 공유':'exp_share','경험치 부적':'exp_charm','고급 경험치 부적':'super_exp_charm',
-  '황금 경험치 부적':'golden_exp_charm','자동 복구':'healing_charm','할인 프로그램':'amulet_coin','균형 모듈':'exp_balance',
-  '행운의 디지타마':'oval_charm','백업 시스템':'reviver_seed',파워:'burn_drive',터보:'shock_drive',생명:'healing_charm',
-  아머:'chill_drive',배리어:'douse_drive',마인드:'choice_specs'
-};
 function icon(k:string){
-  return import.meta.env.DEV?`<img alt="" src="/assets/reference/pokerogue-assets/images/items/${icons[k]??(isGear(k)?'blue_orb':'upgrade')}.png">`:'<strong>◆</strong>';
+  const name=icons[k]??(isGear(k)?defaultGear:defaultItem);
+  return `<img alt="" src="${import.meta.env.BASE_URL}assets/reference/pokerogue-assets/images/items/${name}.png">`;
 }
 
 function art(id:string, locked=false) {
@@ -63,7 +56,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     animate:(a:Action,rate:number,impact:()=>void)=>Promise<void>) {
   const sheet=document.createElement('div');
   sheet.className='tower';
-  if (import.meta.env.DEV) sheet.style.setProperty('--night','url("/assets/backgrounds/night.png")');
+  sheet.style.setProperty('--night',`url("${import.meta.env.BASE_URL}assets/backgrounds/night.png")`);
   parent.append(sheet);
   const controller=new AbortController();
   let save:Save;
@@ -102,7 +95,24 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   }
   function start() {
     cleanup();
-    show('<button id="start" class="go" autofocus>시작하기</button>','title');
+    show(`<h1 class="game-logo" aria-label="디지로그"><span>디지</span>로그</h1>
+      <button id="start" class="go" autofocus>시작하기</button>
+      <button id="reset">데이터 초기화</button>
+      <p id="reset-status" role="status"></p>`,'title');
+    on('#reset',()=>{
+      show(`<div class="box confirm reset-confirm" role="alertdialog" aria-labelledby="reset-title" aria-describedby="reset-info">
+        <h2 id="reset-title">저장 데이터를 초기화할까?</h2>
+        <p id="reset-info">이 브라우저의 도전 기록, 디지몬 해금, 뽑기권, 디지타마와 연구 기록이 모두 삭제돼.<br>삭제한 데이터는 복구할 수 없어.</p>
+        <div class="actions"><button id="cancel" autofocus>취소</button><button id="erase" class="go">모두 삭제</button></div></div>`,'dialog');
+      on('#cancel',start);
+      on('#erase',()=>void guard(async()=>{
+        await resetProfile();
+        selected='agumon';
+        marketKeys=undefined;
+        start();
+        one('#reset-status').textContent='저장 데이터를 초기화했어.';
+      }));
+    });
     on('#start',()=>void guard(async()=>{
       save=await progress();
       if(save.run){

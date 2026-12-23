@@ -23,13 +23,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    // 공개 범위가 확정되지 않은 원본은 개발 서버에서만 사용한다.
+    preloadEffects(this);
+    for (const layer of ['grass_bg', 'grass_a', 'grass_b']) {
+      this.load.image(layer, import.meta.env.BASE_URL+'assets/reference/pokerogue-assets/images/arenas/'+layer+'.png');
+    }
     if (import.meta.env.DEV) {
-
-      preloadEffects(this);
-      for (const layer of ['grass_bg', 'grass_a', 'grass_b']) {
-        this.load.image(layer, '/assets/reference/pokerogue-assets/images/arenas/' + layer + '.png');
-      }
       for (const id of ['agumon', 'bokomon']) {
         for (const n of [1, 2]) this.load.image(id + n, spriteUrl(id,n===1?'idle_01':'idle_02'));
       }
@@ -145,10 +143,8 @@ export class BootScene extends Phaser.Scene {
 
   private async animate(action: Action, rate: number, impact: () => void) {
     if (!rate) return;
-    if (import.meta.env.DEV) {
-      await this.resumeAudio();
-      if (await playEffect(this, action, rate, this.units.get('player')!, this.units.get('enemy')!, impact, action.charging ? 1 : 0)) return;
-    }
+    await this.resumeAudio();
+    if (await playEffect(this, action, rate, this.units.get('player')!, this.units.get('enemy')!, impact, action.charging ? 1 : 0)) return;
     const left = action.side === 'player';
     const actor = this.units.get(action.side)!;
     const target = this.units.get(left ? 'enemy' : 'player')!;
