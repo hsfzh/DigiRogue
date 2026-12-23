@@ -1,6 +1,9 @@
 import { effectiveness, type Move } from '../content/catalog';
 
 export interface Fighter {
+  trait?:import('./traits').Trait;
+  latent?:boolean;
+  traitUses?:number;
   name: string;
   speciesId: string;
   instance: number;
@@ -96,7 +99,9 @@ export function multiplier(a: Fighter, b: Fighter, skill: Move) {
 
 export function effectivePower(a:Fighter,skill:Move) {
   const stab=skill.id!==165 && skill.category!=='변화' && (skill.type===a.type||skill.type===a.extraType);
-  return stab && skill.power>0 ? skill.power*1.25 : skill.power;
+  const base=stab && skill.power>0 ? skill.power*1.25 : skill.power;
+  return a.trait==='불씨' && skill.type==='불꽃' && skill.category!=='변화' && a.hp*3<=a.maxHp
+    ? base*6/5 : base;
 }
 
 export function damage(a: Fighter, b: Fighter, skill: Move, roll: number, critical = false, modifier = 1) {

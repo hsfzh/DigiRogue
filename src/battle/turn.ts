@@ -1,3 +1,4 @@
+import {endTrait,guardFactor} from './traits';
 import { move, species, statsAt, type Stats } from '../content/catalog';
 import { firstSide, hits, scaled, type Fighter } from './rules';
 import { canAct, speed } from './status';
@@ -295,10 +296,11 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
     const count=hitCount(id,draw,1+reserve(s,a).filter(f=>f.hp).length);
     const critStep=Number(has(id,'HighCrit'))+(x.focus ? 2 : 0);
     let total=0, actual=0;
+    const reduction=fixedDamage(id)?1:guardFactor(b);
     for (let i=0;i<count && b.hp && a.hp;i++) {
       if (i && has(id,'타격별 명중 판정') && acc>=0 && !hits(acc,draw(100))) break;
       const critical=!fixedDamage(id) && !b.team.lucky && (!!x.laser || has(id,'CritOnly') || critStep>=3 || draw([24,8,2][critStep]!)===0);
-      const value=calculate(s,a,b,m,draw,fixedDamage(id) ? 100 : 85+draw(16),critical,i);
+      const value=calculate(s,a,b,m,draw,fixedDamage(id) ? 100 : 85+draw(16),critical,i,b.substitute&&!bypass?1:reduction);
       if (!value) {
         if (id===217 && b.type!=='고스트') { heal(b,b.maxHp/4); return true; }
         return false;
@@ -334,6 +336,8 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
         }
       }
     }
+    if(actual && reduction<1)b.traitUses=1;
+    if(actual && b.hp && b.trait==='축전' && m.type==='전기')change(b,'speedStage',1);
     if (actual || !total) after(s,a,b,id,draw);
     if (has(id,'HitHeal') && total) heal(a,total*(id===733 ? 1 : [577,613].includes(id) ? .75 : .5));
     if (id===165) lose(a,a.maxHp/4);
@@ -405,6 +409,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
   }
   if (s.player.hp && s.enemy.hp) {
     endTurn(s,draw);
+    endTrait(s.player);endTrait(s.enemy);
     if(s.player.hp && s.player.plugins?.includes('재생')) heal(s.player,s.player.maxHp*.05);
   }
   for (const side of ['player','enemy'] as const) {

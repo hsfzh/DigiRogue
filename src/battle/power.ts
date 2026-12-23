@@ -1,3 +1,4 @@
+import {guardFactor} from './traits';
 import { move, type Move } from '../content/catalog';
 import { affinity, damage, multiplier, scaled, type Fighter } from './rules';
 import { speed } from './status';
@@ -105,7 +106,7 @@ export function previewFactor(s:Battle,a:Fighter,b:Fighter,m:Move) {
   return multiplier(a,defender,m);
 }
 
-export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:number,critical=false,index=0) {
+export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:number,critical=false,index=0,guard=guardFactor(b)) {
   const {id,type}=m;
   const onGround = grounded(a,s.field), targetGround = grounded(b,s.field);
   const defender = currentDefender(s,b);
@@ -166,5 +167,5 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
   if(a.plugins?.includes(type+' 코어'))mult*=1.2;
   const value=id===851 && a.stellar ? 100 : power(s,a,b,m,draw,index);
   if (value<=0) return 0;
-  return damage(attacker,defender,{...m,power:value},roll,critical,mult);
+  return damage(attacker,defender,{...m,power:value},roll,critical,mult*guard);
 }

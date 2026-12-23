@@ -15,7 +15,7 @@ if (import.meta.env.DEV) void import('../styles/battleArt.css');
 export function panel(actor: Fighter, own: boolean) {
   const ratio = actor.hp / actor.maxHp;
   const color = ratio <= .2 ? '#f05847' : ratio <= .5 ? '#f6bd3b' : '#8cf985';
-  const effects = [actor.status, actor.effects.confusion && '혼란', actor.team.tailwind && '순풍',
+  const effects = [actor.trait, actor.status, actor.effects.confusion && '혼란', actor.team.tailwind && '순풍',
     actor.charge && '충전', actor.effects.recharge && '반동', actor.substitute && '분신',
     ...stages.map((k,i) => actor[k] && names[i] + (actor[k]>0 ? '+' : '') + actor[k])].filter(Boolean);
   const body = import.meta.env.DEV ? battlePanel(actor, own) : `<div class="frame"><div class="identity">${actor.name}<b><small>Lv.</small>${actor.level}</b></div>
@@ -94,7 +94,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       const m=currentMove(battle,battle.player,battle.enemy,selected);
       const power=fixedDamage(m.id)?m.power:effectivePower(battle.player,m);
       const description=power>m.power
-        ?m.description.replace('위력 '+m.power,'기본 위력 '+m.power+' → 자속 '+power)
+        ?m.description.replace('위력 '+m.power,'기본 위력 '+m.power+' → 적용 위력 '+power)
         :m.description;
       tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+description;
     }
@@ -156,7 +156,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     const power=fixedDamage(id)?skill.power:effectivePower(battle.player,skill);
     details.innerHTML = `<div class="tags">${tags}</div>
       <div>PP <b>${id === 165 ? '—' : slot?.pp + '/' + skill.pp}</b></div>
-      <div>위력 <b class="${power>skill.power?'stab':''}">${power>0?power:'—'}</b></div>
+      <div>위력 <b class="${power>skill.power&&(skill.type===battle.player.type||skill.type===battle.player.extraType)?'stab':''}">${power>0?power:'—'}${battle.player.trait==='불씨'&&type==='불꽃'&&battle.player.hp*3<=battle.player.maxHp&&!fixedDamage(id)&&power>0?'↑':''}</b></div>
       <div>명중률 <b>${chance < 0 ? 100 : Math.min(100,Math.ceil(chance))}</b></div>`;
   }
 

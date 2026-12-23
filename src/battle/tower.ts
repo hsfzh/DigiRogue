@@ -1,3 +1,5 @@
+import {incubate} from './eggs';
+import {enterTrait,traitFor} from './traits';
 import {cap,foeLevel,guardian,wild,zone} from './encounters';
 import {prepareRoutes} from './evolution';
 import { gearPool,amount,count,grant,market,rebuild,scanners,use,reroll,type Scanner,type Market } from './loot';
@@ -48,7 +50,12 @@ export interface Save {
   unlocked:string[];
   owned?:string[];
   clears?:{starter:string;party:string[];bits:number}[];
-  eggs?:{id:string;wins:number}[];
+  eggs?:{id:string;wins:number;study?:boolean}[];
+  tickets?:number;
+  fragments?:number;
+  research?:Record<string,number>;
+  duplicates?:Record<number,number>;
+  hatches?:string[];
   run?:Run;
 }
 export const members=(s:Battle)=>[s.player,...s.playerBench];
@@ -67,13 +74,15 @@ function create(s:Battle,id:string,level:number,instance:number) {
   return unit;
 }
 
-export function begin(id:string,unlocked:string[],seed:number):Run {
+export function begin(id:string,unlocked:string[],seed:number,latent=false):Run {
   if (!unlocked.includes(id) || !species(id).starter) throw new Error('잠긴 파트너');
   const battle=training();
   battle.manualReplacement=true;
   battle.seed=seed || 1;
   battle.player=create(battle,id,5,0);
   battle.player.boss=false;
+  battle.player.latent=latent;
+  battle.player.trait=traitFor(id,latent);
   battle.levelCap=12;
   return {battle,starter:id,schedule:roll(battle)<.5,guardians:{10:guardian(10,()=>roll(battle))},phase:'준비',floor:1,bits:100,scans:3,failures:0,patches:2,cores:1,chips:0,
     active:[],reward:0,scanned:false};
@@ -155,6 +164,11 @@ export function enter(run:Run) {
     }
   }
   b.enemy=enemy;
+  if(b.player.trait){
+    enemy.trait=traitFor(enemy.speciesId);
+    enterTrait(b.player,enemy);
+    enterTrait(enemy,b.player);
+  }
   run.active=[b.player.instance];
   run.failures=0;
   run.scanned=false;
@@ -222,16 +236,10 @@ function settle(save:Save) {
   run.reward=Math.floor(fixed*(100+15*count(run,'데이터 압축'))/100)+Math.floor(fixed*s.bonus);
   if([8,25].includes(run.floor)&&count(run,'경험치 공유')<5){grant(run,'경험치 공유',1);report.push('경험치 공유 +1');}
   run.bits+=run.reward;
-  const eggs=save.eggs??=[];
-  save.eggs=eggs.filter(egg=>{
-    if(++egg.wins<5)return true;
-    if(!save.unlocked.includes(egg.id))save.unlocked.push(egg.id);
-    report.push(species(egg.id).name+' 부화');
-    return false;
-  });
+  incubate(save,report);
   if(s.enemy.boss){
-    save.eggs.push({id:forestWild[Math.floor(roll(s,forestWild.length))]!.id,wins:0});
-    report.push('디지타마 +1');
+    save.tickets=(save.tickets??0)+1;
+    report.push('뽑기권 +1');
     if(run.floor<100){
       const advanced=run.schedule?[20,50,80]:[30,60,90];
       const key=advanced.includes(run.floor)?'고급 경험치 부적':'경험치 부적';
@@ -307,6 +315,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
       const f=b.enemy;
       const candidate=fighter(f.speciesId,f.level,f.iv);
       candidate.instance=f.instance;
+      if(b.player.trait)candidate.trait=traitFor(f.speciesId);
       candidate.history=f.history;
       candidate.hp=Math.ceil(candidate.maxHp/2);
       run.candidate=candidate;

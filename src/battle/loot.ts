@@ -1,3 +1,4 @@
+import {traitFor} from './traits';
 import type { Run } from './tower';
 import type { Fighter } from './rules';
 import { move,species } from '../content/catalog';
@@ -22,14 +23,14 @@ export const gear:Record<string,[number,string]>={
   재생:[3,'매 턴 HP 5% 회복'],불굴:[3,'전투당 1회 기절할 공격을 HP 1로 버팀'],'황금 학습 플러그인':[4,'장착한 동료 경험치 +100%']
 };
 const patches=[
-  {name:'기본 패치',min:1,price:50,stock:4,heal:35},
-  {name:'좋은 패치',min:21,price:80,stock:3,heal:55},
-  {name:'고급 패치',min:51,price:100,stock:2,heal:75},
+  {name:'기본 패치',min:1,price:50,stock:4,heal:20},
+  {name:'좋은 패치',min:21,price:80,stock:3,heal:50},
+  {name:'고급 패치',min:51,price:100,stock:2,heal:200},
 ];
 const patchFor=(floor:number)=>patches.filter(p=>p.min<=floor).at(-1)!;
 const supplies:Record<string,string>={
   '기본 스캐너':'체력이 낮을수록 스캔 성공률 상승','정밀 스캐너':'성공률 +15%p','고성능 스캐너':'성공률 +30%p',
-  ...Object.fromEntries(patches.map(p=>[p.name,'HP '+p.heal+'% 회복'])),'복구 키트':'기절한 동료 HP 40% 복구','PP 회복 셀':'기술 하나의 PP +10',
+  ...Object.fromEntries(patches.map(p=>[p.name,'HP '+p.heal+' 회복'])),'복구 키트':'기절한 동료 HP 40% 복구','PP 회복 셀':'기술 하나의 PP +10',
   '완전 복구 디스크':'기절 포함 HP 전부 회복 · 상태 해제','레벨업 데이터':'생존한 동료 레벨 +1',
   '진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'조그레스에 사용하는 자원','비트':'상점과 재추첨에 사용'
 };
@@ -150,6 +151,10 @@ export function learnedMoves(f:Fighter){
 export function rebuild(f:Fighter,level=f.level) {
   const unit=fighter(f.speciesId,level,f.iv);
   unit.boss=false;
+  if(f.trait){
+    unit.latent=!!f.latent;
+    unit.trait=traitFor(f.speciesId,unit.latent);
+  }
   unit.plugins=f.plugins??[];
   for(const k of unit.plugins){
     const stat=stats[k as keyof typeof stats];
@@ -207,7 +212,7 @@ export function use(r:Run,k:string,index:number,slot?:number) {
     case '레벨업 데이터':Object.assign(f,rebuild(f,f.level+1));f.experience=f.level**3;break;
     case '완전 복구 디스크':f.hp=f.maxHp;f.status=null;f.counter=0;break;
     case '복구 키트':f.hp=Math.ceil(f.maxHp*.4);break;
-    default:f.hp=Math.min(f.maxHp,f.hp+Math.ceil(f.maxHp*patches.find(p=>p.name===k)!.heal/100));
+    default:f.hp=Math.min(f.maxHp,f.hp+patches.find(p=>p.name===k)!.heal);
   }
   grant(r,k,-1);
 }

@@ -114,12 +114,12 @@ describe('전투 보상 및 상점',()=>{
     claim(r,0);expect(r.patches).toBe(4);
   });
   it('20·21층 및 50·51층 경계에서 판매 패치 한 종류만 바뀐다',()=>{
-    for(const [floor,k,price,hp] of [[1,'기본 패치',50,35],[20,'기본 패치',50,35],[21,'좋은 패치',80,55],[50,'좋은 패치',80,55],[51,'고급 패치',100,75],[99,'고급 패치',100,75]] as const){
+    for(const [floor,k,price,hp] of [[1,'기본 패치',50,20],[20,'기본 패치',50,20],[21,'좋은 패치',80,50],[50,'좋은 패치',80,50],[51,'고급 패치',100,200],[99,'고급 패치',100,200]] as const){
       const r=clear();
       r.floor=floor;r.market=market(r,()=>0);
       expect(Object.keys(r.market.stock).filter(x=>x.endsWith('패치'))).toEqual([k]);
       buy(r,k);expect(r.bits).toBe(130-price);
-      const p=r.battle.player;p.maxHp=100;p.hp=1;
+      const p=r.battle.player;p.maxHp=333;p.hp=1;
       use(r,k,0);expect(p.hp).toBe(1+hp);
     }
   });
@@ -129,8 +129,8 @@ describe('전투 보상 및 상점',()=>{
     expect(goods(r).find(g=>g.name==='좋은 패치')?.price).toBe(80);
     buy(r,'좋은 패치');
     p.maxHp=100;p.hp=1;
-    use(r,'기본 패치',0);expect(p.hp).toBe(36);
-    use(r,'좋은 패치',0);expect(p.hp).toBe(91);
+    use(r,'기본 패치',0);expect(p.hp).toBe(21);
+    use(r,'좋은 패치',0);expect(p.hp).toBe(71);p.hp=91;
     use(r,'기본 패치',0);expect(p.hp).toBe(100);
     grant(r,'기본 패치',1);
     expect(()=>use(r,'기본 패치',0)).toThrow();

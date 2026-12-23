@@ -1,3 +1,4 @@
+import {enterTrait} from './traits';
 import { effectiveness, move } from '../content/catalog';
 import type { Battle } from './turn';
 import { type Fighter } from './rules';
@@ -317,4 +318,5 @@ export function swap(s:Battle, f:Fighter, id:number, draw:Draw, selected?:number
     if (next.type==='독') delete next.team.toxic;
     else if (next.team.toxic) condition(s,next,next.team.toxic===2 ? '맹독' : '독',draw);
   }
+  enterTrait(next,opponent);
 }

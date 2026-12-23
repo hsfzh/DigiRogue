@@ -21,7 +21,7 @@ describe('100층 타워',()=>{
   it('1층부터 100층까지 저장 복원, 수호자 10전, 완전 회복, 마지막 정산과 중복 방지',()=>{
     let save:Save={version:1,run:begin('agumon',['agumon'],42),unlocked:['agumon']};
     enter(save.run!);
-    let bosses=0;
+    let bosses=0,bonusChips=0;
     for(let floor=1;floor<=100;floor++){
       save=JSON.parse(JSON.stringify(save));
       const r=save.run!;
@@ -52,7 +52,10 @@ describe('100층 타워',()=>{
       }
       // 전투 난이도와 분리해 매 층 승리 및 정산 경로를 검증한다.
       b.player.slots=[{id:129,pp:5}];g.type='노말';g.hp=1;g.slots=[{id:150,pp:1}];
+      const before=r.chips;
       takeTurn(save,129);
+      expect(r.chips-before).toBe([50,80].includes(floor)?1:0);
+      expect(save.tickets??0).toBe(bosses);
       if(g.boss){
         expect(r.battle.player.hp).toBe(r.battle.player.maxHp);
         expect(r.battle.player.slots[0]!.pp).toBe(move(129).pp);
@@ -62,11 +65,12 @@ describe('100층 타워',()=>{
       if(floor===100){
         expect(r.phase).toBe('클리어');
         expect(r.market).toBeUndefined();
-        expect(r.chips).toBe(2);
+        expect(r.chips).toBe(2+bonusChips);
         expect(()=>takeTurn(save,129)).toThrow();
         expect(save.clears).toHaveLength(1);break;
       }
       expect(r.market).toBeDefined();
+      if(r.market!.cards[0]!.name==='조그레스 칩')bonusChips+=r.market!.cards[0]!.qty;
       claim(r,0);advance(r);
     }
     expect(bosses).toBe(10);

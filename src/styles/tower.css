@@ -58,6 +58,16 @@
 .learn>div {border-bottom:.16cqw solid #354963}
 .learn span {color:#9fdbef;font-size:1.37cqw}
 .routes {font-size:1.5cqw;line-height:1.38;overflow:auto}
+.tower #trait {padding:.4cqw .7cqw;font-size:1.48cqw;color:#9ff1ff}
+.tower #trait:disabled {opacity:1}
+.egg-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
+.egg-grid div,.research-row {background:#15223a;border:.22cqw solid #415575;padding:.9cqw}
+.egg-grid div {display:grid;text-align:center;gap:.3cqw;font-size:1.65cqw}
+.egg-grid progress {width:100%;accent-color:#80eed7}
+.egg-grid strong,.research-row b,.egg-note {color:#ffe296}
+.egg-grid small {color:#a6dcec}
+.research-row {display:flex;align-items:center;gap:1cqw;font-size:1.7cqw}
+.research-row div {flex:1}
 .routes p {margin-top:.25cqw}
 .tower .party {display:flex;flex-direction:column;justify-content:space-between;width:91cqw;gap:1.4cqw;padding:2cqw}
 .party-head {font-size:2.15cqw}

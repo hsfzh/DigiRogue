@@ -1,3 +1,5 @@
+import {canStudy,drawEgg,eggWins,exchange,points,researchCost,tiers,weights} from '../battle/eggs';
+import {descriptions,traitFor} from '../battle/traits';
 import {options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,guardian} from '../battle/encounters';
 import {gear,gearPool,learnedMoves} from '../battle/loot';
@@ -7,7 +9,7 @@ import {amount,migratePatches,buy,claim,count,equip,goods,grade,held,info,isGear
 import {advance,refresh,escapeBattle} from '../battle/tower';
 import { move, species } from '../content/catalog';
 import { canSwitch, type Action, type Battle } from '../battle/turn';
-import { begin, enter, lastFloor, lead, members, recruit, scanChance, starters, takeTurn,
+import { begin, enter, lastFloor, lead, members, recruit, starters, takeTurn,
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
@@ -53,7 +55,7 @@ function card(f:Fighter,index:number,caption:string,disabled=false) {
     <small>${caption}</small><div class="portrait">${art(f.speciesId)}</div>
     <b>${f.name}</b><span>Lv.${f.level} · ${f.status ?? f.attribute}</span>
     <meter min="0" max="${f.maxHp}" value="${f.hp}"></meter>
-    <span>HP ${f.hp}/${f.maxHp}</span></button>`;
+    <span>HP ${f.hp}/${f.maxHp}</span>${f.trait?'<small>'+f.trait+'</small>':''}</button>`;
 }
 
 export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>,
@@ -133,17 +135,59 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       await then();
     });
   }
+  function eggButton(){
+    const hatch=save.run?.summary?.match(/부화　|연구 완료　/);
+    return '<button id="eggs">디지타마 · '+(save.tickets??0)+'장'+(hatch?' !':'')+'</button>';
+  }
+  function nursery(back:()=>void,notice=''){
+    const waiting=save.eggs??[];
+    const ids=save.unlocked.filter(id=>canStudy(save,id));
+    const again=()=>nursery(back);
+    const spend=(id?:string,swap=false)=>{
+      const label=id?species(id).name+' 연구':'랜덤 뽑기';
+      confirmChoice(label+'에 '+(swap?'공용 조각 3개':'뽑기권 1장')+'를 사용할까?','사용',()=>{
+        let message='';
+        void update(next=>{message=swap?exchange(next,id!):drawEgg(next,id);},()=>nursery(back,message));
+      },again);
+    };
+    panelList('디지타마　·　뽑기권 '+(save.tickets??0)+'장　·　공용 조각 '+(save.fragments??0)+'개',`
+      ${notice?'<p class="egg-note" role="status">'+notice+'</p>':''}
+      <div class="tabs"><button class="go" id="random" ${save.tickets?'':'disabled'}>랜덤 뽑기 · 1장</button>
+      <button id="study" ${ids.length?'':'disabled'}>지정 연구</button></div>
+      <div class="egg-grid">${tiers.map((tier,i)=>`<div><b>${tier}</b><strong>${(weights[i]!*100/256).toFixed(2)}%</strong>
+        <small>연속 중복 ${save.duplicates?.[i]??0}/3</small></div>`).join('')}</div>
+      <p>수호자 승리마다 뽑기권 1장 · 같은 등급에서 3회 연속 중복 후 다음엔 남은 신규 종 우선</p>
+      <p>승리·스캔 5회로 부화 · 중복은 연구 +1 · 연구 3회로 잠재 특성 해금</p>
+      <h3>부화 및 연구 대기　${waiting.length}</h3>
+      <div class="egg-grid">${waiting.map(e=>`<div><b>${e.study?species(e.id).name+' 연구':tiers[species(e.id).stage]+' 알'}</b>
+        <progress max="${eggWins}" value="${e.wins}"></progress>${eggWins-e.wins}승 남음</div>`).join('')}</div>
+      <h3>최근 기록</h3><p>${save.hatches?.join('<br>')||'아직 부화 기록이 없어.'}</p>`,back);
+    on('#random',()=>spend());
+    on('#study',()=>{
+      panelList('지정 연구　·　잠재 특성',`<p>연구 3회로 해금 · 해금 후 중복 부화는 공용 조각 +1</p>
+        ${ids.map(id=>{
+          const t=traitFor(id,true);
+          return `<div class="research-row"><div><b>${species(id).name}　${points(save,id)}/3　·　${t}</b>
+            <p>${descriptions[t]}</p></div>
+            <button class="ticket" ${save.tickets?'':'disabled'}>1장 · 5승</button>
+            <button class="shard" ${(save.fragments??0)>=3?'':'disabled'}>조각 3개 · 즉시</button></div>`;
+        }).join('')}`,again);
+      when('.ticket',i=>spend(ids[i]));
+      when('.shard',i=>spend(ids[i],true));
+    });
+  }
   function pick() {
     const unlocked=new Set(save.unlocked);
     const list=[...starters].sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
       || Number(b.id==='agumon')-Number(a.id==='agumon'));
-    show(`<header><button id="back">◀ 뒤로</button><h1>시작 파트너 선택</h1><span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
+    show(`<header><button id="back">◀ 뒤로</button><h1>시작 파트너 선택</h1>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
       <div class="pick-wrap"><div class="roster box"><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
         const locked=!unlocked.has(f.id);
         return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}>
           ${art(f.id,locked)}${locked?'<i class="lock"></i>':''}</button>`;
       }).join('')}</div></div><div class="bio box"></div></div>`);
     on('#back',start);
+    on('#eggs',()=>nursery(pick));
     sheet.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>b.onclick=()=>{
       one('[aria-pressed=true]').setAttribute('aria-pressed','false');
       selected=b.dataset.id!;
@@ -154,17 +198,21 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     one('[aria-pressed=true]').scrollIntoView({block:'nearest'});
   }
 
-  function details() {
+  function details(latent=false) {
     const row=species(selected);
+    const trait=traitFor(selected,latent);
+    const unlocked=points(save,selected)>=researchCost;
     const moves=row.learn.filter(m=>m.level<=5).slice(-4).map(m=>move(m.id));
     const links=row.links.filter(l=>!l.partner).map(l=>species(l.id).name);
     one('.bio').innerHTML=`<div class="summary"><div class="portrait">${art(row.id)}</div>
       <div><h2>${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
       <div class="learn">${moves.map(m=>`<div><b>${m.name}</b><span>${m.type} · ${m.category}　${m.pp} PP</span></div>`).join('')}</div>
-      <div class="routes"><strong>진화 후보</strong><p>${links.join(' · ') || '없음'}</p></div>
+      <div class="routes"><button id="trait" ${unlocked?'':'disabled'}>${latent?'잠재':'기본'} · ${trait}　${unlocked?'전환 ↔':'잠재 '+points(save,selected)+'/3'}</button>
+       <p>${descriptions[trait]}</p><strong>진화 후보</strong><p>${links.join(' · ') || '없음'}</p></div>
       <button class="go" id="pick">파트너 선택</button>`;
+    on('#trait',()=>details(!latent));
     on('#pick',()=>void update(next=>{
-      next.run=begin(selected,next.unlocked,crypto.getRandomValues(new Uint32Array(1))[0]!);
+      next.run=begin(selected,next.unlocked,crypto.getRandomValues(new Uint32Array(1))[0]!,latent);
     }));
   }
 
@@ -193,7 +241,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <div class="divider">${nextBoss&&r.floor<end?end+'층 '+species(nextBoss).name+'　·　':''}무료 보상 선택 · ${r.floor+1}층 ${destination}</div>
       <section class="shelf free">${m.cards.map(c=>`<button class="offer" data-grade="${c.rank}">${icon(c.name)}<span>${c.name==='비트'?c.qty+'비트':c.name+(c.qty>1?' ×'+c.qty:'')}</span><small>${grade[c.rank]}</small></button>`).join('')}</section>
       <div class="actions"><button id="roll" ${r.bits<price?'disabled':''}>재추첨　${price}비트</button>
-      <button id="ev" class="${ready?'ready':''}">진화 · 기술${ready?' !':''}</button><button id="bag">도구 관리</button><button id="check">파티 확인</button></div>
+      <button id="ev" class="${ready?'ready':''}">진화 · 기술${ready?' !':''}</button><button id="bag">도구 관리</button><button id="check">파티 확인</button>${eggButton()}</div>
       <div class="caption" aria-live="polite"></div>`,'market');
     const offers=Array.from(sheet.querySelectorAll<HTMLButtonElement>('.offer'));
     function highlight(i:number) {
@@ -220,6 +268,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       };
     });
     highlight(focus);
+    on('#eggs',()=>nursery(()=>store(focus)));
     on('#ev',()=>evolution(()=>store(focus)));
     on('#roll',()=>void update(next=>refresh(next.run!),()=>store(shop.length)));
     on('#bag',()=>bag(()=>store(focus)));
@@ -304,6 +353,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const partners=o.partner?o.partners:[undefined];
       panelList(o.kind+' 확인',`<div class="transform"><div class="portrait">${art(o.id)}</div>
         <div><h2>${f.name} → ${unit.name}</h2><p>${f.attribute} · ${f.type} → ${unit.attribute} · ${unit.type}　Lv.${f.level}</p></div></div>
+        ${unit.trait?'<p>특성　'+f.trait+' → '+unit.trait+' · '+descriptions[unit.trait]+'</p>':''}
         <div class="stats">${stats}</div><p>추가 습득　${skills.join(' · ')||'없음'}</p>
         <p>다음 경로　${links.join(' · ')||'없음'}</p>
         ${o.partner?'<p>조그레스 칩 1개 사용 · 파트너는 그대로 남아. 사용할 파트너를 선택해.</p>':''}
@@ -419,7 +469,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if (kind==='스캔') {
       const available=scanners.filter(k=>amount(r,k));
       const iv=count(r,'데이터 분석기')?' · 개체치 (HP/공/방/특공/특방/속) '+Object.values(b.enemy.iv).join('/'):'';
-      show(`<div class="box confirm"><h2>${b.enemy.name} 스캔${iv}</h2>${available.map((k,i)=>`<button id="scanner${i}">${k} ×${amount(r,k)}　성공률 ${scanChance(r,k)}%</button>`).join('')}<button id="cancel">취소</button></div>`,'dialog');
+      show(`<div class="box confirm"><h2>${b.enemy.name} 스캔${iv}</h2>${available.map((k,i)=>`<button id="scanner${i}">${k} ×${amount(r,k)}</button>`).join('')}<button id="cancel">취소</button></div>`,'dialog');
       available.forEach((k,i)=>on('#scanner'+i,()=>void choose({scanner:k})));
       on('#cancel',close);return;
     }
@@ -482,7 +532,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if(r.phase==='클리어'){
       const first=species(r.starter??r.battle.player.history?.[0]??r.battle.player.speciesId);
       panelList('중앙 서버 복구 완료 · 100층',`<p>아마게몬 격파　·　출발 ${first.name}　·　${r.bits}비트　·　누적 ${save.clears?.length}회</p>
-        ${cards('정비')}<p>최종 파티와 클리어 기록을 저장했어.</p>`,undefined,'<button id="home" class="go">처음으로</button>');
+        ${cards('정비')}<p>최종 파티와 클리어 기록을 저장했어. 보유 뽑기권 ${save.tickets??0}장</p>`,undefined,eggButton()+'<button id="home" class="go">처음으로</button>');
+      on('#eggs',()=>nursery(()=>void render()));
       on('#home',()=>void update(next=>{delete next.run;},start));return;
     }
     if(r.market){await display(r.battle);return store();}
