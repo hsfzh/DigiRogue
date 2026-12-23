@@ -1,4 +1,4 @@
-import {effectivePower} from '../battle/rules';
+import {effectivePower,hasStab} from '../battle/rules';
 import { canEscape, canScan, type Run, type Input } from '../battle/tower';
 import { type Fighter } from '../battle/rules';
 import { choices, resolveTurn, training, type Action } from '../battle/turn';
@@ -88,7 +88,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       const description=power>m.power
         ?m.description.replace('위력 '+m.power,'기본 위력 '+m.power+' → 적용 위력 '+power)
         :m.description;
-      tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+description;
+      tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+(!fixedDamage(m.id)&&hasStab(battle.player,m)?'자속 ×1.5　':'')+description;
     }
   }
   function rootMenu(){
@@ -147,7 +147,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     const power=fixedDamage(id)?skill.power:effectivePower(battle.player,skill);
     details.innerHTML = `<div class="tags">${tags}</div>
       <div>PP <b>${id === 165 ? '—' : slot?.pp + '/' + skill.pp}</b></div>
-      <div>위력 <b class="${power>skill.power&&(skill.type===battle.player.type||skill.type===battle.player.extraType)?'stab':''}">${power>0?power:'—'}${battle.player.trait==='불씨'&&type==='불꽃'&&battle.player.hp*3<=battle.player.maxHp&&!fixedDamage(id)&&power>0?'↑':''}</b></div>
+      <div>위력 <b class="${!fixedDamage(id)&&hasStab(battle.player,skill)?'stab':''}">${power>0?power:'—'}${battle.player.trait==='불씨'&&type==='불꽃'&&battle.player.hp*3<=battle.player.maxHp&&!fixedDamage(id)&&power>0?'↑':''}</b></div>
       <div>명중률 <b>${chance < 0 ? 100 : Math.min(100,Math.ceil(chance))}</b></div>`;
   }
 

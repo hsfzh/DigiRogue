@@ -138,7 +138,9 @@ export function reroll(r:Run,random:()=>number) {
 export function claim(r:Run,index:number) {
   const c=check(r).cards[index];
   if(!c||!fits(r,c)) throw new Error('선택 불가');
-  grant(r,c.name,c.qty);delete r.market;
+  grant(r,c.name,c.qty);
+  r.claimedItem=c.name;
+  delete r.market;
 }
 export function learnedMoves(f:Fighter){
   const bank=new Map((f.learned??[]).map(t=>[t.id,{...t}]));

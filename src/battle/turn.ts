@@ -1,6 +1,6 @@
 import {endTrait,guardFactor} from './traits';
 import { move, species, statsAt, type Stats } from '../content/catalog';
-import { firstSide, hits, scaled, type Fighter } from './rules';
+import { baseDamage, firstSide, hits, scaled, type Fighter } from './rules';
 import { canAct, speed } from './status';
 import { change, grounded, neutral, stages } from './stages';
 import { accuracy, calculate, currentMove, fixedDamage, has, hitCount, previewFactor, priority, reserve } from './power';
@@ -174,7 +174,8 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
     if (a.status!=='마비' && !canAct(a,draw) && !(asleep && [173,214].includes(id))) return true;
     if (noPP || x.flinch || id===264 && x.taken || id!==165 && !allowed(a,id,s)) return true;
     if (x.confusion && --x.confusion>0 && draw(3)===0) {
-      lose(a,((2*a.level/5+2)*40*scaled(a.attack,a.attackStage)/scaled(a.defense,a.defenseStage)/50+2)*(85+draw(16))/100);
+      const self=baseDamage(a.level,40,scaled(a.attack,a.attackStage),scaled(a.defense,a.defenseStage));
+      lose(a,Math.max(1,Math.floor(self*(85+draw(16))/100)));
       return true;
     }
     if (a.status==='마비' && !canAct(a,draw)) return true;

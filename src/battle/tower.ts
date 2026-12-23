@@ -40,6 +40,7 @@ export interface Run {
   active:number[];
   candidate?: Fighter;
   reward:number;
+  claimedItem?:string;
   scanned:boolean;
   scanReport?:{before?:Stats};
   escaped?:boolean;
@@ -106,6 +107,7 @@ export function advance(run:Run) {
   if(run.phase!=='정비'||run.market) throw new Error('진행할 수 없는 상태');
   if(run.floor===lastFloor) return;
   if(!run.battle.player.hp) lead(run,run.battle.playerBench.findIndex(f=>f.hp>0));
+  delete run.claimedItem;
   const next=run.floor+1;
   if([3,5,7,9].includes(next%10)){
     run.floor=next;
@@ -162,8 +164,14 @@ export function enter(run:Run) {
   const enemy=create(b,history.at(-1)!,level,floor);
   enemy.history=history;
   enemy.boss=boss;
-  if(boss||run.elite){
-    enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*(boss?125:140)/100);
+  if(boss){
+    // 첫 수호자는 기본 능력치, 중간 수호자는 HP만 강화한다.
+    const hpBonus=floor===10?100:floor===lastFloor?125:110;
+    enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*hpBonus/100);
+  }else if(run.elite){
+    enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*140/100);
+  }
+  if(run.elite||floor===lastFloor){
     for(const key of ['attack','spAttack','defense','spDefense','speed'] as const){
       if(boss||key==='attack'||key==='spAttack')enemy.initial[key]=enemy[key]=Math.floor(enemy[key]*110/100);
     }

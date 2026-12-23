@@ -135,16 +135,19 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
     defender.spDefense=defender.defense;
     defender.spDefenseStage=defender.defenseStage;
   }
-  let mult = 1;
+  let mult=1,weather=1;
   const sun=s.weather==='쾌청', rain=s.weather==='비';
-  if (type==='불꽃') mult *= (sun ? 1.5 : rain ? .5 : 1)*(b.effects.tar ? 2 : 1)*(s.field.waterSport ? 1/3 : 1);
-  if (type==='물') mult *= rain || (sun && id===876) ? 1.5 : sun ? .5 : 1;
+  if (type==='불꽃'){
+    weather = sun ? 1.5 : rain ? .5 : 1;
+    if(s.field.waterSport)mult/=3;
+  }
+  if (type==='물') weather = rain || (sun && id===876) ? 1.5 : sun ? .5 : 1;
   if (type==='전기') mult *= (a.effects.charge ? 2 : 1)*(s.field.mudSport ? 1/3 : 1);
   if (onGround && s.terrain !== '안개' && type===terrainType[s.terrain]) mult*=1.3;
   if (targetGround && (s.terrain==='안개' && type==='드래곤' || s.terrain==='풀' && [89,222,523].includes(id))) mult*=.5;
   if (s.weather && !sun && [76,669].includes(id)) mult*=.5;
-  if (b.effects.exposedHit) mult*=2;
-  if (b.effects.small && has(id,'AlwaysHitMinimize') || b.charge===91 && [89,222].includes(id) ||
+
+  if (b.charge===91 && [89,222].includes(id) ||
       b.charge===291 && [57,250].includes(id) || [19,340,507].includes(b.charge) && [16,239].includes(id)) mult*=2;
   if (id===263 && ['화상','독','맹독','마비'].includes(a.status ?? '') ||
       id===265 && b.status==='마비' || id===358 && b.status==='잠듦' || [279,419].includes(id) && taken ||
@@ -159,6 +162,11 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
       (id===797 && s.terrain==='정신' || id===802 && s.terrain==='안개' || id===875 && s.terrain==='전기')) mult*=1.5;
   if (id===512) mult*=a.item ? 1.8 : 2;
   if (id===744 && b.level>s.levelCap) mult*=Math.min(2,1+20*(b.level-s.levelCap)/s.levelCap);
+  const powerMod=mult;
+  mult=1;
+  if(type==='불꽃'&&b.effects.tar)mult*=2;
+  if(b.effects.exposedHit)mult*=2;
+  if(b.effects.small && has(id,'AlwaysHitMinimize'))mult*=2;
   if ([878,879].includes(id) && affinity(defender,m)>=2) mult*=4/3;
   if (!critical && (b.team.veil || (m.category==='물리' ? b.team.reflect : b.team.screen))) mult*=.5;
   if(a.plugins?.includes('관통')){defender.defense*=.9;defender.spDefense*=.9;}
@@ -167,5 +175,5 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
   if(a.plugins?.includes(type+' 코어'))mult*=1.2;
   const value=id===851 && a.stellar ? 100 : power(s,a,b,m,draw,index);
   if (value<=0) return 0;
-  return damage(attacker,defender,{...m,power:value},roll,critical,mult*guard);
+  return damage(attacker,defender,{...m,power:value},roll,critical,mult*guard,weather,powerMod);
 }

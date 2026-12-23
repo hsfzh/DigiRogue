@@ -136,6 +136,24 @@ describe('전투 보상 및 상점',()=>{
     expect(()=>use(r,'기본 패치',0)).toThrow();
     expect(r.patches).toBe(1);
   });
+  it('무료 장비 수령 후 재접속해도 다음 층 전에 장착 가능하다',()=>{
+    const r=clear();
+    r.market!.cards[0]={name:'파워',qty:1,rank:1};
+    const floor=r.floor,attack=r.battle.player.attack;
+    claim(r,0);
+    const saved=structuredClone(r);
+    expect(saved.phase).toBe('정비');
+    expect(saved.market).toBeUndefined();
+    expect(saved.claimedItem).toBe('파워');
+    expect(()=>claim(saved,0)).toThrow();
+    equip(saved,'파워',0);
+    expect(saved.floor).toBe(floor);
+    advance(saved);
+    expect(saved.floor).toBe(floor+1);
+    expect(saved.claimedItem).toBeUndefined();
+    expect(saved.battle.player.plugins).toContain('파워');
+    expect(saved.battle.player.attack).toBe(Math.floor(attack*1.1));
+  });
   it('기절 복구와 PP 회복 및 장비 장착·해제를 처리한다',()=>{
     const r=clear(),p=r.battle.player;
     grant(r,'복구 키트',1);grant(r,'PP 회복 셀',1);grant(r,'생명',1);

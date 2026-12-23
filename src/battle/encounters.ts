@@ -15,7 +15,11 @@ export function guardian(floor:number,random:()=>number){
 export function foeLevel(floor:number,random:()=>number,elite=false){
   const base=1+floor/2+(floor/25)**2;
   if(floor===100)return 100;
-  if(floor%10===0)return Math.floor(1.2*base)+Math.round((random()*2-1)*zone(floor));
+  if(floor%10===0){
+    // 레벨을 고정해도 후속 개체값 추첨 순서는 유지한다.
+    const variation=random()*2-1;
+    return floor===10?5:Math.floor(1.1*base)+Math.round(variation*zone(floor)/2);
+  }
   const d=10/floor;
   let noise=0;
   for(let i=0;i<Math.ceil(d);i++)noise+=random();

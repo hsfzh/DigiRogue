@@ -44,8 +44,10 @@ describe('100층 타워',()=>{
         expect(species(g.speciesId).stage).toBe(floor<=20?1:floor<=40?2:3);
         expect(canScan(r)||canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
-        expect(g.maxHp).toBe(Math.floor(normal.maxHp*1.25));
-        expect(g.speed).toBe(Math.floor(normal.speed*110/100));
+        expect(g.maxHp).toBe(Math.floor(normal.maxHp*(floor===10?100:floor===100?125:110)/100));
+        for(const key of ['attack','defense','spAttack','spDefense','speed'] as const){
+          expect(g[key]).toBe(floor===100?Math.floor(normal[key]*110/100):normal[key]);
+        }
         b.player.slots=[{id:12,pp:1}];
         expect(choices(b.player,b)).not.toContain(12);
         if(floor===100)expect(g).toMatchObject({speciesId:'armagemon',level:100});
@@ -90,7 +92,8 @@ describe('100층 타워',()=>{
     expect([20,21,41,71,91].map(n=>wildStage(n,.5))).toEqual([0,1,2,2,3]);
     expect(guardian(10,()=>0)).not.toBe(guardian(10,()=>.99));
     expect(foeLevel(100,()=>0)).toBe(100);
-    expect(foeLevel(10,()=>.5)).toBe(7);
+    expect(foeLevel(10,()=>.5)).toBe(5);
+    expect(foeLevel(20,()=>.5)).toBe(12);
     expect(foeLevel(35,()=>.5,true)).toBe(foeLevel(35,()=>.5)+2);
   });
   it('사건, 보물, 특별 상점, 연구소와 침식된 방',()=>{
@@ -178,14 +181,14 @@ describe('진화 및 조그레스',()=>{
     setMove(r,0,0,t.id);
     expect(f.slots[0]!.pp).toBe(0);
   });
-  it('자속은 위력만 바꾸며 피해 배율은 두 상성만 적용한다',()=>{
+  it('자속은 피해에 적용하고 표시 배율에는 기술 타입 상성만 적용한다',()=>{
     const {b}=setup('agumon',40);
     const m={...move(52),power:100};
     b.enemy.attribute='바이러스';b.enemy.type='얼음';b.enemy.spDefense=b.player.spAttack;
-    expect(effectivePower(b.player,m)).toBe(125);
-    expect(previewFactor(b,b.player,b.enemy,m)).toBe(3);
-    expect(calculate(b,b.player,b.enemy,m,()=>0,100)).toBe(141);
+    expect(effectivePower(b.player,m)).toBe(100);
+    expect(previewFactor(b,b.player,b.enemy,m)).toBe(2);
+    expect(calculate(b,b.player,b.enemy,m,()=>0,100)).toBe(114);
     b.enemy.attribute='데이터';b.enemy.type='물';
-    expect(previewFactor(b,b.player,b.enemy,m)).toBe(.375);
+    expect(previewFactor(b,b.player,b.enemy,m)).toBe(.5);
   });
 });

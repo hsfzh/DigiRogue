@@ -62,8 +62,6 @@ export interface Fighter {
   slots: { id: number; pp: number }[];
 }
 
-const strongAgainst: Record<string, string> = { 백신: '바이러스', 바이러스: '데이터', 데이터: '백신' };
-
 export function stage(value: number) {
   return Math.max(-6, Math.min(6, value));
 }
@@ -89,33 +87,46 @@ export function affinity(b: Fighter, skill: Move): number {
   return effectiveness(skill.type,type) * (skill.id === 560 ? effectiveness('비행',type) : 1);
 }
 
-export function multiplier(a: Fighter, b: Fighter, skill: Move) {
-  if (skill.category === '변화') return null;
-  const type = affinity(b,skill);
-  const attribute = strongAgainst[a.attribute] === b.attribute ? 1.5
-    : strongAgainst[b.attribute] === a.attribute ? 0.75 : 1;
-  return attribute * type;
+export function multiplier(_a: Fighter, b: Fighter, skill: Move) {
+  return skill.category==='변화' ? null : affinity(b,skill);
 }
 
-export function effectivePower(a:Fighter,skill:Move) {
-  const stab=skill.id!==165 && skill.category!=='변화' && (skill.type===a.type||skill.type===a.extraType);
-  const base=stab && skill.power>0 ? skill.power*1.25 : skill.power;
-  return a.trait==='불씨' && skill.type==='불꽃' && skill.category!=='변화' && a.hp*3<=a.maxHp
-    ? base*6/5 : base;
+export function hasStab(a:Fighter,skill:Move) {
+  return skill.id!==165 && skill.category!=='변화' && (skill.type===a.type||skill.type===a.extraType);
 }
 
-export function damage(a: Fighter, b: Fighter, skill: Move, roll: number, critical = false, modifier = 1) {
-  const factor = multiplier(a, b, skill);
-  if (!factor) return 0;
-  if (skill.power <= 0) throw new Error('전용 위력 계산 필요');
-  const physical = skill.category === '물리';
-  const attack = physical
-    ? scaled(a.attack, critical ? Math.max(0, a.attackStage) : a.attackStage) : scaled(a.spAttack, critical ? Math.max(0,a.spAttackStage) : a.spAttackStage);
-  const defense = physical
-    ? scaled(b.defense, critical ? Math.min(0, b.defenseStage) : b.defenseStage) : scaled(b.spDefense, critical ? Math.min(0,b.spDefenseStage) : b.spDefenseStage);
-  const base = (2 * a.level / 5 + 2) * effectivePower(a,skill) * attack / defense / 50 + 2;
-  const burn = physical && skill.id !== 263 && a.status === '화상' ? 0.5 : 1;
-  return Math.max(1, Math.floor(base * (critical ? 1.5 : 1) * roll / 100 * burn * modifier * factor));
+// 본가 9세대 반올림은 정확히 절반일 때 버린다.
+export const pokeRound=(n:number)=>Math.ceil(n-.5);
+
+export function effectivePower(a:Fighter,skill:Move,modifier=1) {
+  if(skill.power<=0 || skill.category==='변화')return skill.power;
+  if(a.trait==='불씨' && skill.type==='불꽃' && a.hp*3<=a.maxHp)modifier*=1.2;
+  return Math.max(1,pokeRound(skill.power*modifier));
+}
+
+export function baseDamage(level:number,power:number,attack:number,defense:number) {
+  const step=Math.floor(2*level/5)+2;
+  return Math.floor(Math.floor(step*power*Math.max(1,Math.floor(attack))/Math.max(1,Math.floor(defense)))/50)+2;
+}
+
+export function damage(a:Fighter,b:Fighter,skill:Move,roll:number,critical=false,
+                       modifier=1,weather=1,powerModifier=1) {
+  const factor=multiplier(a,b,skill);
+  if(!factor)return 0;
+  if(skill.power<=0)throw new Error('전용 위력 계산 필요');
+  const physical=skill.category==='물리';
+  const atkStage=physical?a.attackStage:a.spAttackStage;
+  const defStage=physical?b.defenseStage:b.spDefenseStage;
+  const attack=scaled(physical?a.attack:a.spAttack,critical?Math.max(0,atkStage):atkStage);
+  const defense=scaled(physical?b.defense:b.spDefense,critical?Math.min(0,defStage):defStage);
+  let value=baseDamage(a.level,effectivePower(a,skill,powerModifier),attack,defense);
+  value=pokeRound(value*weather);
+  if(critical)value=Math.floor(value*1.5);
+  value=Math.floor(value*roll/100);
+  if(hasStab(a,skill))value=Math.floor(value*1.5);
+  value=Math.floor(value*factor);
+  if(physical && skill.id!==263 && a.status==='화상')value=Math.floor(value/2);
+  return Math.max(1,pokeRound(value*modifier));
 }
 
 export function hits(accuracy: number, roll: number) {

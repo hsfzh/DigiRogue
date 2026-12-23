@@ -95,9 +95,9 @@ describe('특성 및 문양',()=>{
   it('위력과 진화 시 잠재 자리를 유지한다',()=>{
     const f=begin('agumon',['agumon'],1).battle.player;
     const fire={...move(52),power:40};
-    expect(effectivePower(f,fire)).toBe(50);
+    expect(effectivePower(f,fire)).toBe(40);
     f.hp=1;
-    expect(effectivePower(f,fire)).toBe(60);
+    expect(effectivePower(f,fire)).toBe(48);
     const other=begin('agumon',['agumon'],1,true).battle.player;
     expect(other.trait).toBe('돌격 준비');
     expect(preview(other,'greymon').trait).toBe('강철 비늘');

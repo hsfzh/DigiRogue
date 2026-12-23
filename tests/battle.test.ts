@@ -22,18 +22,34 @@ describe('기획서 3장과 종별 데이터', () => {
 
 describe('기획서 4.2절 피해 검산표', () => {
   it.each([
-    ['불꽃', '불꽃', '바이러스', '얼음', 141],
-    ['불꽃', '불꽃', '바이러스', '물', 35],
-    ['불꽃', '전기', '바이러스', '물', 114],
+    ['불꽃', '불꽃', '바이러스', '얼음', 114],
+    ['불꽃', '불꽃', '바이러스', '물', 28],
+    ['불꽃', '전기', '바이러스', '물', 76],
     ['불꽃', '전기', '바이러스', '땅', 0],
     ['전기', '전기', '바이러스', '땅', 0],
-    ['불꽃', '물', '데이터', '풀', 14],
+    ['불꽃', '물', '데이터', '풀', 19],
   ] as const)('%s의 %s → %s %s = %i', (type, attack, attribute, defense, expected) => {
     const { player, enemy } = training();
     const a = { ...player, type, level: 40, attack: 100 };
     const b = { ...enemy, type: defense, attribute, defense: 100 };
     expect(damage(a, b, { ...move(33), type: attack, power: 100 }, 100)).toBe(expected);
   });
+});
+
+it('레벨과 능력 단계, 난수, 자속, 반감, 화상과 장막을 순서대로 정수화한다',()=>{
+  const {player:a,enemy:b}=training();
+  Object.assign(a,{level:37,attack:101,attackStage:1,type:'불꽃'});
+  Object.assign(b,{defense:91,type:'노말'});
+  const skill={...move(33),type:'불꽃',power:73};
+  // 16 × 73 × 151 / 91 / 50 → 38 + 2
+  expect(damage(a,b,skill,100)).toBe(60);
+  expect(damage(a,b,skill,89)).toBe(52);
+  expect(damage(a,b,skill,89,true)).toBe(79);
+  b.type='물';
+  expect(damage(a,b,skill,89,true)).toBe(39);
+  a.status='화상';
+  expect(damage(a,b,skill,89,true,.5)).toBe(9);
+  expect(damage(a,b,skill,89,true,.5,1.5)).toBe(15);
 });
 
 describe('단식 전투', () => {
@@ -94,12 +110,13 @@ describe('단식 전투', () => {
     expect(() => resolveTurn(next, 165)).toThrow();
   });
 
-  it.each([[52, '승리'], [10, '패배']] as const)('연습전에서 %i 반복 사용 시 %s', (id, result) => {
+  it.each([[52, 3], [10, 14]] as const)('연습전에서 %i 반복 사용 시 상대 잔여 HP %i', (id, remaining) => {
     let state = training();
     for (let turn = 0; turn < 10 && state.result === '진행'; turn++) {
       state = resolveTurn(state, id).next;
     }
-    expect(state.result).toBe(result);
+    expect(state.result).toBe('패배');
+    expect(state.enemy.hp).toBe(remaining);
   });
 });
 
@@ -110,9 +127,9 @@ function trainingWithSpeed(speed: number) {
 }
 
 
-it('선택한 기술의 배율은 속성·타입을 반영하고 변화기는 구분한다', () => {
+it('선택한 기술의 배율은 기술 타입만 반영하고 변화기는 구분한다', () => {
   const { player, enemy } = training();
-  expect(effectivePower(player,move(52))).toBe(50);
+  expect(effectivePower(player,move(52))).toBe(40);
   expect(multiplier(player, enemy, move(52))).toBe(1);
   expect(multiplier(player, enemy, move(10))).toBe(1);
   expect(multiplier(player, enemy, move(43))).toBeNull();
@@ -123,5 +140,9 @@ it('선택한 기술의 배율은 속성·타입을 반영하고 변화기는 �
   expect(multiplier(player, enemy, move(165))).toBe(1);
   enemy.type = '얼음';
   enemy.attribute = '바이러스';
-  expect(multiplier(player, enemy, move(52))).toBe(3);
+  expect(multiplier(player, enemy, move(52))).toBe(2);
+  enemy.attribute='데이터';
+  expect(multiplier(player,enemy,move(52))).toBe(2);
+  enemy.extraType='풀';
+  expect(multiplier(player,enemy,move(52))).toBe(4);
 });

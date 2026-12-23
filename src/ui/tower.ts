@@ -307,10 +307,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       b.onclick=()=>{
         highlight(i);
         const g=shop[i],k=entries[i]!;
-        if(!g) return void update(next=>{
-          claim(next.run!,i-shop.length);
-          advance(next.run!);
-        });
+        if(!g)return void update(next=>claim(next.run!,i-shop.length));
         if(!m.stock[k]||r.bits<g.price||held(r,k)>=9)return;
         confirmChoice(k+' · '+g.price+'비트<br><small>'+info(k)+'</small>','구매',
           ()=>void update(next=>buy(next.run!,k),()=>store(i)),()=>store(i));
@@ -336,17 +333,19 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       e.preventDefault();offers[focus]!.focus();
     };
   }
-  function bag(back:()=>void){
+  function bag(back:()=>void,afterReward=false){
     const r=save.run!,battle=r.phase==='전투';
     const keys=[...items(r),...(battle?[]:[...new Set([...Object.keys(r.inventory??{}).filter(k=>isGear(k)&&count(r,k)),...members(r.battle).flatMap(f=>f.plugins??[])])])];
+    const acquired=afterReward?r.claimedItem:undefined;
+    if(acquired && keys.includes(acquired))keys.unshift(...keys.splice(keys.indexOf(acquired),1));
     const buffs=Object.entries(r.inventory??{}).filter(([k,n])=>upgrades[k]&&n).map(([k,n])=>k+' ×'+n);
-    function list(title:string,rows:string[],enabled:boolean[],pick:(i:number)=>void,cancel:()=>void){
-      show(`<div class="box bag"><div class="party-head"><h2>${title}</h2><button id="cancel">뒤로</button></div><div class="bag-grid">${rows.map((row,i)=>`<button data-idx="${i}" ${enabled[i]?'':'disabled'}>${row}</button>`).join('')||'도구 없음'}</div></div>`,'dialog');
-      on('#cancel',cancel);
+    function list(title:string,rows:string[],enabled:boolean[],pick:(i:number)=>void,cancel:()=>void,finish=false){
+      show(`<div class="box bag"><div class="party-head"><h2>${title}</h2>${finish?'<button id="advance" class="go">다음 층 ▶</button>':'<button id="cancel">뒤로</button>'}</div><div class="bag-grid">${rows.map((row,i)=>`<button data-idx="${i}" ${enabled[i]?'':'disabled'}>${row}</button>`).join('')||'도구 없음'}</div></div>`,'dialog');
+      on(finish?'#advance':'#cancel',cancel);
       sheet.querySelectorAll<HTMLButtonElement>('[data-idx]').forEach(b=>b.onclick=()=>pick(Number(b.dataset.idx)));
     }
-    const home=()=>bag(back);
-    list(battle?'도구 사용 · 1턴 소모':'도구 관리',[
+    const home=()=>bag(back,afterReward);
+    list(battle?'도구 사용 · 1턴 소모':acquired?'도구 관리 · '+acquired+' 획득':'도구 관리',[
       ...keys.map(k=>icon(k)+k+' ×'+amount(r,k)+'<small>'+info(k)+'</small>'),
       ...(!battle?['진화 코어 ×'+r.cores+' · 조그레스 칩 ×'+r.chips,...buffs]:[])
     ],keys.map(()=>true),i=>{
@@ -363,7 +362,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
           else action(j);
         },home);
       targets();
-    },back);
+    },back,afterReward);
   }
 
   function panelList(title:string,body:string,back?:()=>void,extra=''){
@@ -600,12 +599,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if (r.phase==='패배') return result();
     if (r.phase==='준비') return party();
     if (r.phase==='정비'){
-      // 이전 버전의 보상 수령 후 저장 기록
-      const next=structuredClone(save);
-      advance(next.run!);
-      if(next.run!.room==='안전 거점')visit(next.run!,'안전 거점');
-      save=await progress(next);
-      return render();
+      // 보상 수령이 저장된 상태에서는 재접속해도 장착을 마친 뒤 이동한다.
+      return bag(()=>void update(next=>advance(next.run!)),true);
     }
     await display(r.battle);
     if (controller.signal.aborted) return;
