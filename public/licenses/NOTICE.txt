@@ -14,6 +14,8 @@ Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
 https://github.com/pagefaultgames/pokerogue/blob/0f62edea4f7fc1e42cff5148c882f153eb3def8c/src/data/moves/move.ts
 디지로그에 맞춰 기술명, 설명, 전투 판정 및 데이터 형식을 조정했다.
 
+디지몬 도트 · kongtaehun/digimon-assets-VB 및 사용자 제공 자료
+https://github.com/kongtaehun/digimon-assets-VB
 디지몬 관련 명칭과 캐릭터의 권리는 각 권리자에게 있다.
 프로젝트 소스 및 상세 출처
 https://github.com/hsfzh/DigiRogue

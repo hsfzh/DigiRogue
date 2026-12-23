@@ -1,7 +1,7 @@
 import {initialProfile} from '../src/ui/runStore';
 import {describe,it,expect} from 'vitest';
 import data from '../data/game.json';
-import {drawEgg,eggTier,incubate,exchange,points,researchable} from '../src/battle/eggs';
+import {drawBatch,drawEgg,eggTier,incubate,exchange,points,researchable} from '../src/battle/eggs';
 import {begin,type Save} from '../src/battle/tower';
 import {traitFor,enterTrait,endTrait,guardFactor} from '../src/battle/traits';
 import {preview} from '../src/battle/evolution';
@@ -13,6 +13,18 @@ import {badge} from '../src/ui/icons';
 function profile():Save{return {version:1,unlocked:['agumon'],tickets:10};}
 
 describe('디지타마',()=>{
+  it('10연은 단일 추첨 10회와 같고 잔액이 부족하면 차감하지 않는다',()=>{
+    const batch=profile(),single=profile();
+    const results=drawBatch(batch,10,()=>0);
+    for(let i=0;i<10;i++)drawEgg(single,undefined,()=>0);
+    expect(results).toEqual(Array(10).fill(0));
+    expect(batch).toEqual(single);
+    expect(batch.tickets).toBe(0);
+    expect(batch.eggs).toHaveLength(10);
+    const short={...batch,tickets:9};
+    expect(()=>drawBatch(short,10)).toThrow();
+    expect(short).toEqual({...single,tickets:9});
+  });
   it('시작 뽑기권 20장은 프로필마다 한 번만 지급한다',()=>{
     const fresh=initialProfile();
     expect(fresh.tickets).toBe(20);

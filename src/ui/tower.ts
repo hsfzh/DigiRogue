@@ -1,4 +1,6 @@
-import {canStudy,drawEgg,eggWins,exchange,points,researchCost,tiers,weights} from '../battle/eggs';
+import {dispenser,eggArt,reveal} from './eggDraw';
+import {spriteUrl} from '../content/sprites';
+import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,weights} from '../battle/eggs';
 import {descriptions,traitFor} from '../battle/traits';
 import {options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,guardian} from '../battle/encounters';
@@ -45,9 +47,8 @@ function icon(k:string){
 }
 
 function art(id:string, locked=false) {
-  const url='/assets/digimon/'+id+'/'+(locked ? 'secret':'idle_01')+'.png';
-  return import.meta.env.DEV ? '<img loading="lazy" alt="" draggable="false" src="'+url+'">' :
-    '<span class="standin">'+(locked ? '?' : species(id).name.slice(0,1))+'</span>';
+  const url=spriteUrl(id,locked?'secret':'idle_01');
+  return '<img loading="lazy" alt="" draggable="false" src="'+url+'">';
 }
 
 function card(f:Fighter,index:number,caption:string,disabled=false) {
@@ -139,42 +140,66 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const hatch=save.run?.summary?.match(/부화　|연구 완료　/);
     return '<button id="eggs">디지타마 · '+(save.tickets??0)+'장'+(hatch?' !':'')+'</button>';
   }
-  function nursery(back:()=>void,notice=''){
+  function nursery(back:()=>void,tab=0,notice=''){
     const waiting=save.eggs??[];
     const ids=save.unlocked.filter(id=>canStudy(save,id));
-    const again=()=>nursery(back);
-    const spend=(id?:string,swap=false)=>{
-      const label=id?species(id).name+' 연구':'랜덤 뽑기';
-      confirmChoice(label+'에 '+(swap?'공용 조각 3개':'뽑기권 1장')+'를 사용할까?','사용',()=>{
-        let message='';
-        void update(next=>{message=swap?exchange(next,id!):drawEgg(next,id);},()=>nursery(back,message));
-      },again);
-    };
-    panelList('디지타마　·　뽑기권 '+(save.tickets??0)+'장　·　공용 조각 '+(save.fragments??0)+'개',`
-      ${notice?'<p class="egg-note" role="status">'+notice+'</p>':''}
-      <div class="tabs"><button class="go" id="random" ${save.tickets?'':'disabled'}>랜덤 뽑기 · 1장</button>
-      <button id="study" ${ids.length?'':'disabled'}>지정 연구</button></div>
-      <div class="egg-grid">${tiers.map((tier,i)=>`<div><b>${tier}</b><strong>${(weights[i]!*100/256).toFixed(2)}%</strong>
-        <small>연속 중복 ${save.duplicates?.[i]??0}/3</small></div>`).join('')}</div>
-      <p>수호자 승리마다 뽑기권 1장 · 같은 등급에서 3회 연속 중복 후 다음엔 남은 신규 종 우선</p>
-      <p>승리·스캔 5회로 부화 · 중복은 연구 +1 · 연구 3회로 잠재 특성 해금</p>
-      <h3>부화 및 연구 대기　${waiting.length}</h3>
-      <div class="egg-grid">${waiting.map(e=>`<div><b>${e.study?species(e.id).name+' 연구':tiers[species(e.id).stage]+' 알'}</b>
-        <progress max="${eggWins}" value="${e.wins}"></progress>${eggWins-e.wins}승 남음</div>`).join('')}</div>
-      <h3>최근 기록</h3><p>${save.hatches?.join('<br>')||'아직 부화 기록이 없어.'}</p>`,back);
-    on('#random',()=>spend());
-    on('#study',()=>{
-      panelList('지정 연구　·　잠재 특성',`<p>연구 3회로 해금 · 해금 후 중복 부화는 공용 조각 +1</p>
+    const again=()=>nursery(back,tab);
+    const tabs=['랜덤 뽑기','지정 연구','부화함 · '+waiting.length];
+    const title='디지타마　·　뽑기권 '+(save.tickets??0)+'장　·　공용 조각 '+(save.fragments??0)+'개';
+    const nav=`<div class="tabs hatch-tabs">${tabs.map((name,i)=>`<button aria-pressed="${i===tab}">${name}</button>`).join('')}</div>`;
+    let body='';
+    if(tab===0){
+      body=`<div class="draw-room">${dispenser()}<div class="rates">
+        <div class="egg-grid">${tiers.map((tier,i)=>`<div>${eggArt(i)}<b>${tier}</b><strong>${(weights[i]!*100/256).toFixed(2)}%</strong>
+          <small>중복 ${save.duplicates?.[i]??0}/3</small></div>`).join('')}</div>
+        <p>수호자 승리마다 1장 · 같은 등급 3회 연속 중복 후 남은 신규 종 우선</p>
+        <div class="tabs"><button id="random" ${save.tickets?'':'disabled'}>1회 뽑기 · 1장</button>
+          <button id="ten" class="go" ${(save.tickets??0)>=10?'':'disabled'}>10연 뽑기 · 10장</button></div>
+      </div></div>`;
+    }else if(tab===1){
+      body=`<p>연구 3회로 잠재 특성 해금 · 해금 후 중복 부화는 공용 조각 +1</p>
         ${ids.map(id=>{
           const t=traitFor(id,true);
           return `<div class="research-row"><div><b>${species(id).name}　${points(save,id)}/3　·　${t}</b>
             <p>${descriptions[t]}</p></div>
             <button class="ticket" ${save.tickets?'':'disabled'}>1장 · 5승</button>
             <button class="shard" ${(save.fragments??0)>=3?'':'disabled'}>조각 3개 · 즉시</button></div>`;
-        }).join('')}`,again);
-      when('.ticket',i=>spend(ids[i]));
-      when('.shard',i=>spend(ids[i],true));
-    });
+        }).join('')||'<p>현재 연구할 수 있는 디지몬이 없어.</p>'}`;
+    }else{
+      body=`<p>승리·스캔 5회로 부화 · 중복은 연구 +1</p>
+        <div class="egg-grid">${waiting.map(e=>`<div>${eggArt(species(e.id).stage)}<b>${e.study?species(e.id).name+' 연구':tiers[species(e.id).stage]+' 알'}</b>
+          <progress max="${eggWins}" value="${e.wins}"></progress>${eggWins-e.wins}승 남음</div>`).join('')}</div>
+        <h3>최근 기록</h3><p>${save.hatches?.join('<br>')||'아직 부화 기록이 없어.'}</p>`;
+    }
+    panelList(title,nav+(notice?'<p class="egg-note" role="status">'+notice+'</p>':'')+body,back);
+    when('.hatch-tabs button',i=>nursery(back,i));
+    function study(id:string,swap=false){
+      confirmChoice(species(id).name+' 연구에 '+(swap?'공용 조각 3개':'뽑기권 1장')+'를 사용할까?','사용',()=>{
+        let message='';
+        void update(next=>{message=swap?exchange(next,id):drawEgg(next,id);},()=>nursery(back,tab,message));
+      },again);
+    }
+    when('.ticket',i=>study(ids[i]!));
+    when('.shard',i=>study(ids[i]!,true));
+    function random(count:1|10){
+      confirmChoice('랜덤 뽑기에 뽑기권 '+count+'장을 사용할까?','사용',()=>{
+        let stages:number[]=[];
+        void update(next=>{stages=drawBatch(next,count);},()=>{
+          panelList('디지타마 '+count+'개 획득　·　남은 뽑기권 '+save.tickets+'장',reveal(stages),again,
+            '<button id="skip">건너뛰기</button><button id="inbox">부화함</button>');
+          const drawing=one('.drawing');
+          const finish=()=>{drawing.classList.add('done');one('#skip').hidden=true;};
+          on('#skip',finish);
+          on('#inbox',()=>nursery(back,2));
+          if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+          else drawing.querySelector('.egg-prize:last-child')!.addEventListener('animationend',finish,{once:true});
+        });
+      },again);
+    }
+    if(tab===0){
+      on('#random',()=>random(1));
+      on('#ten',()=>random(10));
+    }
   }
   function pick() {
     const unlocked=new Set(save.unlocked);

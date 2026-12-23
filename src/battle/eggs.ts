@@ -75,3 +75,11 @@ export function incubate(save:Save,report:string[]){
     return false;
   });
 }
+
+export function drawBatch(save:Save,count:1|10,random=Math.random){
+  if((save.tickets??0)<count)throw new Error('뽑기권 부족');
+  return Array.from({length:count},()=>{
+    drawEgg(save,undefined,random);
+    return species(save.eggs!.at(-1)!.id).stage;
+  });
+}

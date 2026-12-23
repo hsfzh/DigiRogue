@@ -1,3 +1,4 @@
+import {spriteUrl} from '../content/sprites';
 import { mountTower } from '../ui/tower';
 import type { Battle } from '../battle/turn';
 import { mountBattleSetup } from '../ui/battleSetup';
@@ -30,7 +31,7 @@ export class BootScene extends Phaser.Scene {
         this.load.image(layer, '/assets/reference/pokerogue-assets/images/arenas/' + layer + '.png');
       }
       for (const id of ['agumon', 'bokomon']) {
-        for (const n of [1, 2]) this.load.image(id + n, '/assets/digimon/' + id + '/idle_0' + n + '.png');
+        for (const n of [1, 2]) this.load.image(id + n, spriteUrl(id,n===1?'idle_01':'idle_02'));
       }
     }
   }
@@ -94,18 +95,16 @@ export class BootScene extends Phaser.Scene {
     const display=async (battle:Battle)=>{
       const ids=sides.map(side=>battle[side].speciesId);
       if (ids.join('/')===current) return;
-      if (import.meta.env.DEV) {
-        let pending=false;
-        for (const id of new Set(ids)) for (const n of [1,2]) {
-          if (this.textures.exists(id+n)) continue;
-          this.load.image(id+n,'/assets/digimon/'+id+'/idle_0'+n+'.png');
-          pending=true;
-        }
-        if (pending) await new Promise<void>(resolve=>{
-          this.load.once('complete',()=>resolve());
-          this.load.start();
-        });
+      let pending=false;
+      for (const id of new Set(ids)) for (const n of [1,2]) {
+        if (this.textures.exists(id+n)) continue;
+        this.load.image(id+n,spriteUrl(id,n===1?'idle_01':'idle_02'));
+        pending=true;
       }
+      if (pending) await new Promise<void>(resolve=>{
+        this.load.once('complete',()=>resolve());
+        this.load.start();
+      });
       show(false,battle);
       current=ids.join('/');
     };

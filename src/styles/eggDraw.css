@@ -1,0 +1,42 @@
+.tower .hatch-tabs {position:sticky;top:0;background:#15263d;z-index:1;padding:.4cqw}
+.hatch-tabs button[aria-pressed=true] {color:#92ffed;background:#225471;box-shadow:inset 0 -.4cqw #6df5e2}
+.draw-room,.drawing {display:grid;grid-template-columns:24cqw 1fr;align-items:center;gap:2cqw}
+.draw-room .rates {display:grid;gap:1.1cqw;font-size:1.55cqw}
+.draw-room .egg-grid div {padding:.55cqw .2cqw;gap:0}
+.shell {width:3cqw;display:block;margin:auto}
+.dispenser {position:relative;width:19cqw;margin:1cqw auto;background:#426790;border:.55cqw solid #081630;box-shadow:inset 0 -1cqw #27466c,0 .7cqw #0b1930}
+.dispenser:before {content:'';display:block;height:2.1cqw;background:#f47942;box-shadow:inset 0 .45cqw #ffca68,inset 0 -.55cqw #a64130}
+.dome {background:linear-gradient(125deg,#4797ac 8%,#96eaf0 8% 15%,#58a6ba 15% 26%,#296081 26%);height:12cqw;border:.48cqw solid #112443;display:grid;grid-template-columns:repeat(3,1fr);align-content:end;overflow:hidden;padding:0 1cqw}
+.dome i {height:3.55cqw;transform:rotate(-18deg)}
+.dome i:nth-child(even) {transform:rotate(24deg)}
+.dome .shell {width:3.7cqw}
+.dispenser .console {display:flex;align-items:center;justify-content:space-around;color:#89fcff;font-size:1.4cqw;padding:.75cqw}
+.console b,.outlet {background:#09182d;box-shadow:0 .32cqw #6895c2;padding:.1cqw .7cqw}
+.console i {width:3cqw;height:3cqw;border:.42cqw solid #112443;background:linear-gradient(45deg,#ec7738 40%,#ffed96 40% 60%,#ec7738 60%)}
+.outlet {height:2.9cqw;width:9cqw;margin:0 auto 1.9cqw}
+.drawing {min-height:30cqw;background:repeating-linear-gradient(#0f213a 0 2cqw,#102540 2cqw 4cqw)}
+.outlet .shell {opacity:0;animation:dispense .75s .45s both}
+@keyframes dispense {
+  0% {opacity:0;transform:translateY(-1cqw) scale(.4)}
+  25% {opacity:1;transform:translateY(1cqw) rotate(18deg)}
+  55% {opacity:1;transform:translate(3cqw,1.3cqw) rotate(90deg)}
+  100% {opacity:0;transform:translate(11cqw,-5cqw) rotate(220deg) scale(.6)}
+}
+.drawing .dispenser {animation:rattle .14s steps(2) 5}
+.drawing .console i {animation:turnDial .75s steps(8)}
+.drawing .dome i {animation:shuffleEgg .32s steps(5) calc(var(--i)*25ms) 2}
+.egg-results {display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw;padding-right:2cqw}
+.egg-prize {color:var(--tone);font-size:1.75cqw;text-align:center;animation:eggDrop .55s var(--wait) both;position:relative}
+.egg-prize .shell {width:6cqw;filter:drop-shadow(0 0 .55cqw var(--tone));margin-bottom:.7cqw}
+.egg-prize:after {content:'✦';position:absolute;right:0;top:0;animation:sparkle .65s calc(var(--wait) + .25s) both}
+.egg-results.single {grid-template-columns:1fr}
+.single .egg-prize {width:21cqw;margin:auto;font-size:2.6cqw}
+.single .shell {width:13cqw}
+@keyframes rattle {25%{transform:translateX(-.45cqw)}75%{transform:translateX(.45cqw)}}
+@keyframes turnDial {to{transform:rotate(360deg)}}
+@keyframes shuffleEgg {50%{transform:translateY(-2cqw) rotate(125deg)}}
+@keyframes eggDrop {0%{opacity:0;transform:translateY(-5cqw) scale(.3)}20%{opacity:1}62%{transform:translateY(0) scale(1.08,.9)}82%{transform:translateY(-1cqw)}100%{opacity:1;transform:none}}
+@keyframes sparkle {0%{opacity:0}35%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:translateY(-1cqw)}}
+.drawing.done *,.drawing.done *:after {animation:none}
+.egg-prize:after {opacity:0}
+@media(prefers-reduced-motion:reduce){.drawing *,.drawing *:after{animation:none}}

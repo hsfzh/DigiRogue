@@ -92,7 +92,6 @@
 .adventure #turn:has(.conditions) {display:flex;align-items:center}
 .adventure .conditions {position:absolute;left:1cqw;top:15.5cqw;font-size:1.55cqw;color:#ffe47e;background:#172339;line-height:1.45}
 .tower .tiles button:disabled img {opacity:.8}
-.standin {display:grid;place-content:center;font-size:3cqw}
 
 .summary h2 {font-size:2.2cqw;overflow-wrap:anywhere}
 .scan-fx {position:absolute;z-index:4;left:62%;top:7%;width:22%;height:37%;pointer-events:none;
