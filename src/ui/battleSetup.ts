@@ -26,7 +26,7 @@ export function mountBattleSetup(parent:HTMLElement) {
   form.innerHTML = `<header style="display:flex;justify-content:space-between;align-items:center">
     <strong style="font-size:3cqw;color:#96eaff">기술 시험전</strong>
     <a style="color:#eee" href="./">기본 연습전</a></header>
-    <div>양쪽에 기술을 최대 4개씩 장착해. 상대 기술을 하나만 고르면 매 턴 그 기술을 시도해.</div>
+    <div>진영별 기술 최대 4개</div>
     <div class="sides" style="display:grid;grid-template-columns:1fr 1fr;gap:4cqw"></div>
     <div style="display:flex;gap:3cqw;align-items:center">
       <label><input type="checkbox" name="berry"> 양쪽 열매 지급</label>
