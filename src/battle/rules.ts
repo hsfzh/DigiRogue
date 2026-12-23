@@ -87,8 +87,17 @@ export function affinity(b: Fighter, skill: Move): number {
   return effectiveness(skill.type,type) * (skill.id === 560 ? effectiveness('비행',type) : 1);
 }
 
-export function multiplier(_a: Fighter, b: Fighter, skill: Move) {
-  return skill.category==='변화' ? null : affinity(b,skill);
+const advantage:Readonly<Record<string,string>>={
+  백신:'바이러스', 바이러스:'데이터', 데이터:'백신'
+};
+
+export function multiplier(a: Fighter, b: Fighter, skill: Move) {
+  if(skill.category==='변화')return null;
+  if(skill.id===165)return 1;
+  const type=affinity(b,skill);
+  if(advantage[a.attribute]===b.attribute)return type*1.25;
+  if(advantage[b.attribute]===a.attribute)return type*.8;
+  return type;
 }
 
 export function hasStab(a:Fighter,skill:Move) {

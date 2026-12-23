@@ -22,12 +22,12 @@ describe('기획서 3장과 종별 데이터', () => {
 
 describe('기획서 4.2절 피해 검산표', () => {
   it.each([
-    ['불꽃', '불꽃', '바이러스', '얼음', 114],
-    ['불꽃', '불꽃', '바이러스', '물', 28],
-    ['불꽃', '전기', '바이러스', '물', 76],
+    ['불꽃', '불꽃', '바이러스', '얼음', 142],
+    ['불꽃', '불꽃', '바이러스', '물', 35],
+    ['불꽃', '전기', '바이러스', '물', 95],
     ['불꽃', '전기', '바이러스', '땅', 0],
     ['전기', '전기', '바이러스', '땅', 0],
-    ['불꽃', '물', '데이터', '풀', 19],
+    ['불꽃', '물', '데이터', '풀', 15],
   ] as const)('%s의 %s → %s %s = %i', (type, attack, attribute, defense, expected) => {
     const { player, enemy } = training();
     const a = { ...player, type, level: 40, attack: 100 };
@@ -50,6 +50,22 @@ it('레벨과 능력 단계, 난수, 자속, 반감, 화상과 장막을 순서�
   a.status='화상';
   expect(damage(a,b,skill,89,true,.5)).toBe(9);
   expect(damage(a,b,skill,89,true,.5,1.5)).toBe(15);
+});
+
+it('세 속성은 순환하며 프리·배리어블·불명은 양방향 중립이다',()=>{
+  const {player:a,enemy:b}=training();
+  for(const [strong,weak] of [['백신','바이러스'],['바이러스','데이터'],['데이터','백신']] as const){
+    a.attribute=strong;b.attribute=weak;
+    a.type=b.type='노말';
+    expect(multiplier(a,b,move(52))).toBe(1.25);
+    expect(multiplier(b,a,move(52))).toBe(.8);
+    expect(multiplier(a,b,move(165))).toBe(1);
+    for(const other of ['프리','배리어블','불명',strong]){
+      b.attribute=other;
+      expect(multiplier(a,b,move(52))).toBe(1);
+      expect(multiplier(b,a,move(52))).toBe(1);
+    }
+  }
 });
 
 describe('단식 전투', () => {
@@ -127,7 +143,7 @@ function trainingWithSpeed(speed: number) {
 }
 
 
-it('선택한 기술의 배율은 기술 타입만 반영하고 변화기는 구분한다', () => {
+it('선택한 기술의 배율은 속성과 기술 타입을 반영하고 변화기는 구분한다', () => {
   const { player, enemy } = training();
   expect(effectivePower(player,move(52))).toBe(40);
   expect(multiplier(player, enemy, move(52))).toBe(1);
@@ -140,9 +156,9 @@ it('선택한 기술의 배율은 기술 타입만 반영하고 변화기는 구
   expect(multiplier(player, enemy, move(165))).toBe(1);
   enemy.type = '얼음';
   enemy.attribute = '바이러스';
-  expect(multiplier(player, enemy, move(52))).toBe(2);
+  expect(multiplier(player, enemy, move(52))).toBe(2.5);
   enemy.attribute='데이터';
-  expect(multiplier(player,enemy,move(52))).toBe(2);
+  expect(multiplier(player,enemy,move(52))).toBe(1.6);
   enemy.extraType='풀';
-  expect(multiplier(player,enemy,move(52))).toBe(4);
+  expect(multiplier(player,enemy,move(52))).toBe(3.2);
 });

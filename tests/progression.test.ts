@@ -181,14 +181,19 @@ describe('진화 및 조그레스',()=>{
     setMove(r,0,0,t.id);
     expect(f.slots[0]!.pp).toBe(0);
   });
-  it('자속은 피해에 적용하고 표시 배율에는 기술 타입 상성만 적용한다',()=>{
+  it('자속과 별도로 디지몬 속성과 기술 타입의 곱을 표시하고 고정 피해는 유지한다',()=>{
     const {b}=setup('agumon',40);
     const m={...move(52),power:100};
     b.enemy.attribute='바이러스';b.enemy.type='얼음';b.enemy.spDefense=b.player.spAttack;
     expect(effectivePower(b.player,m)).toBe(100);
-    expect(previewFactor(b,b.player,b.enemy,m)).toBe(2);
-    expect(calculate(b,b.player,b.enemy,m,()=>0,100)).toBe(114);
+    expect(previewFactor(b,b.player,b.enemy,m)).toBe(2.5);
+    expect(calculate(b,b.player,b.enemy,m,()=>0,100)).toBe(142);
     b.enemy.attribute='데이터';b.enemy.type='물';
-    expect(previewFactor(b,b.player,b.enemy,m)).toBe(.5);
+    expect(previewFactor(b,b.player,b.enemy,m)).toBe(.4);
+    expect(previewFactor(b,b.player,b.enemy,move(49))).toBe(1);
+    expect(calculate(b,b.player,b.enemy,move(49),()=>0,100)).toBe(20);
+    b.enemy.type='고스트';
+    expect(previewFactor(b,b.player,b.enemy,move(49))).toBe(0);
+    expect(calculate(b,b.player,b.enemy,move(49),()=>0,100)).toBe(0);
   });
 });
