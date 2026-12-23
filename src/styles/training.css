@@ -1,7 +1,10 @@
 .hud { position: absolute; inset: 0; pointer-events: none; font-size: 2.45cqw; }
-#speed, #turn { position: absolute; top: .4cqw; font-size: 2cqw; text-shadow: .18cqw .18cqw #3d3450; }
-#speed { left: 2cqw; min-height: 5.6cqw; pointer-events: auto; }
-#turn { right: 2cqw; top: 1.3cqw; }
+.run-info, #turn { position: absolute; top: 1cqw; font-size: 2.05cqw; line-height: 1.3; text-shadow: .18cqw .18cqw #3d3450; }
+#turn { left: 2cqw; }
+.run-info { right: 1.45cqw; display: grid; justify-items: end; z-index: 1; }
+#bits { color: #ffea81; }
+#speed { pointer-events: auto; position: relative; text-shadow: inherit; min-width: 11cqw; text-align: right; }
+#speed::after { content: ""; position: absolute; inset: 50% 0 auto auto; transform: translateY(-50%); width: 100%; height: max(44px, 100%); }
 .hud section { position: absolute; width: 42cqw; }
 .enemy { top: 8cqw; left: 3cqw; height: 7.2cqw; }
 .player { bottom: 2.35cqw; right: 3.5cqw; height: 10.35cqw; }
@@ -24,12 +27,14 @@
 .numbers { position: absolute; right: 3cqw; bottom: .55cqw; font-size: 2.5cqw; }
 .exp { position: absolute; right: 3cqw; bottom: -1.15cqw; font: 700 1.4cqw/1 Galmuri11, monospace; color: #77c3f1; background: var(--edge); }
 .exp i { display:inline-block; width: 26cqw; height: 1.1cqw; border: .25cqw solid var(--edge); background: repeating-linear-gradient(90deg,#dedde5 0 .38cqw,#928d94 .38cqw .63cqw); }
-.emblems { position: absolute; top: 0; right: 0; width: 6.2cqw; height: 7.2cqw; background: var(--edge); padding: .32cqw; clip-path: polygon(0 0,76% 0,100% 46%,100% 54%,76% 100%,0 100%,23% 54%,23% 46%); }
+.emblems { position: absolute; top: 0; right: 0; width: 6.25cqw; height: 7.1875cqw; }
 .player .emblems { top: 1.6cqw; left: 0; transform: scaleX(-1); }
-.player svg, .player .badge img { transform: scaleX(-1); }
+.player .emblems .badge:first-child svg, .player .attribute img { transform: scaleX(-1); }
 .badge { display: grid; place-items: center; height: 50%; }
-.emblems .badge:first-child { border-bottom: .29cqw solid var(--edge); }
-.badge img { width: 3.25cqw; height: 3.25cqw; image-rendering: pixelated; }
+.emblems .badge { height: 52.174%; }
+.emblems .badge:first-child { clip-path: polygon(0 0,75% 0,75% 8.33%,80% 8.33%,80% 25%,85% 25%,85% 41.67%,90% 41.67%,90% 58.33%,95% 58.33%,95% 75%,100% 75%,100% 100%,25% 100%,25% 91.67%,20% 91.67%,20% 75%,15% 75%,15% 58.33%,10% 58.33%,10% 41.67%,5% 41.67%,5% 25%,0 25%); }
+.emblems .attribute { margin-top: -.3125cqw; }
+
 .badge svg { width: 3cqw; height: 3cqw; }
 #factor {
   position: absolute; left: 102%; top: .65cqw; width: 7.8cqw; height: 6.05cqw;
@@ -70,3 +75,13 @@ aside {
 
 
 
+.attribute { position: relative; }
+.attribute svg, .attribute img { position: absolute; image-rendering: pixelated; }
+.attribute svg { inset: 0; width: 100%; height: 100%; }
+.attribute img { top: 8.3333%; left: 25%; width: 50%; height: 83.3333%; }
+
+
+.hud .tap-hint {
+  position:absolute;bottom:1cqw;left:2cqw;background:#171827ec;color:#ffdf81;
+  padding:.5cqw 1cqw;font-size:1.8cqw;pointer-events:none;
+}

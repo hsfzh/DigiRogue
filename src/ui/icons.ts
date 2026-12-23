@@ -22,7 +22,11 @@ export function badge(name: string) {
   const attribute = attributes[name];
   if (attribute) {
     const [background, src] = attribute;
-    return `<span class="badge" style="background:${background}"><img alt="${name}" src="${src}"></span>`;
+    return `<span class="badge attribute" style="color:${background}">
+      <svg aria-hidden="true" viewBox="0 0 20 12" shape-rendering="crispEdges">
+        <path fill="#212121" d="M5 0H20V3H19V5H18V7H17V9H16V11H15V12H0V9H1V7H2V5H3V3H4V1H5Z"/>
+        <path fill="currentColor" d="M5 1H19V3H18V5H17V7H16V9H15V11H1V9H2V7H3V5H4V3H5Z"/>
+      </svg><img alt="${name}" src="${src}"></span>`;
   }
   const [color, path] = icons[name] ?? ['#8c8d9f','M3 3h6v6H3z'];
   return `<span class="badge" role="img" aria-label="${name}" style="background:${color}">
@@ -30,4 +34,3 @@ export function badge(name: string) {
       <path fill="white" fill-rule="evenodd" d="${path}"/>
     </svg></span>`;
 }
-

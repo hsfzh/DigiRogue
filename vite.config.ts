@@ -6,7 +6,10 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    watch: { ignored: ['**/assets/reference/**'] },
   },
+
+  optimizeDeps: { entries: ['index.html'] },
 
   build: {
     outDir: 'dist',

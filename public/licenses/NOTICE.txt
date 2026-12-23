@@ -1,0 +1,20 @@
+디지로그 웹 빌드 · 외부 소프트웨어 및 자료 고지
+
+Phaser 3.90.0 — MIT (Phaser.txt)
+Copyright (c) 2024 Richard Davey, Phaser Studio Inc.
+
+EventEmitter3 5.0.4 — MIT (EventEmitter3.txt)
+Copyright (c) 2014 Arnout Kazemier
+
+Galmuri 2.40.3 · Galmuri11 Bold — SIL Open Font License 1.1 (Galmuri.txt)
+Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
+
+기술 데이터와 판정 참고 — Pagefault Games 및 PokéRogue 기여자
+원본 코드 AGPL-3.0-only (AGPL-3.0-only.txt)
+https://github.com/pagefaultgames/pokerogue/blob/0f62edea4f7fc1e42cff5148c882f153eb3def8c/src/data/moves/move.ts
+디지로그에 맞춰 기술명, 설명, 전투 판정 및 데이터 형식을 조정했다.
+
+디지몬 관련 명칭과 캐릭터의 권리는 각 권리자에게 있다.
+프로젝트 소스 및 상세 출처
+https://github.com/hsfzh/DigiRogue
+https://github.com/hsfzh/DigiRogue/blob/main/NOTICE.md

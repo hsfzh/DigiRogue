@@ -1,0 +1,387 @@
+import {amount,migratePatches,buy,claim,count,equip,goods,grade,held,info,isGear,isScanner,items,rerollPrice,scanners,upgrades,usable,use} from '../battle/loot';
+import {advance,refresh,escapeBattle} from '../battle/tower';
+import { move, species } from '../content/catalog';
+import { canSwitch, type Action, type Battle } from '../battle/turn';
+import { begin, enter, lastFloor, lead, members, recruit, scanChance, starters, takeTurn,
+  type Input, type Save } from '../battle/tower';
+import type { Fighter } from '../battle/rules';
+import { mountTraining, panel } from './training';
+import { progress } from './runStore';
+import '../styles/tower.css';
+
+async function scanEffect(parent:HTMLElement,success:boolean,rate:number) {
+  const frame=document.createElement('div');
+  frame.className='scan-fx';
+  frame.innerHTML='<i></i><b role="status">스캔 중</b>';
+  parent.append(frame);
+  const beam=frame.querySelector('i')!;
+  try {
+    await beam.animate([{top:'0%'},{top:'100%'},{top:'0%'}],{duration:850/rate,easing:'ease-in-out'}).finished;
+    beam.remove();
+    frame.classList.add(success?'hit':'miss');
+    frame.querySelector('b')!.textContent=success?'스캔 성공':'스캔 실패';
+    await frame.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:650/rate}).finished;
+  } finally { frame.remove(); }
+}
+
+const icons:Record<string,string>={
+  '기본 패치':'potion','좋은 패치':'super_potion','고급 패치':'hyper_potion','복구 키트':'revive','PP 회복 셀':'ether',
+  '기본 스캐너':'scanner','정밀 스캐너':'scope_lens','고성능 스캐너':'multi_lens',비트:'nugget',
+  '완전 복구 디스크':'max_revive','진화 코어':'light_ball','조그레스 칩':'dubious_disc','레벨업 데이터':'rare_candy',
+  '분석 렌즈':'wide_lens','경험치 공유':'exp_share','경험치 부적':'exp_charm','고급 경험치 부적':'super_exp_charm',
+  '황금 경험치 부적':'golden_exp_charm','자동 복구':'healing_charm','할인 프로그램':'amulet_coin','균형 모듈':'exp_balance',
+  '행운의 디지타마':'oval_charm','백업 시스템':'reviver_seed',파워:'burn_drive',터보:'shock_drive',생명:'healing_charm',
+  아머:'chill_drive',배리어:'douse_drive',마인드:'choice_specs'
+};
+function icon(k:string){
+  return import.meta.env.DEV?`<img alt="" src="/assets/reference/pokerogue-assets/images/items/${icons[k]??(isGear(k)?'blue_orb':'upgrade')}.png">`:'<strong>◆</strong>';
+}
+
+function art(id:string, locked=false) {
+  const url='/assets/digimon/'+id+'/'+(locked ? 'secret':'idle_01')+'.png';
+  return import.meta.env.DEV ? '<img loading="lazy" alt="" draggable="false" src="'+url+'">' :
+    '<span class="standin">'+(locked ? '?' : species(id).name.slice(0,1))+'</span>';
+}
+
+function card(f:Fighter,index:number,caption:string,disabled=false) {
+  return `<button class="party-card" data-slot="${index}" ${disabled ? 'disabled':''}>
+    <small>${caption}</small><div class="portrait">${art(f.speciesId)}</div>
+    <b>${f.name}</b><span>Lv.${f.level} · ${f.status ?? f.attribute}</span>
+    <meter min="0" max="${f.maxHp}" value="${f.hp}"></meter>
+    <span>HP ${f.hp}/${f.maxHp}</span></button>`;
+}
+
+export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>,
+    animate:(a:Action,rate:number,impact:()=>void)=>Promise<void>) {
+  const sheet=document.createElement('div');
+  sheet.className='tower';
+  if (import.meta.env.DEV) sheet.style.setProperty('--night','url("/assets/backgrounds/night.png")');
+  parent.append(sheet);
+  const controller=new AbortController();
+  let save:Save;
+  let clearBattle:(()=>void)|undefined;
+  let busy=false;
+  let modal=false;
+  let selected='agumon';
+  const one=(q:string)=>sheet.querySelector<HTMLElement>(q)!;
+  const on=(q:string,fn:()=>void)=>{one(q).onclick=fn;};
+  function show(html:string,kind='screen') {
+    modal=kind==='dialog';
+    sheet.className='tower '+kind;
+    sheet.hidden=false;
+    sheet.innerHTML=html;
+    sheet.querySelector<HTMLElement>('[autofocus]')?.focus({preventScroll:true});
+  }
+  function close() { sheet.hidden=true; sheet.replaceChildren(); modal=false; }
+  function cleanup() { clearBattle?.(); clearBattle=undefined; }
+  function confirmChoice(text:string,ok:string,yes:()=>void,no:()=>void) {
+    show(`<div class="box confirm"><h2>${text}</h2><div class="actions"><button id="cancel" autofocus>취소</button>
+      <button class="go" id="accept">${ok}</button></div></div>`,'dialog');
+    on('#cancel',no); on('#accept',yes);
+  }
+
+  async function guard(work:()=>Promise<void>) {
+    if (busy || controller.signal.aborted) return;
+    busy=true;
+    sheet.inert=true;
+    try { await work(); }
+    catch (err) {
+      console.error(err);
+      cleanup();
+      show('<div class="box confirm"><h2>진행 상태를 불러오거나 저장하지 못했어.</h2><button id="retry">다시 시도</button></div>');
+      on('#retry',start);
+    } finally { busy=false; sheet.inert=false; }
+  }
+  function start() {
+    cleanup();
+    show('<button id="start" class="go" autofocus>시작하기</button>','title');
+    on('#start',()=>void guard(async()=>{
+      save=await progress();
+      if(save.run)migratePatches(save.run);
+      if (!save.run) return pick();
+      const run=save.run;
+      if (run.phase==='패배') return result();
+      show(`<div class="box confirm"><h2>${run.floor}층 · ${run.battle.player.name}</h2>
+        <div class="actions"><button id="new">새 도전</button><button class="go" id="continue">이어하기</button></div></div>`);
+      on('#continue',()=>void guard(render));
+      on('#new',()=>confirmChoice('현재 도전을 포기할까?','새 도전',()=>void update(next=>{delete next.run;},pick),start));
+    }));
+  }
+  async function update(change:(next:Save)=>void,then:()=>void|Promise<void>=render) {
+    await guard(async()=>{
+      const next=structuredClone(save);
+      change(next);
+      save=await progress(next);
+      await then();
+    });
+  }
+  function pick() {
+    const unlocked=new Set(save.unlocked);
+    const list=[...starters].sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
+      || Number(b.id==='agumon')-Number(a.id==='agumon'));
+    show(`<header><button id="back">◀ 뒤로</button><h1>시작 파트너 선택</h1><span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
+      <div class="pick-wrap"><div class="roster box"><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
+        const locked=!unlocked.has(f.id);
+        return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}>
+          ${art(f.id,locked)}${locked?'<i class="lock"></i>':''}</button>`;
+      }).join('')}</div></div><div class="bio box"></div></div>`);
+    on('#back',start);
+    sheet.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>b.onclick=()=>{
+      one('[aria-pressed=true]').setAttribute('aria-pressed','false');
+      selected=b.dataset.id!;
+      b.setAttribute('aria-pressed','true');
+      details();
+    });
+    details();
+    one('[aria-pressed=true]').scrollIntoView({block:'nearest'});
+  }
+
+  function details() {
+    const row=species(selected);
+    const moves=row.learn.filter(m=>m.level<=5).slice(-4).map(m=>move(m.id));
+    const links=row.links.filter(l=>!l.partner).map(l=>species(l.id).name);
+    one('.bio').innerHTML=`<div class="summary"><div class="portrait">${art(row.id)}</div>
+      <div><h2>${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
+      <div class="learn">${moves.map(m=>`<div><b>${m.name}</b><span>${m.type} · ${m.category}　${m.pp} PP</span></div>`).join('')}</div>
+      <div class="routes"><strong>진화 후보</strong><p>${links.join(' · ') || '없음'}</p></div>
+      <button class="go" id="pick">파트너 선택</button>`;
+    on('#pick',()=>void update(next=>{
+      next.run=begin(selected,next.unlocked,crypto.getRandomValues(new Uint32Array(1))[0]!);
+    }));
+  }
+
+  function cards(mode:'교체'|'정비'|'영입') {
+    const b=save.run!.battle;
+    const items=members(b).map((f,i)=>card(f,i,
+      !f.hp?'기절':mode==='영입'?'교체 대상':i===0?(mode==='교체'?'출전 중':'선발'):'대기 '+i,
+      mode==='교체' ? !i || !canSwitch(b,i-1) : mode==='정비' && (!i || !f.hp)));
+    while (items.length<4) items.push('<div class="empty">빈자리</div>');
+    return '<div class="party-grid">'+items.join('')+'</div>';
+  }
+  function slots(fn:(n:number)=>void) {
+    sheet.querySelectorAll<HTMLButtonElement>('[data-slot]:enabled').forEach(b=>b.onclick=()=>fn(Number(b.dataset.slot)));
+  }
+  let marketKeys:((e:KeyboardEvent)=>void)|undefined;
+  function store(focus=0) {
+    const r=save.run!, m=r.market!, shop=goods(r).filter(g=>g.min<=r.floor);
+    const entries=[...shop.map(g=>g.name),...m.cards.map(c=>c.name)];
+    const price=rerollPrice(r);
+    show(`<div class="market-head"><b>${r.floor}층 승리　+${r.reward}비트</b><span>경험치　${r.summary||'—'}　·　상한 Lv.${r.battle.levelCap}</span><b>${r.bits}비트</b></div>
+      <section class="shelf">${shop.map(g=>`<button class="offer">${icon(g.name)}<span>${g.name}</span><em>${m.stock[g.name]?g.price+'비트 · '+m.stock[g.name]+'개':'품절'}</em></button>`).join('')}</section>
+      <div class="divider">무료 보상 선택 · ${r.floor===lastFloor?'도전 종료':(r.floor+1)+'층 바로 입장'}</div>
+      <section class="shelf free">${m.cards.map(c=>`<button class="offer" data-grade="${c.rank}">${icon(c.name)}<span>${c.name==='비트'?c.qty+'비트':c.name+(c.qty>1?' ×'+c.qty:'')}</span><small>${grade[c.rank]}</small></button>`).join('')}</section>
+      <div class="actions"><button id="roll" ${r.bits<price?'disabled':''}>재추첨　${price}비트</button>
+      <button id="bag">도구 관리</button><button id="check">파티 확인</button></div>
+      <div class="caption" aria-live="polite"></div>`,'market');
+    const offers=Array.from(sheet.querySelectorAll<HTMLButtonElement>('.offer'));
+    function highlight(i:number) {
+      focus=i;
+      offers.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      const k=entries[i]!,g=shop[i];
+      const hint=g?(!m.stock[k]?'품절':held(r,k)>=9?'보유 한도 도달':g.price>r.bits?'비트 부족':'구매 가능'):r.floor===lastFloor?'선택하면 도전 종료':'선택 즉시 '+(r.floor+1)+'층 입장';
+      one('.caption').innerHTML=`<b>${g?'상점':'무료'}　${k}</b>　${info(k)}<p>${
+        (isGear(k)?'플러그인 · 도구 관리에서 장착 · 한 마리당 3칸':upgrades[k]?'파티 강화 · 현재 '+count(r,k)+' / '+upgrades[k]![1]+'단계':
+        k==='비트'?'이번 도전에서만 사용할 수 있어.':'보유 '+amount(r,k)+'개 · '+(isScanner(k)?'스캔할 때 선택해.':k==='진화 코어'||k==='조그레스 칩'?'파티 공용 진화 자원':'도구 관리에서 대상을 선택해.'))}　·　${hint}</p>`;
+    }
+    offers.forEach((b,i)=>{
+      b.onfocus=b.onpointerenter=()=>highlight(i);
+      b.onclick=()=>{
+        highlight(i);
+        const g=shop[i],k=entries[i]!;
+        if(!g) return void update(next=>{
+          claim(next.run!,i-shop.length);
+          advance(next.run!);
+        });
+        if(!m.stock[k]||r.bits<g.price||held(r,k)>=9)return;
+        confirmChoice(k+' · '+g.price+'비트에 구매할까?<br><small>'+info(k)+'</small>','구매',
+          ()=>void update(next=>buy(next.run!,k),()=>store(i)),()=>store(i));
+      };
+    });
+    highlight(focus);
+    on('#roll',()=>void update(next=>refresh(next.run!),()=>store(shop.length)));
+    on('#bag',()=>bag(()=>store(focus)));
+    on('#check',()=>{show(`<div class="party box"><h2>파티 확인 · 대기 동료를 누르면 선발 변경</h2>${cards('정비')}<button id="cancel">돌아가기</button></div>`,'dialog');on('#cancel',()=>store(focus));slots(i=>void update(next=>lead(next.run!,i-1),()=>store(focus)));});
+
+    marketKeys=(e)=>{
+      const key=e.key;
+      if(key==='Enter'||key===' '){
+        if(document.activeElement?.closest('.actions'))return;
+        e.preventDefault();offers[focus]!.click();return;
+      }
+      const x=shop.length;
+      if(['ArrowUp','ArrowDown','w','s'].includes(key)) focus=focus<x?x+Math.floor(focus*m.cards.length/x):Math.floor((focus-x)*x/m.cards.length);
+      else if(['ArrowRight','d','ArrowLeft','a'].includes(key))focus=(focus+(['ArrowRight','d'].includes(key)?1:-1)+offers.length)%offers.length;
+      else return;
+      e.preventDefault();offers[focus]!.focus();
+    };
+  }
+  function bag(back:()=>void){
+    const r=save.run!,battle=r.phase==='전투';
+    const keys=[...items(r),...(battle?[]:[...new Set([...Object.keys(r.inventory??{}).filter(k=>isGear(k)&&count(r,k)),...members(r.battle).flatMap(f=>f.plugins??[])])])];
+    const buffs=Object.entries(r.inventory??{}).filter(([k,n])=>upgrades[k]&&n).map(([k,n])=>k+' ×'+n);
+    function list(title:string,rows:string[],enabled:boolean[],pick:(i:number)=>void,cancel:()=>void){
+      show(`<div class="box bag"><div class="party-head"><h2>${title}</h2><button id="cancel">뒤로</button></div><div class="bag-grid">${rows.map((row,i)=>`<button data-idx="${i}" ${enabled[i]?'':'disabled'}>${row}</button>`).join('')||'사용 가능한 도구가 없어.'}</div></div>`,'dialog');
+      on('#cancel',cancel);
+      sheet.querySelectorAll<HTMLButtonElement>('[data-idx]').forEach(b=>b.onclick=()=>pick(Number(b.dataset.idx)));
+    }
+    const home=()=>bag(back);
+    list(battle?'도구 사용 · 1턴 소모':'도구 관리',[
+      ...keys.map(k=>icon(k)+k+' ×'+amount(r,k)+'<small>'+info(k)+'</small>'),
+      ...(!battle?['진화 코어 ×'+r.cores+' · 조그레스 칩 ×'+r.chips,...buffs]:[])
+    ],keys.map(()=>true),i=>{
+      const k=keys[i]!,gear=isGear(k);
+      const party=members(r.battle);
+      const action=(index:number,slot?:number)=>{
+        if(battle)void choose({item:k,index,slot});
+        else void update(next=>gear?equip(next.run!,k,index):use(next.run!,k,index,slot),home);
+      };
+      const targets=()=>list(k,party.map(f=>f.name+'　HP '+f.hp+'/'+f.maxHp+(gear?'<small>'+(f.plugins?.includes(k)?'해제':'장착')+' · '+(f.plugins?.join(' / ')||'빈 슬롯')+'</small>':'')),
+        party.map(f=>gear?!!f.plugins?.includes(k)||!!count(r,k)&&(f.plugins?.length??0)<3:usable(r,k,f)),j=>{
+          const f=party[j]!;
+          if(k==='PP 회복 셀')list('회복할 기술',f.slots.map(t=>move(t.id).name+'　'+t.pp+'/'+move(t.id).pp),f.slots.map((_,n)=>usable(r,k,f,n)),n=>action(j,n),targets);
+          else action(j);
+        },home);
+      targets();
+    },back);
+  }
+
+  function party() {
+    const r=save.run!;
+    show(`<header><button id="back">◀ 다시 선택</button><h1>파티 편성</h1><span>${r.bits}비트</span></header>
+      <div class="party box"><div class="party-head"><b>시작의 숲 · 1층</b><span>파티 1 / 4</span></div>
+      ${cards('정비')}
+      <p>전투에서 스캔에 성공하면 동료를 영입할 수 있어.</p>
+      <div class="actions"><span>스캐너 ×${r.scans}</span>
+      <button id="bag">도구 관리</button>
+      <button class="go" id="enter">1층 입장 ▶</button></div></div>`);
+    on('#back',()=>void update(next=>{delete next.run;},pick));
+    on('#bag',()=>bag(party));
+    on('#enter',()=>void update(next=>enter(next.run!)));
+  }
+
+  function recruitment() {
+    const r=save.run!, f=r.candidate!, size=members(r.battle).length;
+    show(`<header><span>${r.floor}층</span><h1>스캔 성공</h1><span>파티 ${size} / 4</span></header>
+      <div class="party box"><div class="party-head"><b>${f.name}　Lv.${f.level}　HP ${f.hp}/${f.maxHp}</b>
+      <span>교체할 동료 선택</span></div>
+      ${cards('영입')}
+      <p>영입을 포기해도 다음 도전부터 시작 파트너로 선택할 수 있어.</p>
+      <div class="actions"><button id="decline">영입 포기</button></div></div>`);
+    const join=(i:number|null)=>void update(next=>recruit(next.run!,i));
+    on('#decline',()=>confirmChoice('이번 영입을 포기할까?','포기',()=>join(null),recruitment));
+    slots(i=>confirmChoice(members(r.battle)[i]!.name+'을 방출하고 '+f.name+'을 영입할까?','교체',()=>join(i),recruitment));
+  }
+
+  function result() {
+    show(`<div class="box confirm"><h2>${save.run!.floor}층 · 도전 종료</h2>
+      <button class="go" id="home">처음으로</button></div>`);
+    on('#home',()=>void update(next=>{delete next.run;},start));
+  }
+
+  function menu(kind:'교체'|'스캔'|'도망') {
+    const r=save.run!, b=r.battle;
+    if(kind==='도망'){
+      confirmChoice('경험치와 보상 없이 이 층을 건너뛸까?','도망',()=>void update(next=>{escapeBattle(next.run!);advance(next.run!);}),close);
+      return;
+    }
+    if (kind==='스캔') {
+      const available=scanners.filter(k=>amount(r,k));
+      const iv=count(r,'데이터 분석기')?' · 개체치 (HP/공/방/특공/특방/속) '+Object.values(b.enemy.iv).join('/'):'';
+      show(`<div class="box confirm"><h2>${b.enemy.name} 스캔${iv}</h2>${available.map((k,i)=>`<button id="scanner${i}">${k} ×${amount(r,k)}　성공률 ${scanChance(r,k)}%</button>`).join('')}<button id="cancel">취소</button></div>`,'dialog');
+      available.forEach((k,i)=>on('#scanner'+i,()=>void choose({scanner:k})));
+      on('#cancel',close);return;
+    }
+    const forced=!b.player.hp;
+    const possible=b.playerBench.some((_,i)=>canSwitch(b,i));
+    show(`<div class="party box"><div class="party-head"><b>${forced?'다음 출전자 선택':'파티 교체'}</b>
+      ${forced?'':'<button id="bag">도구 사용</button><button id="cancel">닫기</button>'}</div>${cards('교체')}
+      <p>${forced?'기절 후 교체는 턴을 쓰지 않아.':possible?'교체하면 상대가 새로 나온 동료에게 행동해.':'지금 교체할 수 있는 동료가 없어.'}</p></div>`,'dialog');
+    if (!forced) {on('#cancel',close);on('#bag',()=>bag(()=>menu('교체')));}
+    slots(i=>void choose({switchTo:i-1}));
+  }
+
+  async function choose(input:Input) {
+    await guard(async()=>{
+      const previous=save.run!.battle;
+      const next=structuredClone(save);
+      const actions=takeTurn(next,input);
+      const r=next.run!;
+      save=await progress(next);
+      close();
+      const hud=parent.querySelector<HTMLElement>('.hud')!;
+      hud.inert=true;
+      parent.querySelector<HTMLElement>('.commands')!.inert=true;
+      const paint=(player:Fighter,enemy:Fighter)=>{
+        hud.querySelector('.player')!.innerHTML=panel(player,true);
+        hud.querySelector('.enemy')!.innerHTML=panel(enemy,false);
+        hud.querySelector<HTMLElement>('#factor')!.hidden=true;
+      };
+      if (input==='scan'||typeof input==='object'&&'scanner' in input) {
+        await scanEffect(parent,r.scanned,r.rate ?? 1);
+        if (controller.signal.aborted) return;
+      }
+      if (typeof input==='object'&&'switchTo' in input) {
+        const incoming=previous.playerBench[input.switchTo]!;
+        await display({...previous,player:incoming});
+        paint(incoming,previous.enemy);
+        await new Promise<void>(resolve=>window.setTimeout(resolve,220/(r.rate ?? 1)));
+      }
+      for (const a of actions) {
+        if (controller.signal.aborted) return;
+        await animate(a,r.rate ?? 1,()=>paint(a.player,a.enemy));
+      }
+      await render();
+    });
+  }
+  async function render() {
+    cleanup();
+    const r=save.run!;
+    if (r.phase==='영입') {
+      const size=members(r.battle).length;
+      if (size===4) return recruitment();
+      // 이전 버전에서 합류를 기다리던 저장 기록
+      const next=structuredClone(save);
+      recruit(next.run!,size);
+      save=await progress(next);
+      return render();
+    }
+    if(r.market){await display(r.battle);return store();}
+    if (r.phase==='패배') return result();
+    if (r.phase==='준비') return party();
+    if (r.phase==='정비'){
+      if(r.floor===lastFloor){
+        show('<div class="box confirm"><h2>시작의 숲 · 도전 종료</h2><button id="home" class="go">처음으로</button></div>');
+        on('#home',()=>void update(next=>{delete next.run;},start));
+        return;
+      }
+      // 이전 버전의 보상 수령 후 저장 기록
+      const next=structuredClone(save);
+      advance(next.run!);
+      save=await progress(next);
+      return render();
+    }
+    await display(r.battle);
+    if (controller.signal.aborted) return;
+    close();
+    clearBattle=mountTraining(parent,()=>{},animate,{run:r,menu,choose,blocked:()=>busy||modal});
+    if (!r.battle.player.hp) menu('교체');
+    const label=parent.querySelector<HTMLElement>('#turn')!;
+    const [turn,...statuses]=(label.textContent ?? '').split(' · ');
+    label.textContent=turn!;
+    if (statuses.length) {
+      const conditions=document.createElement('span');
+      conditions.className='conditions';
+      conditions.textContent=statuses.join(' · ');
+      label.append(conditions);
+    }
+  }
+  window.addEventListener('keydown',e=>{
+    if (busy || e.repeat) return;
+    if(!sheet.hidden&&sheet.classList.contains('market')){
+      marketKeys?.(e);
+    }
+    if (e.key==='Escape' && !sheet.hidden) sheet.querySelector<HTMLButtonElement>('#cancel,#back')?.click();
+  },{signal:controller.signal});
+  start();
+  return ()=>{ controller.abort(); cleanup(); sheet.remove(); };
+}

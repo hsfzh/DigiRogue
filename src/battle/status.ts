@@ -1,12 +1,8 @@
-import type { Fighter } from './rules';
+import { scaled, type Fighter } from './rules';
 
 export type Status = '독' | '맹독' | '화상' | '마비' | '잠듦' | '얼음';
 type Draw = (limit: number) => number;
 
-export const ailments: Partial<Record<number, Status>> = {
-  52: '화상', 53: '화상', 58: '얼음', 77: '독', 85: '마비',
-  86: '마비', 92: '맹독', 95: '잠듦', 126: '화상',
-};
 
 const immune: Record<Status, string[]> = {
   독: ['독', '강철'], 맹독: ['독', '강철'], 화상: ['불꽃'],
@@ -14,7 +10,7 @@ const immune: Record<Status, string[]> = {
 };
 
 export function inflict(actor: Fighter, status: Status, chance: number, draw: Draw) {
-  if (!actor.hp || actor.status || immune[status].includes(actor.type)) return false;
+  if (!actor.hp || actor.status || immune[status].includes(actor.type) || immune[status].includes(actor.extraType ?? '')) return false;
   if (chance < 100 && draw(100) >= chance) return false;
   actor.status = status;
   actor.counter = status === '잠듦' ? (draw(3) === 0 ? 2 : 3) : status === '얼음' ? 3 : 0;
@@ -42,5 +38,6 @@ export function residual(actor: Fighter) {
 }
 
 export function speed(actor: Fighter) {
-  return actor.status === '마비' ? Math.floor(actor.speed / 2) : actor.speed;
+  const effective = scaled(actor.speed, actor.speedStage) * (actor.team.tailwind ? 2 : 1);
+  return Math.floor(actor.status === '마비' ? effective / 2 : effective);
 }

@@ -18,12 +18,15 @@ def export():
             if direction == "↔":
                 partners[ids[b]][ids[result]] = ids[a]
 
+    sections = read("docs/digilog-route-analysis.md").split('<a id="stage-')[1:]
+    stages = {key: int(section[0]) for section in sections for key in routes if f"`{key}`" in section}
+    stages["omegamon"] = 4  # 기획서 6.2의 별도 지정 초궁극체
     species = []
     for key, row in routes.items():
         entry = source[key]
         targets = row[3].split(" · ") if int(row[2]) else []
         species.append(dict(
-            id=key, name=row[0], attribute=entry["속성"], type=entry["타입"],
+            id=key, name=row[0], stage=stages[key], starter=stages[key] < 4, attribute=entry["속성"], type=entry["타입"],
             boss=entry["구분"] == "최종 보스",
             base=dict(zip(("hp", "attack", "defense", "spAttack", "spDefense", "speed"),
                           map(int, stats[key][6:12]), strict=True)),
@@ -33,7 +36,7 @@ def export():
 
     moves = [dict(id=m["번호"], name=m["기술"], type=m["타입"], category=m["분류"],
                   power=m["위력"], accuracy=m["명중"], priority=m["우선도"],
-                  pp=m["PP"], chance=m["확률"], target=m["대상"])
+                  pp=m["PP"], chance=m["확률"], target=m["대상"], description=m["표시용설명안"])
              for m in dataset("data/디지로그_기술_효과.json", "번호").values()]
     chart = {}
     section = plan.split("#### 기술 타입 배율")[1].split("#### 피해 처리 순서")[0]

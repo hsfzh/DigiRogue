@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges">
   <title>바이러스</title>
-  <path fill="#fff" d="M12 0 15 5 20 4 19 9 23 12 19 15 20 20 15 19 12 24 9 19 4 20 5 15 1 12 5 9 4 4 9 5z"/>
-  <path fill="#171628" d="M6 14 7 10 9 15zM12 16 14 12 15 17zM8 16l4 1v2l-4-1z"/>
+  <path fill="#fff" d="M4 0h2v2h1V1h2v2H8v1h2v2H8v1h1v2H7V8H6v2H4V8H3v1H1V7h1V6H0V4h2V3H1V1h2v1h1z"/>
+  <path fill="#000" d="M2 4h1v1H2zM7 4h1v1H7zM2 5h2v1H2zM6 5h2v1H6zM4 7h2v1H4z"/>
 </svg>

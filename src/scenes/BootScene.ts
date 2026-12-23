@@ -1,3 +1,9 @@
+import { mountTower } from '../ui/tower';
+import type { Battle } from '../battle/turn';
+import { mountBattleSetup } from '../ui/battleSetup';
+import { mountEffectPreview } from '../ui/effectPreview';
+import { move } from '../content/catalog';
+import { playEffect, preloadEffects } from './moveEffects';
 import { pixelLayout } from './pixelLayout';
 import { drawField } from './field';
 import Phaser from 'phaser';
@@ -19,6 +25,7 @@ export class BootScene extends Phaser.Scene {
     // 공개 범위가 확정되지 않은 원본은 개발 서버에서만 사용한다.
     if (import.meta.env.DEV) {
 
+      preloadEffects(this);
       for (const layer of ['grass_bg', 'grass_a', 'grass_b']) {
         this.load.image(layer, '/assets/reference/pokerogue-assets/images/arenas/' + layer + '.png');
       }
@@ -61,12 +68,13 @@ export class BootScene extends Phaser.Scene {
     observer.observe(arena);
     window.addEventListener('resize', resize);
     resize();
-    const show = (swap: boolean) => {
+    let current='';
+    const show = (swap: boolean,battle?:Battle) => {
 
       for (const side of sides) {
         this.units.get(side)?.destroy();
         const left = side === 'player';
-        const id = left !== swap ? 'agumon' : 'bokomon';
+        const id = battle?.[side].speciesId ?? (left !== swap ? 'agumon' : 'bokomon');
         const unit = this.add.container();
         this.units.set(side, unit);
         if (this.textures.exists(id + 1) && this.textures.exists(id + 2)) {
@@ -83,9 +91,41 @@ export class BootScene extends Phaser.Scene {
       }
       place();
     };
-    show(false);
+    const display=async (battle:Battle)=>{
+      const ids=sides.map(side=>battle[side].speciesId);
+      if (ids.join('/')===current) return;
+      if (import.meta.env.DEV) {
+        let pending=false;
+        for (const id of new Set(ids)) for (const n of [1,2]) {
+          if (this.textures.exists(id+n)) continue;
+          this.load.image(id+n,'/assets/digimon/'+id+'/idle_0'+n+'.png');
+          pending=true;
+        }
+        if (pending) await new Promise<void>(resolve=>{
+          this.load.once('complete',()=>resolve());
+          this.load.start();
+        });
+      }
+      show(false,battle);
+      current=ids.join('/');
+    };
+    const params=new URLSearchParams(location.search);
+    const test=import.meta.env.DEV && ['setup','effects','player','enemy','training'].some(k=>params.has(k));
+    if (test) show(false);
 
-    const cleanup = mountTraining(arena.parentElement!, show, this.animate.bind(this));
+    const preview = import.meta.env.DEV && new URLSearchParams(location.search).has('effects')
+      && this.cache.json.get('effect-index');
+    const cleanup = import.meta.env.DEV && new URLSearchParams(location.search).has('setup')
+      ? mountBattleSetup(arena.parentElement!)
+      : preview
+      ? mountEffectPreview(arena.parentElement!, preview.moves, async (moveId, variant, left) => {
+          await this.resumeAudio();
+          await playEffect(this, { moveId, side: left ? 'player' : 'enemy', missed: false,
+            hit: !variant && move(moveId).category !== '변화' }, 1,
+            this.units.get('player')!, this.units.get('enemy')!, () => {}, variant);
+        })
+      : test ? mountTraining(arena.parentElement!, show, this.animate.bind(this))
+      : mountTower(arena.parentElement!,display,this.animate.bind(this));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
 
       observer.disconnect();
@@ -94,14 +134,29 @@ export class BootScene extends Phaser.Scene {
     });
   }
 
-  private async animate(action: Action, rate: number) {
+  private async resumeAudio() {
+    if (this.sound instanceof Phaser.Sound.WebAudioSoundManager && this.sound.context.state === 'suspended') {
+      // 브라우저가 재생을 막더라도 턴을 멈추지 않는다.
+      await Promise.race([
+        this.sound.context.resume().catch(() => {}),
+        new Promise<void>(resolve => window.setTimeout(resolve, 300)),
+      ]);
+    }
+  }
+
+  private async animate(action: Action, rate: number, impact: () => void) {
     if (!rate) return;
+    if (import.meta.env.DEV) {
+      await this.resumeAudio();
+      if (await playEffect(this, action, rate, this.units.get('player')!, this.units.get('enemy')!, impact, action.charging ? 1 : 0)) return;
+    }
     const left = action.side === 'player';
     const actor = this.units.get(action.side)!;
     const target = this.units.get(left ? 'enemy' : 'player')!;
     const tween = (targets: Phaser.GameObjects.GameObject[], duration: number, props: object) =>
       new Promise<void>(resolve => this.tweens.add({ targets, duration: duration / rate, round: true, ...props, onComplete: () => resolve() }));
     await tween(actor.list, 100, { x: left ? 10 : -10 });
+    impact();
     await Promise.all([
       tween(actor.list, 120, { x: 0 }),
       action.hit && tween([target], 75, { alpha: .22, yoyo: true }),

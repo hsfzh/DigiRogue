@@ -1,0 +1,207 @@
+import { describe,it,expect } from 'vitest';
+import { advance,begin,enter,refresh,escapeBattle,takeTurn,scanChance,type Save } from '../src/battle/tower';
+import { amount,migratePatches,buy,claim,drawCards,equip,goods,grant,market,rerollPrice,use } from '../src/battle/loot';
+import { move } from '../src/content/catalog';
+
+function battle(){
+  const run=begin('agumon',['agumon'],42);
+  enter(run);
+  const save:Save={version:1,run,unlocked:['agumon']};
+  return {run,save};
+}
+function clear(){
+  const {run,save}=battle();
+  run.battle.seed=1;
+  takeTurn(save,'scan');
+  return run;
+}
+describe('전투 보상 및 상점',()=>{
+  it('일반 승리와 스캔에 모두 보상을 지급하고 한 번만 수령한다',()=>{
+    const {run,save}=battle();
+    run.battle.enemy.hp=1;
+    run.battle.enemy.slots=[{id:150,pp:10}];
+    run.battle.player.slots=[{id:33,pp:10}];
+    run.battle.enemy.type='노말';
+    takeTurn(save,33);
+    for(const r of [run,clear()]){
+      expect(r.bits).toBe(130);
+      expect(r.market?.cards.length).toBe(3);
+      expect(()=>enter(r)).toThrow();
+      claim(r,0);
+      expect(()=>claim(r,1)).toThrow();
+      expect(()=>buy(r,'기본 패치')).toThrow();
+      advance(r);
+      expect(r.floor).toBe(2);
+    }
+  });
+  it('선발 기절 시 생존한 동료로 바로 입장하며 마지막 층에서는 멈춘다',()=>{
+    const r=clear();
+    expect(()=>advance(r)).toThrow();
+    r.battle.player.hp=0;
+    claim(r,0);advance(r);
+    expect(r.phase).toBe('전투');
+    expect(r.battle.player.hp).toBeGreaterThan(0);
+    const last=clear();
+    last.floor=8;claim(last,0);advance(last);
+    expect(last.floor).toBe(8);
+    expect(last.market).toBeUndefined();
+  });
+  it('일반전 등급 구간과 후보 중복, 추가 슬롯을 검사한다',()=>{
+    const r=clear();
+    grant(r,'추가 보급 슬롯',2);
+    for(const [rank,x] of [.59,.6,.85,.95,.99].entries()){
+      const cards=drawCards(r,()=>x);
+      expect(cards.length).toBe(5);
+      expect(cards.every(c=>c.rank===rank)).toBe(true);
+      const keys=cards.filter(c=>c.name!=='비트').map(c=>c.name);
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+  });
+  it('저장 복원과 재추첨으로 재고가 초기화되지 않고 잔액 부족 시 난수를 유지한다',()=>{
+    const r=clear();
+    r.floor=51;r.bits=620;
+    buy(r,'기본 스캐너');
+    const restored=JSON.parse(JSON.stringify(r));
+    for(const price of [80,160,320]){
+      expect(rerollPrice(r)).toBe(price);
+      refresh(r);refresh(restored);
+      expect(r).toEqual(restored);
+      expect(r.market!.stock['기본 스캐너']).toBe(2);
+    }
+    expect(r.bits).toBe(0);
+    expect(()=>refresh(r)).toThrow();
+    expect(()=>buy(r,'기본 스캐너')).toThrow();
+    expect(r).toEqual(restored);
+  });
+  it('묶음 상한 초과 시 비트로 전환하고 품절과 잔액을 검사한다',()=>{
+    const r=clear();
+    r.scans=7;r.bits=120;
+    r.market!.cards[0]={name:'기본 스캐너',qty:2,rank:0};
+    buy(r,'기본 스캐너');
+    expect(r.market!.cards[0]).toEqual({name:'비트',qty:60,rank:0});
+    buy(r,'기본 스캐너');
+    expect(r.bits).toBe(0);
+    r.bits=1000;
+    expect(()=>buy(r,'기본 스캐너')).toThrow();
+    r.scans=0;
+    buy(r,'기본 스캐너');
+    expect(()=>buy(r,'기본 스캐너')).toThrow();
+  });
+  it('상위 스캐너는 11·31층에 열리며 실제 선택한 종류만 소모한다',()=>{
+    const r=clear();
+    for(const [f,n] of [[10,1],[11,2],[30,2],[31,3]] as const){
+      r.floor=f;r.market=market(r,()=>.1);
+      expect(Object.keys(r.market.stock).filter(k=>k.endsWith('스캐너'))).toHaveLength(n);
+    }
+    const {run,save}=battle();
+    expect(()=>takeTurn(save,{scanner:'정밀 스캐너'})).toThrow();
+    expect(scanChance(run,'정밀 스캐너')).toBe(45);
+    expect(scanChance(run,'고성능 스캐너')).toBe(60);
+    grant(run,'정밀 스캐너',1);run.battle.seed=1;
+    takeTurn(save,{scanner:'정밀 스캐너'});
+    expect(amount(run,'정밀 스캐너')).toBe(0);
+    expect(run.scans).toBe(3);
+  });
+  it('구버전 상점의 잔여 재고와 보상, 구매한 패치를 유지한다',()=>{
+    const r=clear();
+    r.floor=7;
+    r.market!.stock={'회복 패치 55%':2,'대형 패치 85%':1};
+    r.market!.cards[0]={name:'회복 패치',qty:2,rank:0};
+    r.inventory={'회복 패치 55%':1};
+    migratePatches(r);migratePatches(r);
+    expect(r.market!.stock).toEqual({'기본 패치':2});
+    expect(amount(r,'좋은 패치')).toBe(1);
+    claim(r,0);expect(r.patches).toBe(4);
+  });
+  it('20·21층 및 50·51층 경계에서 판매 패치 한 종류만 바뀐다',()=>{
+    for(const [floor,k,price,hp] of [[1,'기본 패치',50,35],[20,'기본 패치',50,35],[21,'좋은 패치',80,55],[50,'좋은 패치',80,55],[51,'고급 패치',100,75],[99,'고급 패치',100,75]] as const){
+      const r=clear();
+      r.floor=floor;r.market=market(r,()=>0);
+      expect(Object.keys(r.market.stock).filter(x=>x.endsWith('패치'))).toEqual([k]);
+      buy(r,k);expect(r.bits).toBe(130-price);
+      const p=r.battle.player;p.maxHp=100;p.hp=1;
+      use(r,k,0);expect(p.hp).toBe(1+hp);
+    }
+  });
+  it('상위 패치를 구입해도 기존 패치 효력은 유지한다',()=>{
+    const r=clear(),p=r.battle.player;
+    r.floor=21;r.market=market(r,()=>.1);
+    expect(goods(r).find(g=>g.name==='좋은 패치')?.price).toBe(80);
+    buy(r,'좋은 패치');
+    p.maxHp=100;p.hp=1;
+    use(r,'기본 패치',0);expect(p.hp).toBe(36);
+    use(r,'좋은 패치',0);expect(p.hp).toBe(91);
+    use(r,'기본 패치',0);expect(p.hp).toBe(100);
+    grant(r,'기본 패치',1);
+    expect(()=>use(r,'기본 패치',0)).toThrow();
+    expect(r.patches).toBe(1);
+  });
+  it('기절 복구와 PP 회복 및 장비 장착·해제를 처리한다',()=>{
+    const r=clear(),p=r.battle.player;
+    grant(r,'복구 키트',1);grant(r,'PP 회복 셀',1);grant(r,'생명',1);
+    p.hp=0;use(r,'복구 키트',0);expect(p.hp).toBe(Math.ceil(p.maxHp*.4));
+    const t=p.slots[0]!;t.pp=0;use(r,'PP 회복 셀',0,0);expect(t.pp).toBe(Math.min(10,move(t.id).pp));
+    const max=p.maxHp;
+    equip(r,'생명',0);expect(p.maxHp).toBe(Math.floor(max*1.1));
+    equip(r,'생명',0);expect(p.maxHp).toBe(max);
+  });
+  it('전투 중 도구 사용은 한 턴을 소모하고 도망 시 보상은 없다',()=>{
+    const {run,save}=battle();
+    run.battle.player.hp=1;run.battle.enemy.slots=[{id:150,pp:5}];
+    takeTurn(save,{item:'기본 패치',index:0});
+    expect(run.battle.turn).toBe(2);
+    expect(run.patches).toBe(1);
+    run.battle.player.effects.trapped=1;
+    expect(()=>escapeBattle(run)).toThrow();
+    run.battle.player.effects.trapped=0;
+    escapeBattle(run);
+    expect(run.market).toBeUndefined();
+    expect(run.bits).toBe(100);
+    enter(run);expect(run.floor).toBe(2);
+  });
+});
+
+describe('파티 경험치',()=>{
+  function party(){
+    const state=battle();
+    const b=state.run.battle;
+    b.playerBench=[1,2].map(instance=>({...structuredClone(b.player),instance}));
+    b.enemy.instance=3;
+    b.seed=1;
+    return state;
+  }
+  function gains(state:ReturnType<typeof party>){
+    const {run,save}=state;
+    const b=run.battle;
+    const before=[b.player,...b.playerBench].map(f=>f.experience);
+    takeTurn(save,'scan');
+    return [b.player,...b.playerBench.slice(0,2)].map((f,i)=>f.experience-before[i]!);
+  }
+  it('장비 없이도 전원에게 같은 경험치를 지급하고 새 영입은 제외한다',()=>{
+    const state=party();
+    expect(gains(state)).toEqual([27,27,27]);
+    expect(state.run.battle.playerBench[2]!.experience).toBe(2**3);
+  });
+  it('파티 공유 효과를 중첩하고 장비 효과는 소유자에게만 적용한다',()=>{
+    const state=party();
+    grant(state.run,'경험치 공유',2);
+    state.run.battle.playerBench[0]!.plugins=['학습 플러그인'];
+    expect(gains(state)).toEqual([37,51,37]);
+  });
+  it('교체해도 기본량이 줄지 않으며 협동 학습은 출전자만 적용한다',()=>{
+    const state=party();
+    state.run.active.push(1);
+    grant(state.run,'협동 학습',1);
+    expect(gains(state)).toEqual([32,32,27]);
+  });
+  it('기절과 레벨 상한을 유지하고 승리 보상은 다음 전투부터 적용한다',()=>{
+    const state=party();
+    state.run.floor=8;
+    const b=state.run.battle;
+    b.playerBench[0]!.hp=0;
+    b.playerBench[1]!.level=b.levelCap;
+    b.playerBench[1]!.experience=b.levelCap**3;
+    expect(gains(state)).toEqual([27,0,0]);
+    expect(amount(state.run,'경험치 공유')).toBe(1);
+  });
+});

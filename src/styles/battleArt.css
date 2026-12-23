@@ -1,0 +1,82 @@
+/* 전장 원본 좌표 320×132. 1em은 원본의 한 픽셀. */
+.plate {
+  position: absolute;
+  width: 130em;
+  font-size: .3125cqw;
+  image-rendering: pixelated;
+  background-size: 100% 100%;
+}
+.enemy .plate {
+  top: -2em; left: 0; height: 31em;
+  background-image: url('/assets/reference/pokerogue-assets/images/ui/pbinfo_enemy_mini.png');
+}
+.player .plate {
+  top: -4em; right: 0; height: 42em;
+  background-image: url('/assets/reference/pokerogue-assets/images/ui/pbinfo_player.png');
+}
+.plate .identity { left: 1.95cqw; right: 8.65cqw; top: 1.34cqw; font-size: 2.55cqw; }
+.player .plate .identity { left: 4.55cqw; right: 6.25cqw; top: 1.48cqw; }
+.plate .identity b { display: flex; align-items: end; gap: .3cqw; }
+.plate .identity b::before {
+  content: ""; width: 2.5cqw; height: 2.1875cqw;
+  background: url('/assets/reference/pokerogue-assets/images/ui/text_images/ko/battle_ui/overlay_lv_ko.png') center / 100% 100%;
+}
+.plate .numbers { right: 3.75cqw; top: 8.75cqw; bottom: auto; }
+.digits { display: flex; }
+.digits i {
+  width: 2.5cqw; height: 2.5cqw;
+  background: url('/assets/reference/pokerogue-assets/images/ui/numbers.png') 0 0 / 1100% 100%;
+}
+.plate .hp-label {
+  position: absolute; top: 17em; left: 45em; width: 13em; height: 7em;
+  background: url('/assets/reference/pokerogue-assets/images/ui/text_images/ko/battle_ui/overlay_hp_label_ko.png') center / 100% 100%;
+}
+.player .hp-label { left: 55em; }
+.plate .meter {
+  top: 20em; left: 59em; width: 48em; height: 2em; border: 0;
+  background: url('/assets/reference/pokerogue-assets/images/ui/overlay_hp.png') 0 0 / 100% 300%;
+}
+.player .plate .meter { left: 69em; }
+.plate .exp-label {
+  position: absolute; left: 23em; top: 34em; width: 16em; height: 7em;
+  background: url('/assets/reference/pokerogue-assets/images/ui/text_images/ko/battle_ui/overlay_exp_label_ko.png') center / 100% 100%;
+}
+.insignia { position: absolute; width: 20em; height: 23em; left: 115em; top: 2em; }
+.player .insignia { left: -9em; top: 10em; }
+.element {
+  display: block; width: 100%; height: 12em;
+  background: url('/assets/reference/pokerogue-assets/images/ui/text_images/ko/battle_ui/pbinfo_enemy_type1_ko.png') 0 var(--offset) / 100% 2000%;
+}
+.player .element { background-image: url('/assets/reference/pokerogue-assets/images/ui/text_images/ko/battle_ui/pbinfo_player_type1_ko.png'); }
+.insignia .attribute { height: 12em; margin-top: -1em; }
+.player .insignia .attribute { transform: scaleX(-1); }
+.player .effects { right: 2cqw; bottom: 104%; }
+#app aside {
+  grid-template-columns: 76fr 24fr; gap: 0; padding: 0; border: 0; background: #211f24;
+}
+#app :is(.commands,.details,.results,#factor) {
+  image-rendering: pixelated;
+  background: none; box-shadow: none;
+  border: 1.875cqw solid transparent;
+  border-image: url('/assets/reference/pokerogue-assets/images/ui/windows/window_1.png') 6 fill / 1.875cqw;
+}
+#app #factor {
+  width: 8cqw; height: 6.4cqw; border-width: 1.25cqw;
+  border-image: url('/assets/reference/pokerogue-assets/images/ui/windows/window_1_thin.png') 5 fill / 1.25cqw;
+  white-space: nowrap; font-size: 1.9cqw;
+}
+#app .commands { padding: .6cqw 0; }
+#app .commands button { padding-left: 3.55cqw; }
+#app .commands button[aria-pressed=true]::before {
+  left: 1.1cqw; width: 1.875cqw; height: 3.125cqw;
+  clip-path: none;
+  background: url('/assets/reference/pokerogue-assets/images/ui/cursor.png') center / 100% 100%;
+}
+#app .details { padding: 0 .65cqw; }
+#app .tags > span { box-shadow: none; }
+.skill-type {
+  background: url('/assets/reference/pokerogue-assets/images/types_ko.png') 0 var(--offset) / 100% 2000%;
+}
+.skill-class {
+  background: url('/assets/reference/pokerogue-assets/images/categories.png') var(--offset) 0 / 300% 100%;
+}

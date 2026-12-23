@@ -1,0 +1,140 @@
+import {claim} from '../src/battle/loot';
+import { species } from '../src/content/catalog';
+import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { begin, enter, lead, members, recruit, scanChance, starters, takeTurn, type Save } from '../src/battle/tower';
+import { canSwitch, fighter, resolveTurn, training } from '../src/battle/turn';
+
+function fresh(seed=1) {
+  const unlocked=['agumon'];
+  const run=begin('agumon',unlocked,seed);
+  enter(run);
+  const save:Save={version:1,unlocked,run};
+  return {run,save};
+}
+
+describe('시작과 편성',()=>{
+  it('초궁극체 제외 586종에 잠금 이미지가 있고 각각 출발 시 공격 가능한 다른 계열과 조우한다',()=>{
+    expect(starters).toHaveLength(586);
+    for (const row of starters) {
+      expect(existsSync('assets/digimon/'+row.id+'/secret.png')).toBe(true);
+      const r=begin(row.id,[row.id],13);
+      expect(r.battle.player).toMatchObject({level:5,speciesId:row.id,boss:false});
+      expect(members(r.battle)).toHaveLength(1);
+      enter(r);
+      expect(r.battle.enemy.speciesId).not.toBe(row.id);
+      expect(species(r.battle.enemy.speciesId).stage).toBe(0);
+      expect(r.battle.enemy.level).toBe(2);
+    }
+    expect(()=>begin('bokomon',['agumon'],6)).toThrow();
+    expect(()=>begin('omegamon',['omegamon'],1)).toThrow();
+    expect(()=>begin('omegamon-alter-s',['omegamon-alter-s'],1)).toThrow();
+  });
+  it('상위 단계는 스캔한 종만 해금하며 현재 레벨로 합류하고 새 도전에서는 5레벨이 된다',()=>{
+    for (const [id,chance] of [['garurumon',20],['wargreymon',5]] as const) {
+      const {run,save}=fresh();
+      run.battle.enemy=fighter(id,60,run.battle.enemy.iv);
+      expect(scanChance(run)).toBe(chance);
+      run.battle.seed=1;
+      takeTurn(save,'scan');
+      expect(save.unlocked).toEqual(['agumon',id]);
+      expect(run.battle.playerBench[0]).toMatchObject({speciesId:id,level:60});
+      expect(begin(id,save.unlocked,1).battle.player).toMatchObject({speciesId:id,level:5});
+    }
+  });
+  it('초궁극체와 보스는 스캔 시도와 소모를 막는다',()=>{
+    for(const id of ['omegamon','omegamon-alter-s','armagemon']) {
+      const {run,save}=fresh();
+      run.battle.enemy=fighter(id,60,run.battle.enemy.iv);
+      expect(()=>takeTurn(save,'scan')).toThrow('스캔 불가');
+      expect(run.scans).toBe(3);
+      expect(save.unlocked).toEqual(['agumon']);
+    }
+  });
+  it('가득 찬 파티에서 지정한 한 자리만 교체한다',()=>{
+    for(let slot=0;slot<4;slot++) {
+      const {run,save}=fresh();
+      run.battle.playerBench=Array.from({length:3},()=>training().enemy);
+      run.battle.seed=1;
+      takeTurn(save,'scan');
+      expect(run.phase).toBe('영입');
+      const expected=members(run.battle);
+      expected[slot]=run.candidate!;
+      recruit(run,slot);
+      expect(members(run.battle)).toEqual(expected);
+      expect(run.phase).toBe('정비');
+    }
+  });
+  it('기본 스캔 성공률과 상태 및 실패 보정을 계산한다',()=>{
+    const {run}=fresh();
+    const enemy=run.battle.enemy;
+    enemy.maxHp=20; enemy.hp=6;
+    expect(scanChance(run)).toBe(72);
+    enemy.status='독'; run.failures=6;
+    expect(scanChance(run)).toBe(95);
+  });
+  it('실패 시에만 적이 행동하며 성공 시 해금 후 개체치를 보존한다',()=>{
+    const {run,save}=fresh();
+    const enemy=run.battle.enemy;
+    run.battle.seed=10000;
+    expect(takeTurn(save,'scan')).toHaveLength(1);
+    expect(run.failures).toBe(1);
+    run.battle.seed=1;
+    const before=run.battle.enemy;
+    expect(takeTurn(save,'scan')).toHaveLength(0);
+    expect(run.scans).toBe(1);
+    expect(run.phase).toBe('정비');
+    expect(save.unlocked).toContain(enemy.speciesId);
+    expect(run.battle.playerBench[0]!.iv).toEqual(before.iv);
+    expect(run.battle.playerBench[0]!.hp).toBe(Math.ceil(before.maxHp/2));
+    expect(run.bits).toBe(130);
+    claim(run,0);
+    lead(run,0);
+    expect(run.battle.player.speciesId).toBe(enemy.speciesId);
+    enter(run);
+    expect(run.floor).toBe(2);
+    expect(members(run.battle).map(f=>f.speciesId)).not.toContain(run.battle.enemy.speciesId);
+  });
+  it('네 칸을 넘겨 영입할 수 없고 포기해도 해금은 남는다',()=>{
+    const {run,save}=fresh();
+    run.battle.playerBench=Array.from({length:3},()=>training().enemy);
+    run.battle.seed=1;
+    takeTurn(save,'scan');
+    expect(()=>recruit(run,4)).toThrow();
+    recruit(run,null);
+    expect(save.unlocked.length).toBe(2);
+    expect(members(run.battle)).toHaveLength(4);
+  });
+  it('대기 HP와 PP, 주요 상태를 보존하고 교체 후 들어온 동료가 피격된다',()=>{
+    const b=training();
+    const incoming=fighter('agumon',10,b.player.iv);
+    b.playerBench=[incoming];
+    b.player.attackStage=3;
+    b.player.status='화상';
+    const r=resolveTurn(b,{switchTo:0},33);
+    expect(r.actions.map(a=>a.side)).toEqual(['enemy']);
+    expect(r.next.turn).toBe(2);
+    expect(r.next.player.hp).toBeLessThan(incoming.hp);
+    expect(r.next.playerBench[0]).toMatchObject({hp:b.player.hp,slots:b.player.slots,status:'화상',attackStage:0});
+  });
+  it('구속 또는 기절한 대상을 거부하고 선발 기절 후에는 추가 행동 없이 교체한다',()=>{
+    const {save,run}=fresh();
+    const b=run.battle;
+    b.playerBench=[training().enemy,training().player];
+    b.playerBench[1]!.hp=0;
+    expect(canSwitch(b,1)).toBe(false);
+    b.player.effects.trapped=-1;
+    expect(canSwitch(b,0)).toBe(false);
+    b.player.hp=1;
+    b.enemy.slots=[{id:33,pp:10}];
+    b.player.slots=[{id:150,pp:5}];
+    takeTurn(save,150);
+    expect(run.battle.player.hp).toBe(0);
+    expect(run.phase).toBe('전투');
+    const turn=run.battle.turn;
+    const pp=run.battle.enemy.slots[0]!.pp;
+    expect(takeTurn(save,{switchTo:0})).toEqual([]);
+    expect(run.battle.turn).toBe(turn);
+    expect(run.battle.enemy.slots[0]!.pp).toBe(pp);
+  });
+});

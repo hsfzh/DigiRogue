@@ -135,7 +135,7 @@ def main():
         reach.update(new)
     require(valid == reach, f"도달 불가 종 변경 {valid - reach}")
     require({m["번호"] for k in reach for m in species[k]["습득표"]} == moves.keys(), "수집 가능한 종의 기술 누락")
-    print(f"검증 통과 · {len(species)}종 · 진화 {count}개 · 출발 {len(starts)}종 · 획득 경로 {len(reach)}종")
+    print(f"검증 통과 · {len(species)}종 · 진화 {count}개 · 성장기 {len(starts)}종 · 획득 경로 {len(reach)}종")
     print(f"기술 {len(moves)}개 · 습득 {sum(len(d['습득표']) for d in species.values())}건")
 
 
