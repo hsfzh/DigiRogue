@@ -1,0 +1,7066 @@
+{
+  "battle-anims/absorb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Absorb1.wav",
+      "audio/battle_anims/PRSFX- Absorb2.wav",
+      "images/battle_anims/PRAS- Absorption.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/accelerock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Accelerock1.wav",
+      "audio/battle_anims/PRSFX- Accelerock2.wav",
+      "audio/battle_anims/PRSFX- Accelerock3.wav",
+      "images/battle_anims/PRAS- Rock Smash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/acid-armor.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acid Armor1.wav",
+      "audio/battle_anims/PRSFX- Acid Armor2.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/acid-spray.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acid Spray.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/acid.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acid.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/acrobatics.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acrobatics1.wav",
+      "audio/battle_anims/PRSFX- Acrobatics2.wav",
+      "audio/battle_anims/PRSFX- Acrobatics3.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/acupressure.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acupressure1.wav",
+      "audio/battle_anims/PRSFX- Acupressure2.wav",
+      "images/battle_anims/PRAS- Hands.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/aerial-ace.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aerial Ace.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/aeroblast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aeroblast.wav",
+      "images/battle_anims/PRAS- Aeroblast.png",
+      "images/battle_anims/PRAS- Flash FG.png",
+      "images/battle_anims/PRAS- Thunder BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/agility.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Agility.wav",
+      "images/battle_anims/PRAS- Speed BG.png"
+    ],
+    "미포함": [
+      "images/battle_anims/mixed.png"
+    ]
+  },
+  "battle-anims/air-cutter.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Air Cutter1.wav",
+      "audio/battle_anims/PRSFX- Air Cutter2.wav",
+      "images/battle_anims/PRAS- Air Cutter.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/air-slash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Air Slash1.wav",
+      "audio/battle_anims/PRSFX- Air Slash2.wav",
+      "audio/battle_anims/PRSFX- Air Slash3.wav",
+      "images/battle_anims/PRAS- Air Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/alluring-voice.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sing.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/amnesia.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Amnesia.wav",
+      "images/battle_anims/PRAS- Amnesia.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/anchor-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Anchor Shot.wav",
+      "images/battle_anims/PRAS- Anchor Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ancient-power.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ancient Power1.wav",
+      "audio/battle_anims/PRSFX- Ancient Power2.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/apple-acid.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Apple Acid.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Poison.m4a"
+    ]
+  },
+  "battle-anims/aqua-cutter.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Water2.m4a"
+    ]
+  },
+  "battle-anims/aqua-jet.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aqua Jet.wav",
+      "images/battle_anims/PRAS- Aqua Jet.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/aqua-ring.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aqua Ring1.wav",
+      "audio/battle_anims/PRSFX- Aqua Ring2.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/aqua-step.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aqua Ring1.wav"
+    ],
+    "미포함": [
+      "audio/battle_anims/Water3.m4a",
+      "images/battle_anims/Gen9- Aqua Step.png"
+    ]
+  },
+  "battle-anims/aqua-tail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aqua Tail.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/arm-thrust.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Arm Thrust.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/armor-cannon.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Blow7.m4a",
+      "audio/battle_anims/Explosion1.m4a",
+      "images/battle_anims/firepoison.png"
+    ]
+  },
+  "battle-anims/aromatherapy.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aromatherapy.wav",
+      "images/battle_anims/PRAS- Aromatherapy.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/assist.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Assist.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/assurance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Assurance.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/astonish.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Astonish1.wav",
+      "audio/battle_anims/PRSFX- Astonish2.wav",
+      "images/battle_anims/PRAS- Shadow Sneak.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/astral-barrage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psybeam.wav",
+      "audio/battle_anims/PRSFX- Psychic Terrain1.wav",
+      "images/battle_anims/GEN8- AstralBarrage.png",
+      "images/battle_anims/GEN8- AstralBarrage_bg.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/attack-order.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Attack Order1.wav",
+      "audio/battle_anims/PRSFX- Attack Order2.wav",
+      "images/battle_anims/PRAS- Struggle Bug.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/attract.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Attract1.wav",
+      "audio/battle_anims/PRSFX- Attract2.wav",
+      "images/battle_anims/PRAS- Attract BG.png",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/aura-sphere.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aura Sphere1.wav",
+      "audio/battle_anims/PRSFX- Aura Sphere2.wav",
+      "images/battle_anims/PRAS- Aura Sphere.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/aura-wheel.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Aura Wheel Ally.png",
+      "images/battle_anims/GEN8- Aura Wheel Opp.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/GEN8- Electricity1.wav",
+      "audio/battle_anims/Thunder3.m4a"
+    ]
+  },
+  "battle-anims/aurora-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aurora Beam.wav",
+      "images/battle_anims/PRAS- Aurora BG.png",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/aurora-veil.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Aurora Veil1.wav",
+      "audio/battle_anims/PRSFX- Aurora Veil2.wav",
+      "audio/battle_anims/PRSFX- Aurora Veil3.wav",
+      "audio/battle_anims/PRSFX- Aurora Veil4.wav",
+      "images/battle_anims/PRAS- Aurora BG.png",
+      "images/battle_anims/PRAS- Weather.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/autotomize.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Autotomize2.wav",
+      "images/battle_anims/PRAS- Autotomize.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/PRSFX- Autotomize1.m4a"
+    ]
+  },
+  "battle-anims/avalanche.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Avalanche.wav",
+      "images/battle_anims/PRAS- Ice BG.png",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/axe-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dizzy Punch1.wav",
+      "audio/battle_anims/PRSFX- Hi Jump Kick1.wav",
+      "audio/battle_anims/PRSFX- Hi Jump Kick2.wav",
+      "images/battle_anims/PRAS- Elemental Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/baby-doll-eyes.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Baby Doll Eyes.wav",
+      "images/battle_anims/PRAS- Baby Doll Eyes BG.png",
+      "images/battle_anims/PRAS- Baby Doll Eyes.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/baddy-bad.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dark Pulse1.wav",
+      "audio/battle_anims/PRSFX- Fire Pledge.wav",
+      "images/battle_anims/GEN8- Fiery.png",
+      "images/battle_anims/GEN8- Fiery_bg.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/baneful-bunker.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Baneful Bunker1.wav",
+      "audio/battle_anims/PRSFX- Baneful Bunker2.wav",
+      "audio/battle_anims/PRSFX- Baneful Bunker3.wav",
+      "images/battle_anims/PRAS- Gyro Ball.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/barb-barrage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Toxic2.wav",
+      "audio/battle_anims/PRSFX- Weather Ball3.wav",
+      "images/battle_anims/PRAS- Poison Sting.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Twine.m4a"
+    ]
+  },
+  "battle-anims/barrage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Barrage1.wav",
+      "audio/battle_anims/PRSFX- Barrage2.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/barrier.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Barrier.wav",
+      "images/battle_anims/PRAS- Barrier.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/baton-pass.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Baton Pass1.wav",
+      "audio/battle_anims/PRSFX- Baton Pass2.wav",
+      "images/battle_anims/PRAS- Baton Pass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/beak-blast-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Beak Blast1.wav",
+      "audio/battle_anims/PRSFX- Beak Blast2.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/beak-blast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Beak Blast2.wav",
+      "audio/battle_anims/PRSFX- Beak Blast3.wav",
+      "audio/battle_anims/PRSFX- Beak Blast4.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/beat-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Beat Up.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/behemoth-bash.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Behemoth Bash Sword.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Earth5.m4a"
+    ]
+  },
+  "battle-anims/behemoth-blade.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Behemoth Bash Sword.png",
+      "images/battle_anims/PRAS- Flash FG.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint7.m4a",
+      "audio/battle_anims/Sword2.m4a"
+    ]
+  },
+  "battle-anims/belch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Belch1.wav",
+      "audio/battle_anims/PRSFX- Belch2.wav",
+      "audio/battle_anims/PRSFX- Belch3.wav",
+      "images/battle_anims/PRAS- Gastro Acid.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/belly-drum.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Belly Drum.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bind.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/block.png"
+    ]
+  },
+  "battle-anims/bite.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bite.wav",
+      "images/battle_anims/PRAS- Bite.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bitter-blade.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ember.wav",
+      "audio/battle_anims/PRSFX- Giga Drain1.wav",
+      "audio/battle_anims/PRSFX- Giga Drain2.wav",
+      "audio/battle_anims/PRSFX- Sacred Sword2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Gen9- Bitter Blade.png"
+    ]
+  },
+  "battle-anims/bitter-malice.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Overheat1.wav",
+      "images/battle_anims/PRAS- Smog.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Ice8.m4a"
+    ]
+  },
+  "battle-anims/blast-burn.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Blast Burn.wav",
+      "audio/battle_anims/PRSFX- Blast Burn2.wav",
+      "audio/battle_anims/PRSFX- Blast Burn3.wav",
+      "images/battle_anims/PRAS- Burning BG.png",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/blaze-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Blaze Kick1.wav",
+      "audio/battle_anims/PRSFX- Blaze Kick2.wav",
+      "images/battle_anims/PRAS- Blaze Kick.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/blazing-torque.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flare Blitz1.wav",
+      "audio/battle_anims/PRSFX- Flare Blitz2.wav",
+      "audio/battle_anims/PRSFX- Flare Blitz3.wav",
+      "images/battle_anims/PRAS- Fire.png",
+      "images/battle_anims/PRAS- Outrage BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bleakwind-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Icy Wind1.wav",
+      "images/battle_anims/PRAS- Twister.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/blizzard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Blizzard.wav",
+      "images/battle_anims/PRAS- Blizzard BG.png",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/block.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Block.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/blood-moon.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Black Hole Eclipse2.wav",
+      "audio/battle_anims/PRSFX- Black Hole Eclipse4.wav",
+      "audio/battle_anims/PRSFX- Moonblast2.wav",
+      "images/battle_anims/PRAS- Starry BG.png"
+    ],
+    "미포함": [
+      "images/battle_anims/Gen9- Blood Moon.png"
+    ]
+  },
+  "battle-anims/blue-flare.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Blue Flare1.wav",
+      "audio/battle_anims/PRSFX- Blue Flare2.wav",
+      "images/battle_anims/PRAS- Burning Blue BG.png"
+    ],
+    "미포함": [
+      "images/battle_anims/PKR- Blue Flare.png"
+    ]
+  },
+  "battle-anims/body-press.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Slam.m4a"
+    ]
+  },
+  "battle-anims/body-slam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Body Slam1.wav",
+      "audio/battle_anims/PRSFX- Body Slam2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bolt-beak.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Elemental Punch.png",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Flash FG.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Thunder1.m4a"
+    ]
+  },
+  "battle-anims/bolt-strike.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bolt Strike1.wav",
+      "audio/battle_anims/PRSFX- Bolt Strike2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bone-club.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bone Club1.wav",
+      "audio/battle_anims/PRSFX- Bone Club2.wav",
+      "images/battle_anims/PRAS- BoneMerang.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bone-rush.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bone Rush1.wav",
+      "audio/battle_anims/PRSFX- Bone Rush2.wav",
+      "images/battle_anims/PRAS- BoneMerang.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bonemerang.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bonemerang1.wav",
+      "audio/battle_anims/PRSFX- Bonemerang2.wav",
+      "images/battle_anims/PRAS- BoneMerang.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/boomburst.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Boomburst.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bounce-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bounce1.wav",
+      "audio/battle_anims/PRSFX- Bounce2.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bounce.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bounce3.wav",
+      "audio/battle_anims/PRSFX- Bounce4.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bouncy-bubble.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bubblebeam.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/branch-poke.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Wood Hammer.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a"
+    ]
+  },
+  "battle-anims/brave-bird.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brave Bird1.wav",
+      "audio/battle_anims/PRSFX- Brave Bird2.wav",
+      "images/battle_anims/PRAS- Brave Bird.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/breaking-swipe.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Tail.wav",
+      "images/battle_anims/PRAS- Dragon Tail.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/brick-break.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brick Break1.wav",
+      "audio/battle_anims/PRSFX- Brick Break2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/brine.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brine.wav",
+      "images/battle_anims/PRAS- Brine.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/brutal-swing.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brutal Swing1.wav",
+      "audio/battle_anims/PRSFX- Brutal Swing2.wav",
+      "audio/battle_anims/PRSFX- Brutal Swing3.wav",
+      "images/battle_anims/PRAS- Brutal Swing.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bubble-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bubblebeam.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bubble.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bubble.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bug-bite.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bug Bite.wav",
+      "images/battle_anims/PRAS- Bug Bite.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bug-buzz.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bug Buzz.wav",
+      "images/battle_anims/PRAS- Bug Buzz.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bulk-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bulk Up1.wav",
+      "audio/battle_anims/PRSFX- Bulk Up2.wav",
+      "images/battle_anims/PRAS- Bulk Up.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bulldoze.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bulldoze.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bullet-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bullet Punch.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/bullet-seed.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bullet Seed.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/burn-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Burn Up1.wav",
+      "audio/battle_anims/PRSFX- Burn Up2.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/burning-bulwark.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- King's Shield1.wav",
+      "audio/battle_anims/PRSFX- King's Shield2.wav",
+      "audio/battle_anims/PRSFX- Protect.wav",
+      "images/battle_anims/PRAS- Protect.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/burning-jealousy.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Fire1.m4a",
+      "audio/battle_anims/Fire2.m4a"
+    ]
+  },
+  "battle-anims/buzzy-buzz.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Electro Ball2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/calm-mind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Calm Mind.wav",
+      "images/battle_anims/PRAS- Screech.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/camouflage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Camouflage.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/captivate.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Captivate.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ceaseless-edge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Night Slash1.wav",
+      "audio/battle_anims/PRSFX- Night Slash2.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/celebrate.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Celebrate1.wav",
+      "audio/battle_anims/PRSFX- Celebrate2.wav",
+      "audio/battle_anims/PRSFX- Celebrate3.wav",
+      "audio/battle_anims/PRSFX- Celebrate4.wav",
+      "audio/battle_anims/PRSFX- Celebrate5.wav",
+      "audio/battle_anims/PRSFX- Celebrate6.wav",
+      "images/battle_anims/PRAS- Celebrate.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/charge-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Charge Beam.wav",
+      "images/battle_anims/PRAS- Charge Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/charge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Charge.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/charm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Charm.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/chatter.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Chatter.wav",
+      "images/battle_anims/PRAS- Chatter.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/chilling-water.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Water Pledge2.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Water1.m4a"
+    ]
+  },
+  "battle-anims/chilly-reception.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Freeze Dry3.wav",
+      "audio/battle_anims/PRSFX- Parting Shot.wav",
+      "audio/battle_anims/PRSFX- Sketch.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Chilly Reception.png"
+    ]
+  },
+  "battle-anims/chip-away.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Chip Away.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/chloroblast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hydro Cannon.wav",
+      "audio/battle_anims/PRSFX- Hydro Cannon1.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Chloroblast.png"
+    ]
+  },
+  "battle-anims/circle-throw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Circle Throw1.wav",
+      "audio/battle_anims/PRSFX- Circle Throw2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/clamp.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Clamp1.wav",
+      "audio/battle_anims/PRSFX- Clamp2.wav",
+      "audio/battle_anims/PRSFX- Clamp3.wav",
+      "images/battle_anims/PRAS- Shell Smash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/clanging-scales.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Uproar.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Sword1.m4a"
+    ]
+  },
+  "battle-anims/clangorous-soul.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Uproar.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Sword1.m4a"
+    ]
+  },
+  "battle-anims/clear-smog.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Clear Smog.wav",
+      "images/battle_anims/PRAS- Clear Smog.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/close-combat.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Close Combat.wav",
+      "images/battle_anims/PRAS- Spotlight BG.png",
+      "images/battle_anims/PRAS- SpotlightOpp BG.png",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/coil.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Coil.wav",
+      "images/battle_anims/PRAS- Coil.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/collision-course.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Explosion.wav",
+      "audio/battle_anims/PRSFX- Extremespeed2.wav",
+      "audio/battle_anims/PRSFX- Sky Attack1.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Gen9- Collision Course.png"
+    ]
+  },
+  "battle-anims/combat-torque.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Giga Impact1.wav",
+      "audio/battle_anims/PRSFX- Giga Impact2.wav",
+      "images/battle_anims/GEN8- Meteor Assault BG Opp.png",
+      "images/battle_anims/GEN8- Meteor Assault BG.png",
+      "images/battle_anims/PRAS- Me First.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/comet-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Comet Punch.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/comeuppance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Whirlpool.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/022-Darkness01.png"
+    ]
+  },
+  "battle-anims/common-attract.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Attract.wav",
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-bide.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bide1.wav",
+      "images/battle_anims/PRAS- Bide.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-bind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wrap.wav",
+      "images/battle_anims/PRAS- Wrapping.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-burn.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Burn.wav",
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-clamp.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Clamp1.wav",
+      "audio/battle_anims/PRSFX- Clamp2.wav",
+      "audio/battle_anims/PRSFX- Clamp3.wav",
+      "images/battle_anims/PRAS- Shell Smash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-confusion.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Confused.wav",
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-covet.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Covet2.wav",
+      "images/battle_anims/PRAS- Covet.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-curse-no-ghost.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Curse2.wav",
+      "images/battle_anims/PRAS- CURSE2.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-curse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Curse.wav",
+      "images/battle_anims/PRAS- Curse BG.png",
+      "images/battle_anims/PRAS- Curse.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-electric-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Electric Terrain.wav",
+      "audio/battle_anims/PRSFX- Electric Terrain2.wav",
+      "images/battle_anims/PRAS- Electric Terrain BG.png",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-fire-spin.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Spin.wav",
+      "images/battle_anims/PRAS- Fire Spin.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-frozen.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Frozen.wav",
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-grassy-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Grassy Terrain.wav",
+      "images/battle_anims/PRAS- Giga Drain BG.png",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-hail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hail.wav",
+      "images/battle_anims/PRAS- Weather.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-harsh-sun.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sunny.wav",
+      "images/battle_anims/PRAS- Sunny Day.png"
+    ],
+    "미포함": [
+      "images/battle_anims/weather.png"
+    ]
+  },
+  "battle-anims/common-health-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Health Up.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-heavy-rain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rain.wav",
+      "images/battle_anims/PRAS- Weather.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-infestation.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Infestation.wav",
+      "images/battle_anims/PRAS- Struggle Bug.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-leech-seed.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leech Seed3.wav",
+      "images/battle_anims/PRAS- Absorption2.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-lock-on.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Lock On.wav",
+      "images/battle_anims/PRAS- Lock On.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-magma-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magma Storm1.wav",
+      "audio/battle_anims/PRSFX- Magma Storm2.wav",
+      "images/battle_anims/PRAS- Fire BG.png",
+      "images/battle_anims/PRAS- Magma Storm.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-misty-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Misty Terrain.wav",
+      "images/battle_anims/PRAS- Misty Terrain BG.png",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-order-up-curly.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Blow4.m4a",
+      "images/battle_anims/Majesty - Order Up.png"
+    ]
+  },
+  "battle-anims/common-order-up-droopy.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Blow4.m4a",
+      "images/battle_anims/Majesty - Order Up.png"
+    ]
+  },
+  "battle-anims/common-order-up-stretchy.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Blow4.m4a",
+      "images/battle_anims/Majesty - Order Up.png"
+    ]
+  },
+  "battle-anims/common-paralysis.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Paralysis.wav",
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-poison.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison.wav",
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-powder.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Powder common1.wav",
+      "audio/battle_anims/PRSFX- Powder common2.wav",
+      "images/battle_anims/PRAS- Powder.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-protect.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Protect.wav",
+      "images/battle_anims/PRAS- Protect.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-psychic-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psychic Terrain1.wav",
+      "audio/battle_anims/PRSFX- Psychic Terrain2.wav",
+      "audio/battle_anims/PRSFX- Psychic Terrain3.wav",
+      "images/battle_anims/PRAS- Mirror Coat.png",
+      "images/battle_anims/PRAS- Psychic Terrain BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-quick-guard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Quick Guard.wav",
+      "images/battle_anims/PRAS- Lucky Chant.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-raging-bull-fire.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brutal Swing3.wav",
+      "audio/battle_anims/PRSFX- Hi Jump Kick1.wav",
+      "audio/battle_anims/PRSFX- Taunt2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Gen9- Raging Bull Fire.png"
+    ]
+  },
+  "battle-anims/common-raging-bull-water.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brutal Swing3.wav",
+      "audio/battle_anims/PRSFX- Hi Jump Kick1.wav",
+      "audio/battle_anims/PRSFX- Taunt2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/GEN9- Raging Bull Water.png"
+    ]
+  },
+  "battle-anims/common-rain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rain.wav",
+      "images/battle_anims/PRAS- Weather.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-salt-cure.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rollout2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Salt Cure.png"
+    ]
+  },
+  "battle-anims/common-sand-tomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sand Tomb.wav",
+      "images/battle_anims/PRAS- Sand Tomb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-sandstorm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sand.wav",
+      "images/battle_anims/PRAS- Sandstorm.png"
+    ],
+    "미포함": [
+      "images/battle_anims/weather.png"
+    ]
+  },
+  "battle-anims/common-sleep.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sleep.wav",
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-snap-trap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bite.wav",
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/metal.m4a"
+    ]
+  },
+  "battle-anims/common-snow.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hail.wav",
+      "images/battle_anims/PRAS- Weather.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-strong-winds.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hurricane.wav",
+      "images/battle_anims/PRAS- Gust.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-sunny.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sunny.wav",
+      "images/battle_anims/PRAS- Sunny Day.png"
+    ],
+    "미포함": [
+      "images/battle_anims/weather.png"
+    ]
+  },
+  "battle-anims/common-terastallize.json": {
+    "보유": [],
+    "미포함": [
+      "images/battle_anims/terastallize.png"
+    ]
+  },
+  "battle-anims/common-thunder-cage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunder Wave.wav",
+      "audio/battle_anims/PRSFX- Thunderbolt1.wav",
+      "images/battle_anims/GEN8- Thundercage.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-toxic.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Toxic1.wav",
+      "audio/battle_anims/PRSFX- Toxic2.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-use-item.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bite.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-whirlpool.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Whirlpool.wav",
+      "audio/battle_anims/PRSFX- Whirlpool2.wav",
+      "images/battle_anims/PRAS- Whirlpool.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-wide-guard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wide Guard.wav",
+      "images/battle_anims/PRAS- Lucky Chant.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/common-wind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wind.wav",
+      "images/battle_anims/PRAS- Strong Winds.png"
+    ],
+    "미포함": [
+      "images/battle_anims/weather.png"
+    ]
+  },
+  "battle-anims/common-wrap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wrap.wav",
+      "images/battle_anims/PRAS- Wrapping.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/confide.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Confide.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/confuse-ray.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Confuse Ray.wav",
+      "images/battle_anims/PRAS- Confuse Ray.png",
+      "images/battle_anims/PRAS- Psychic BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/confusion.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Confusion.wav",
+      "images/battle_anims/PRAS- Confusion BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/constrict.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Constrict.wav",
+      "images/battle_anims/PRAS- Constrict.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/conversion-2.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Conversion2.wav",
+      "images/battle_anims/PRAS- Conversion.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/conversion.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Conversion.wav",
+      "images/battle_anims/PRAS- Conversion.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/copycat.json": {
+    "보유": [],
+    "미포함": [
+      "images/battle_anims/!.png"
+    ]
+  },
+  "battle-anims/core-enforcer.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Solar Beam2.wav",
+      "images/battle_anims/GEN8- Core Enforcer.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Fire2.m4a",
+      "audio/battle_anims/Saint6.m4a"
+    ]
+  },
+  "battle-anims/cosmic-power.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cosmic Power.wav",
+      "images/battle_anims/PRAS- Space BG.png",
+      "images/battle_anims/PRAS- Stats.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/cotton-guard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cotton Guard.wav",
+      "images/battle_anims/PRAS- Cotton Guard.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/cotton-spore.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cotton Spore.wav",
+      "images/battle_anims/PRAS- Cotton Spore.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/counter.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Counter1.wav",
+      "audio/battle_anims/PRSFX- Counter2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/court-change.json": {
+    "보유": [],
+    "미포함": []
+  },
+  "battle-anims/covet.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Covet1.wav",
+      "images/battle_anims/PRAS- Covet.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/crabhammer.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Crabhammer.wav",
+      "images/battle_anims/PRAS- Crabhammer.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/crafty-shield.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Crafty Shield.wav",
+      "images/battle_anims/PRAS- Crafty Shield.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/cross-chop.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cross Chop1.wav",
+      "audio/battle_anims/PRSFX- Cross Chop2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/cross-poison.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cross Poison1.wav",
+      "audio/battle_anims/PRSFX- Cross Poison2.wav",
+      "images/battle_anims/PRAS- Cross Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/crunch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Crunch.wav",
+      "images/battle_anims/PRAS- Bite.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/crush-claw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Crush Claw.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/crush-grip.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Crush Grip1.wav",
+      "audio/battle_anims/PRSFX- Crush Grip2.wav",
+      "images/battle_anims/PRAS- Crush Grip.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/curse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Curse.wav",
+      "images/battle_anims/PRAS- Curse BG.png",
+      "images/battle_anims/PRAS- Curse.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/cut.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cut.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dark-pulse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dark Pulse1.wav",
+      "audio/battle_anims/PRSFX- Dark Pulse2.wav",
+      "images/battle_anims/PRAS- Dark Pulse.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dark-void.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dark Void.wav",
+      "images/battle_anims/PRAS- Dark Void BG.png",
+      "images/battle_anims/PRAS- Dark void.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/darkest-lariat.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brutal Swing1.wav",
+      "audio/battle_anims/PRSFX- Brutal Swing2.wav",
+      "images/battle_anims/PRAS- Coil.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dazzling-gleam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dazzling Gleam.wav",
+      "images/battle_anims/PRAS- Dazzling Gleam.png",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/decorate.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Decorate.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint3.m4a",
+      "audio/battle_anims/Saint7.m4a"
+    ]
+  },
+  "battle-anims/defend-order.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Defend Order1.wav",
+      "audio/battle_anims/PRSFX- Defend Order2.wav",
+      "images/battle_anims/PRAS- Struggle Bug.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/defense-curl.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Defense Curl1.wav",
+      "images/battle_anims/PRAS- Gyro Ball.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/defog.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Defog.wav",
+      "images/battle_anims/PRAS- Defog.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/destiny-bond.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Baby Doll Eyes.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Shadow Sneak.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/detect.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Detect.wav",
+      "images/battle_anims/PRAS- Detect.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/diamond-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Freeze Dry2.wav",
+      "audio/battle_anims/PRSFX- Freeze Shock1.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dig-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dig1.wav",
+      "images/battle_anims/PRAS- Dig.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dig.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dig2.wav",
+      "images/battle_anims/PRAS- Dig.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dire-claw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fury Swipes.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Poison.m4a",
+      "audio/battle_anims/Slash11.m4a"
+    ]
+  },
+  "battle-anims/disable.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Disable.wav",
+      "images/battle_anims/PRAS- Disable.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/disarming-voice.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/discharge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Discharge.wav",
+      "images/battle_anims/PRAS- Discharge.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dive-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dive1.wav",
+      "images/battle_anims/PRAS- Dive.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dive.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dive2.wav",
+      "audio/battle_anims/PRSFX- Dive3.wav",
+      "images/battle_anims/PRAS- Dive.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dizzy-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dizzy Punch1.wav",
+      "audio/battle_anims/PRSFX- Dizzy Punch2.wav",
+      "images/battle_anims/PRAS- Elemental Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/doodle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sketch.wav",
+      "images/battle_anims/PRAS- Sketch + Lick.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint9.m4a"
+    ]
+  },
+  "battle-anims/doom-desire-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Doom Desire1.wav",
+      "images/battle_anims/PRAS- Wish.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/doom-desire.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psychic Terrain2.wav",
+      "images/battle_anims/GEN8- Doom Desire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/double-edge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Double Edge1.wav",
+      "audio/battle_anims/PRSFX- Double Edge2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/double-hit.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Double Hit.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/double-iron-bash.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Double Iron Bash.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow4.m4a",
+      "audio/battle_anims/metal.m4a"
+    ]
+  },
+  "battle-anims/double-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Double Kick.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/double-shock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Burn Up1.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Thunder9.m4a"
+    ]
+  },
+  "battle-anims/double-slap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Double Slap.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/double-team.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Double Team.wav",
+      "images/battle_anims/PRAS- Stats.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/draco-meteor.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Draco Meteor1.wav",
+      "audio/battle_anims/PRSFX- Draco Meteor2.wav",
+      "images/battle_anims/PRAS- Rock.png",
+      "images/battle_anims/PRAS- Space BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-ascent.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Ascent1.wav",
+      "audio/battle_anims/PRSFX- Dragon Ascent2.wav",
+      "audio/battle_anims/PRSFX- Dragon Ascent3.wav",
+      "images/battle_anims/PRAS- Dragon Ascent BG.png",
+      "images/battle_anims/PRAS- Dragon Ascent FG.png",
+      "images/battle_anims/PRAS- Dragon Ascent.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-breath.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Breath.wav",
+      "images/battle_anims/PRAS- Dragonbreath.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-claw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Claw.wav",
+      "images/battle_anims/PRAS- Dragon Claw.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Dance.wav",
+      "images/battle_anims/PRAS- Dragon Dance.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-darts-generic.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a",
+      "images/battle_anims/PKR- Dragon Darts Generic.png"
+    ]
+  },
+  "battle-anims/dragon-darts-shiny.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Dragon Darts Shiny.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a"
+    ]
+  },
+  "battle-anims/dragon-darts.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Dragon Darts.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a"
+    ]
+  },
+  "battle-anims/dragon-energy.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Beak Blast3.wav",
+      "images/battle_anims/GEN8- DragonEnergy.png",
+      "images/battle_anims/GEN8- DragonEnergy_bg.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Absorb2.m4a"
+    ]
+  },
+  "battle-anims/dragon-hammer.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Vine Whip.wav",
+      "images/battle_anims/PRAS- Dragon Tail.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow6.m4a"
+    ]
+  },
+  "battle-anims/dragon-pulse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Pulse.wav",
+      "images/battle_anims/PRAS- Dragon Pulse.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-rage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Rage.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-rush.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Rush1.wav",
+      "audio/battle_anims/PRSFX- Dragon Rush2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dragon-tail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dragon Tail.wav",
+      "images/battle_anims/PRAS- Dragon Tail.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/drain-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Drain Punch1.wav",
+      "audio/battle_anims/PRSFX- Drain Punch2.wav",
+      "images/battle_anims/PRAS- Drain Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/draining-kiss.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Draining Kiss1.wav",
+      "audio/battle_anims/PRSFX- Draining Kiss2.wav",
+      "images/battle_anims/PRAS- Draining Kiss.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dream-eater.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dream Eater1.wav",
+      "audio/battle_anims/PRSFX- Dream Eater2.wav",
+      "audio/battle_anims/PRSFX- Dream Eater3.wav",
+      "images/battle_anims/PRAS- Dream Eater BG.png",
+      "images/battle_anims/PRAS- Dream Eater.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/drill-peck.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Drill Peck.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/drill-run.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Drill Run.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/drum-beating.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Vine Whip.wav",
+      "images/battle_anims/GEN8- Drum beating.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a"
+    ]
+  },
+  "battle-anims/dual-chop.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dual Chop.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dual-wingbeat.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wing Attack1.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow3.m4a"
+    ]
+  },
+  "battle-anims/dynamax-cannon.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hyper Beam.wav",
+      "images/battle_anims/PRAS- Hyper Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/dynamic-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dynamic Punch1.wav",
+      "audio/battle_anims/PRSFX- Dynamic Punch2.wav",
+      "images/battle_anims/PRAS- Explosions.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/earth-power.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Earth Power.wav",
+      "images/battle_anims/PRAS- Burning BG.png",
+      "images/battle_anims/PRAS- Earth Power.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/earthquake.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Earthquake1.wav",
+      "audio/battle_anims/PRSFX- Earthquake2.wav",
+      "images/battle_anims/PRAS- Earthquake BG.png",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/echoed-voice.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Echoed Voice.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/eerie-impulse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Eerie Impulse.wav",
+      "audio/battle_anims/PRSFX- Electric Terrain2.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/eerie-spell.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Eerie Impulse.wav",
+      "images/battle_anims/GEN8- EerieSpell.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/egg-bomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Egg Bomb1.wav",
+      "audio/battle_anims/PRSFX- Egg Bomb2.wav",
+      "images/battle_anims/PRAS- Egg Bomb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/electric-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Electric Terrain.wav",
+      "audio/battle_anims/PRSFX- Electric Terrain2.wav",
+      "images/battle_anims/PRAS- Electric Terrain BG.png",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/electrify.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Electrify.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/electro-ball.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Electro Ball2.wav",
+      "images/battle_anims/PRAS- Electro Ball.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/electro-drift.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Extremespeed2.wav",
+      "audio/battle_anims/PRSFX- Sky Attack1.wav",
+      "audio/battle_anims/PRSFX- Thunder.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Gen9- Electro Drift.png"
+    ]
+  },
+  "battle-anims/electro-shot-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Charge.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/electro-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Charge Beam.wav",
+      "images/battle_anims/PRAS- Charge Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/electroweb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Electroweb1.wav",
+      "audio/battle_anims/PRSFX- Electroweb2.wav",
+      "images/battle_anims/PRAS- Electroweb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ember.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ember.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/encore.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Encore.wav",
+      "images/battle_anims/PRAS- Encore.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/encounter-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ally Switch.wav",
+      "audio/battle_anims/PRSFX- Attract.wav",
+      "images/battle_anims/PRAS- Dragon Dance.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/encounter-magma-bg.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Fire BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/encounter-magma-spout.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magma Storm1.wav",
+      "audio/battle_anims/PRSFX- Magma Storm2.wav",
+      "images/battle_anims/PRAS- Magma Storm.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/encounter-smokescreen.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Haze.wav",
+      "images/battle_anims/PRAS- Smokescreen.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Explosion1.m4a"
+    ]
+  },
+  "battle-anims/endeavor.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Endeavor1.wav",
+      "audio/battle_anims/PRSFX- Endeavor2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/endure.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Endure.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/energy-ball.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Energy Ball1.wav",
+      "audio/battle_anims/PRSFX- Energy Ball2.wav",
+      "images/battle_anims/PRAS- Energy Ball.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/entrainment.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Entrainment.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/eruption.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Eruption1.wav",
+      "audio/battle_anims/PRSFX- Eruption2.wav",
+      "images/battle_anims/PRAS- Eruption.png",
+      "images/battle_anims/PRAS- Fire BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/esper-wing.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Psycho Cut.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint4.m4a"
+    ]
+  },
+  "battle-anims/eternabeam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hyper Beam.wav",
+      "images/battle_anims/PRAS- Hyper Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/expanding-force.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psychic Terrain2.wav",
+      "images/battle_anims/GEN8- EerieSpell.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Fire2.m4a"
+    ]
+  },
+  "battle-anims/explosion.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Explosion.wav",
+      "audio/battle_anims/PRSFX- Selfdestruct1.wav",
+      "images/battle_anims/PRAS- Explosions.png",
+      "images/battle_anims/PRAS- Fire BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/extrasensory.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Extrasensory.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Uproar.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/extreme-speed.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Extremespeed1.wav",
+      "audio/battle_anims/PRSFX- Extremespeed2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/facade.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Facade1.wav",
+      "audio/battle_anims/PRSFX- Facade2.wav",
+      "images/battle_anims/PRAS- FAKE TEARS.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fairy-lock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fairy Lock.wav",
+      "images/battle_anims/PRAS- Fairy Lock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fairy-wind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fairy Wind.wav",
+      "images/battle_anims/PRAS- Fairy Wind BG.png",
+      "images/battle_anims/PRAS- Fairy Wind.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fake-out.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fake Out1.wav",
+      "audio/battle_anims/PRSFX- Fake Out2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fake-tears.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fake Tears.wav",
+      "images/battle_anims/PRAS- FAKE TEARS.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/false-surrender.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Vine Whip.wav",
+      "images/battle_anims/GEN8- False Surrender.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/false-swipe.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- False Swipe.wav",
+      "images/battle_anims/PRAS- False Swipe.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/feather-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Featherdance1.wav",
+      "audio/battle_anims/PRSFX- Featherdance2.wav",
+      "images/battle_anims/PRAS- Roost.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/feint-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Feint Attack1.wav",
+      "audio/battle_anims/PRSFX- Feint Attack2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/feint.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Feint1.wav",
+      "audio/battle_anims/PRSFX- Feint2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fell-stinger.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fell Stinger1.wav",
+      "audio/battle_anims/PRSFX- Fell Stinger2.wav",
+      "audio/battle_anims/PRSFX- Fell Stinger3.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Fell Stinger.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fickle-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flash Cannon.wav",
+      "images/battle_anims/PRAS- Flash Cannon.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fiery-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fiery Dance2.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fiery-wrath.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dark Pulse1.wav",
+      "audio/battle_anims/PRSFX- Fire Pledge.wav",
+      "images/battle_anims/GEN8- Fiery.png",
+      "images/battle_anims/GEN8- Fiery_bg.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fillet-away.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Lucky Chant.m4a"
+    ]
+  },
+  "battle-anims/final-gambit.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Final Gambit1.wav",
+      "audio/battle_anims/PRSFX- Final Gambit2.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fire-blast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Blast.wav",
+      "images/battle_anims/PRAS- Fire BG.png",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fire-fang.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Fang1.wav",
+      "audio/battle_anims/PRSFX- Fire Fang2.wav",
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fire-lash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Lash1.wav",
+      "audio/battle_anims/PRSFX- Fire Lash2.wav",
+      "audio/battle_anims/PRSFX- Fire Lash3.wav",
+      "audio/battle_anims/PRSFX- Fire Lash4.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fire-pledge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Pledge.wav",
+      "images/battle_anims/PRAS- Burning BG.png",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fire-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Punch1.wav",
+      "audio/battle_anims/PRSFX- Fire Punch2.wav",
+      "audio/battle_anims/PRSFX- Fire Punch3.wav",
+      "images/battle_anims/PRAS- Elemental Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fire-spin.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Spin.wav",
+      "images/battle_anims/PRAS- Fire Spin.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/first-impression.json": {
+    "보유": [
+      "images/battle_anims/GEN8- First Impression.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a",
+      "audio/battle_anims/GEN8- Exclaim.wav"
+    ]
+  },
+  "battle-anims/fishious-rend.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bite.wav",
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fissure.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fissure.wav",
+      "images/battle_anims/PRAS- Fissure.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flail.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flame-burst.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flame Burst.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flame-charge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flame Charge1.wav",
+      "audio/battle_anims/PRSFX- Flame Charge2.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flame-wheel.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flame Wheel1.wav",
+      "audio/battle_anims/PRSFX- Flame Wheel2.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flamethrower.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flamethrower.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flare-blitz.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flare Blitz1.wav",
+      "audio/battle_anims/PRSFX- Flare Blitz2.wav",
+      "audio/battle_anims/PRSFX- Flare Blitz3.wav",
+      "images/battle_anims/PRAS- Fire.png",
+      "images/battle_anims/PRAS- Outrage BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flash-cannon.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flash Cannon.wav",
+      "images/battle_anims/PRAS- Flash Cannon.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flash.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flatter.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flatter.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Flatter.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fleur-cannon.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Synthesis.wav",
+      "images/battle_anims/GEN8- Fleur Cannon.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint3.m4a"
+    ]
+  },
+  "battle-anims/flip-turn.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a",
+      "audio/battle_anims/Water2.m4a",
+      "audio/battle_anims/Water3.m4a"
+    ]
+  },
+  "battle-anims/floaty-fall.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flying Press1.wav",
+      "audio/battle_anims/PRSFX- Flying Press2.wav",
+      "audio/battle_anims/PRSFX- Flying Press3.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/floral-healing.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Floral Healing1.wav",
+      "audio/battle_anims/PRSFX- Floral Healing2.wav",
+      "images/battle_anims/PRAS- Floral Healing.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flower-shield.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flower Shield.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flower-trick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Egg Bomb1.wav",
+      "audio/battle_anims/PRSFX- Flash.wav",
+      "audio/battle_anims/PRSFX- Scald2.wav",
+      "audio/battle_anims/PRSFX- Slam.wav",
+      "audio/battle_anims/PRSFX- Spotlight4.wav"
+    ],
+    "미포함": [
+      "audio/battle_anims/GEN8- Revelation Dance 1.m4a",
+      "images/battle_anims/GEN9- Flower Trick.png"
+    ]
+  },
+  "battle-anims/fly-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fly2.wav",
+      "images/battle_anims/PRAS- Fly.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fly.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fly2.wav",
+      "images/battle_anims/PRAS- Fly.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/flying-press.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flying Press1.wav",
+      "audio/battle_anims/PRSFX- Flying Press2.wav",
+      "audio/battle_anims/PRSFX- Flying Press3.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/focus-blast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Focus Blast1.wav",
+      "images/battle_anims/PRAS- Tri Attack.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/focus-energy.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Focus Energy.wav",
+      "images/battle_anims/PRAS- Focus Energy.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/focus-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Focus Punch1.wav",
+      "audio/battle_anims/PRSFX- Focus Punch2.wav",
+      "images/battle_anims/PRAS- Focus Punch BG.png",
+      "images/battle_anims/PRAS- Focus Punch Opp BG.png",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/force-palm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Force Palm1.wav",
+      "audio/battle_anims/PRSFX- Force Palm2.wav",
+      "images/battle_anims/PRAS- Force Palm.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/foresight.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Foresight1.wav",
+      "audio/battle_anims/PRSFX- Foresight2.wav",
+      "images/battle_anims/PRAS- Foresight.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/forests-curse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Forests Curse.wav",
+      "images/battle_anims/PRAS- Frenzy Plant.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/foul-play.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Foul Play1.wav",
+      "audio/battle_anims/PRSFX- Foul Play2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/freeze-dry.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Freeze Dry1.wav",
+      "audio/battle_anims/PRSFX- Freeze Dry2.wav",
+      "audio/battle_anims/PRSFX- Freeze Dry3.wav",
+      "images/battle_anims/PRAS- Freeze Dry.png",
+      "images/battle_anims/PRAS- Ice Cave BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/freeze-shock-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Freeze Shock1.wav",
+      "images/battle_anims/PRAS- Freeze Shock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/freeze-shock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Freeze Shock1.wav",
+      "audio/battle_anims/PRSFX- Freeze Shock2.wav",
+      "audio/battle_anims/PRSFX- Freeze Shock3.wav",
+      "images/battle_anims/PRAS- Freeze Shock.png",
+      "images/battle_anims/PRAS- Ice BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/freezing-glare.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Freeze Dry3.wav",
+      "audio/battle_anims/PRSFX- Ice Beam.wav",
+      "audio/battle_anims/PRSFX- Ice Punch2.wav",
+      "images/battle_anims/GEN8- FreezingGlare.png",
+      "images/battle_anims/GEN8- FreezingGlare_bg.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/freezy-frost.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sheer Cold.wav",
+      "images/battle_anims/PRAS- Sheer Cold BG.png",
+      "images/battle_anims/PRAS- Sheer Cold.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/frenzy-plant.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Frenzy Plant1.wav",
+      "audio/battle_anims/PRSFX- Frenzy Plant2.wav",
+      "images/battle_anims/PRAS- Frenzy Plant BG.png",
+      "images/battle_anims/PRAS- Frenzy Plant.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/frost-breath.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Frost Breath1.wav",
+      "audio/battle_anims/PRSFX- Frost Breath2.wav",
+      "images/battle_anims/PRAS- Frost Breath.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/frustration.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Frustration1.wav",
+      "audio/battle_anims/PRSFX- Frustration2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fury-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fury Attack.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fury-cutter.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fury Cutter.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fury-swipes.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fury Swipes.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fusion-bolt.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fusion Bolt1.wav",
+      "audio/battle_anims/PRSFX- Fusion Bolt2.wav",
+      "images/battle_anims/GEN8- Fusion Bolt BG.png",
+      "images/battle_anims/GEN8- Fusion Bolt.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/fusion-flare.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Pledge.wav",
+      "audio/battle_anims/PRSFX- Fusion Flare1.wav",
+      "audio/battle_anims/PRSFX- Fusion Flare2.wav",
+      "audio/battle_anims/PRSFX- FusionFlare3.wav",
+      "images/battle_anims/PRAS- Fusion Flare.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/future-sight-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Future Sight1.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Kenesis.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/future-sight.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Future Sight2.wav",
+      "images/battle_anims/PRAS- Psychic BG.png",
+      "images/battle_anims/PRAS- Swords Dance + Signal Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/gastro-acid.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Gastro Acid.wav",
+      "images/battle_anims/PRAS- Gastro Acid.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/gear-grind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Gear Grind.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/gear-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Gear Up1.wav",
+      "audio/battle_anims/PRSFX- Gear Up2.wav",
+      "audio/battle_anims/PRSFX- Gear Up3.wav",
+      "audio/battle_anims/PRSFX- Gear Up4.wav",
+      "audio/battle_anims/PRSFX- Gear Up5.wav",
+      "audio/battle_anims/PRSFX- Gear Up6.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/geomancy-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Geomancy.wav",
+      "images/battle_anims/PRAS- Geomancy BG.png",
+      "images/battle_anims/PRAS- Geomancy.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/geomancy.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Geomancy.wav",
+      "images/battle_anims/PRAS- Geomancy BG.png",
+      "images/battle_anims/PRAS- Geomancy.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/giga-drain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Giga Drain1.wav",
+      "audio/battle_anims/PRSFX- Giga Drain2.wav",
+      "images/battle_anims/PRAS- Giga Drain BG.png",
+      "images/battle_anims/PRAS- Giga Drain.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/giga-impact.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Giga Impact1.wav",
+      "audio/battle_anims/PRSFX- Giga Impact2.wav",
+      "images/battle_anims/PRAS- Giga Impact BG.png",
+      "images/battle_anims/PRAS- Giga Impact Opp BG.png",
+      "images/battle_anims/PRAS- Me First.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/gigaton-hammer.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Explosion2.wav",
+      "audio/battle_anims/PRSFX- Iron Tail1.wav",
+      "images/battle_anims/PRAS- Metal Burst.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/glacial-lance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Freeze Dry2.wav",
+      "images/battle_anims/GEN8- Glacial Lance.png",
+      "images/battle_anims/GEN8- Glacial Lance_bg.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow4.m4a"
+    ]
+  },
+  "battle-anims/glaciate.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Glaciate1.wav",
+      "audio/battle_anims/PRSFX- Glaciate2.wav",
+      "images/battle_anims/PRAS- Glaciate BG.png",
+      "images/battle_anims/PRAS- Glaciate.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/glaive-rush.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Devastating Drake2.wav",
+      "audio/battle_anims/PRSFX- Throat Chop1.wav",
+      "images/battle_anims/PRAS- Devastating Drake.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/glare.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Glare.wav",
+      "images/battle_anims/PRAS- Glare BG.png",
+      "images/battle_anims/PRAS- Glare.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/glitzy-glow.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psycho Boost1.wav",
+      "audio/battle_anims/PRSFX- Psycho Boost2.wav",
+      "images/battle_anims/PRAS- Psycho Boost BG.png",
+      "images/battle_anims/PRAS- Psycho Boost Opp BG.png",
+      "images/battle_anims/PRAS- Psycho Boost.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/grass-knot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Grass Knot1.wav",
+      "audio/battle_anims/PRSFX- Grass Knot2.wav",
+      "images/battle_anims/PRAS- Grass Knot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/grass-pledge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Grass Pledge1.wav",
+      "audio/battle_anims/PRSFX- Grass Pledge2.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/grass-whistle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Grass Whistle.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/grassy-glide.json": {
+    "보유": [],
+    "미포함": []
+  },
+  "battle-anims/grassy-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Grassy Terrain.wav",
+      "images/battle_anims/PRAS- Giga Drain BG.png",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/grav-apple.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Grav Apple.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a"
+    ]
+  },
+  "battle-anims/gravity.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Gravity.wav",
+      "images/battle_anims/PRAS- Gravity BG.png",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/growl.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/growth.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Growth.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/grudge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Grudge.wav",
+      "images/battle_anims/PRAS- Grudge.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/guard-split.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Guard Split.wav",
+      "images/battle_anims/PRAS- Protect.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/guard-swap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Guard Swap.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/guillotine.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Guillotine1.wav",
+      "audio/battle_anims/PRSFX- Guillotine2.wav",
+      "images/battle_anims/PRAS- Guillotine BG.png",
+      "images/battle_anims/PRAS- Guillotine.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/gunk-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Gunk Shot.wav",
+      "images/battle_anims/PRAS- Gunk Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/gust.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Gust.wav",
+      "images/battle_anims/PRAS- Gust.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/gyro-ball.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Gyro Ball1.wav",
+      "audio/battle_anims/PRSFX- Gyro Ball2.wav",
+      "images/battle_anims/PRAS- Gyro Ball.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- HailMove.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hammer-arm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hammer Arm1.wav",
+      "audio/battle_anims/PRSFX- Hammer Arm2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/happy-hour.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Purify1.wav",
+      "audio/battle_anims/PRSFX- Purify2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Happy_Hour.png"
+    ]
+  },
+  "battle-anims/hard-press.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hammer Arm1.wav",
+      "audio/battle_anims/PRSFX- Hammer Arm2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/harden.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Harden.wav",
+      "images/battle_anims/PRAS- Clear Smog.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/haze.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Haze.wav",
+      "images/battle_anims/PRAS- Smokescreen.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/head-charge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Head Charge.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/head-smash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Head Smash.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/headbutt.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Headbutt2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/headlong-rush.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bulldoze.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heal-bell.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heal Bell.wav",
+      "images/battle_anims/PRAS- Heal Bell.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heal-block.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heal Block.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heal-order.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heal Order1.wav",
+      "audio/battle_anims/PRSFX- Heal Order2.wav",
+      "images/battle_anims/PRAS- Struggle Bug.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heal-pulse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Healing Pulse.wav",
+      "images/battle_anims/PRAS- Healing Wish.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/healing-wish.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Healing Wish.wav",
+      "images/battle_anims/PRAS- Healing Wish.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heart-stamp.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heart Stamp1.wav",
+      "audio/battle_anims/PRSFX- Heart Stamp2.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heart-swap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heart Swap.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heat-crash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heat Crash.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/heat-wave.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heat Wave.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/fly copy.png"
+    ]
+  },
+  "battle-anims/heavy-slam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heavy Slam1.wav",
+      "audio/battle_anims/PRSFX- Heavy Slam2.wav",
+      "images/battle_anims/PRAS- Iron Head.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hex.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hex.wav",
+      "images/battle_anims/PRAS- Ghost BG.png",
+      "images/battle_anims/PRAS- Grudge.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hidden-power.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hidden Power1.wav",
+      "audio/battle_anims/PRSFX- Hidden Power2.wav",
+      "images/battle_anims/PRAS- Hidden Power.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/high-horsepower.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- High Horse Power1.wav",
+      "audio/battle_anims/PRSFX- High Horse Power2.wav",
+      "images/battle_anims/PRAS- High Horse Power.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/high-jump-kick.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Blaze Kick.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow3.m4a",
+      "audio/battle_anims/Blow4.m4a",
+      "audio/battle_anims/throw.m4a"
+    ]
+  },
+  "battle-anims/hold-back.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a"
+    ]
+  },
+  "battle-anims/hone-claws.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hone Claws.wav",
+      "images/battle_anims/PRAS- Hone Claws.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/horn-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Horn Attack.wav",
+      "images/battle_anims/PRAS- Megahorn.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/horn-drill.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Horn Drill1.wav",
+      "audio/battle_anims/PRSFX- Horn Drill2.wav",
+      "audio/battle_anims/PRSFX- Horn Drill3.wav",
+      "images/battle_anims/PRAS- Guillotine BG.png",
+      "images/battle_anims/PRAS- Horn Drill BG.png",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/horn-leech.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Horn Leech1.wav",
+      "audio/battle_anims/PRSFX- Horn Leech2.wav",
+      "images/battle_anims/PRAS- Giga Drain BG.png",
+      "images/battle_anims/PRAS- Horn Leech.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/howl.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Howl.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hurricane.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hurricane.wav",
+      "images/battle_anims/PRAS- Gust.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hydro-cannon.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hydro Cannon.wav",
+      "audio/battle_anims/PRSFX- Hydro Cannon1.wav",
+      "images/battle_anims/PRAS- Hydro Cannon BG.png",
+      "images/battle_anims/PRAS- Hydro cannon.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hydro-pump.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hydro Pump.wav",
+      "images/battle_anims/PRAS- Hydro Pump.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hydro-steam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Scald1.wav",
+      "audio/battle_anims/PRSFX- Scald2.wav",
+      "images/battle_anims/PRAS- Scald.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hyper-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hyper Beam.wav",
+      "images/battle_anims/PRAS- Hyper Beam BG.png",
+      "images/battle_anims/PRAS- Hyper Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hyper-drill.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Drill Run.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hyper-fang.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hyper Fang.wav",
+      "images/battle_anims/PRAS- Hyper Fang BG.png",
+      "images/battle_anims/PRAS- Hyper Fang Opp BG.png",
+      "images/battle_anims/PRAS- Hyper Fang.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hyper-voice.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Uproar.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hyperspace-fury.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Hyper Space Fury.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow3.m4a",
+      "audio/battle_anims/Darkness2.m4a"
+    ]
+  },
+  "battle-anims/hyperspace-hole.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hyperspace Hole1.wav",
+      "audio/battle_anims/PRSFX- Hyperspace Hole2.wav",
+      "images/battle_anims/PRAS- Hyperspace Hole.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/hypnosis.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hypnosis.wav",
+      "images/battle_anims/PRAS- Confuse Ray.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-ball.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Ball1.wav",
+      "audio/battle_anims/PRSFX- Ice Ball2.wav",
+      "images/battle_anims/PRAS- Ice BG.png",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Beam.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-burn-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Burn4.wav",
+      "images/battle_anims/PRAS- Ice Burn.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-burn.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Burn1.wav",
+      "audio/battle_anims/PRSFX- Ice Burn2.wav",
+      "audio/battle_anims/PRSFX- Ice Burn3.wav",
+      "images/battle_anims/PRAS- Ice Burn BG.png",
+      "images/battle_anims/PRAS- Ice Burn.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-fang.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Fang1.wav",
+      "audio/battle_anims/PRSFX- Ice Fang2.wav",
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-hammer.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Hammer1.wav",
+      "audio/battle_anims/PRSFX- Ice Hammer2.wav",
+      "images/battle_anims/PRAS- Ice Hammer.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Punch1.wav",
+      "audio/battle_anims/PRSFX- Ice Punch2.wav",
+      "images/battle_anims/PRAS- Elemental Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-shard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Shard.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ice-spinner.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Throat Chop1.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Ice8.m4a"
+    ]
+  },
+  "battle-anims/icicle-crash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Icicle Crash1.wav",
+      "audio/battle_anims/PRSFX- Icicle Crash2.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/icicle-spear.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Icicle Spear.wav",
+      "images/battle_anims/PRAS- Icicle Spear.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/icy-wind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Icy Wind1.wav",
+      "audio/battle_anims/PRSFX- Icy Wind2.wav",
+      "images/battle_anims/PRAS- Ice Cave BG.png",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/imprison.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Imprison1.wav",
+      "audio/battle_anims/PRSFX- Imprison2.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/incinerate.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Incinerate1.wav",
+      "audio/battle_anims/PRSFX- Incinerate2.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/infernal-parade.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hex.wav",
+      "images/battle_anims/PRAS- Grudge.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Fire2.m4a"
+    ]
+  },
+  "battle-anims/inferno.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Inferno.wav",
+      "images/battle_anims/PRAS- Fire BG.png",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/infestation.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Infestation.wav",
+      "images/battle_anims/PRAS- Struggle Bug.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ingrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ingrain1.wav",
+      "images/battle_anims/PRAS- Ingrain.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/instruct.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Instruct1.wav",
+      "audio/battle_anims/PRSFX- Instruct2.wav",
+      "images/battle_anims/PRAS- Follow Me.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ion-deluge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ion Deluge.wav",
+      "images/battle_anims/PRAS- Electric Terrain BG.png",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/iron-defense.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Iron Defense.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/iron-head.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Iron Head.wav",
+      "images/battle_anims/PRAS- Iron Head.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/iron-tail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Iron Tail1.wav",
+      "audio/battle_anims/PRSFX- Iron Tail2.wav",
+      "images/battle_anims/PRAS- Iron Tail.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ivy-cudgel.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wood Hammer.wav",
+      "images/battle_anims/PRAS- Wood Hammer.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/jaw-lock.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Vice Grip.m4a"
+    ]
+  },
+  "battle-anims/jet-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dynamic Punch1.wav",
+      "audio/battle_anims/PRSFX- Poison.wav",
+      "audio/battle_anims/PRSFX- Whirlpool.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/judgment.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Judgment.wav",
+      "images/battle_anims/PRAS- Judgement.png",
+      "images/battle_anims/PRAS- judgment BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/jump-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Jump Kick2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/jungle-healing.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Healing Pulse.wav",
+      "images/battle_anims/PRAS- Giga Drain BG.png",
+      "images/battle_anims/PRAS- Healing Wish.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Refresh.m4a"
+    ]
+  },
+  "battle-anims/karate-chop.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Karate Chop1.wav",
+      "audio/battle_anims/PRSFX- Karate Chop2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/kinesis.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Kinesis.wav",
+      "images/battle_anims/PRAS- Kenesis.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/kings-shield.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- King's Shield1.wav",
+      "audio/battle_anims/PRSFX- King's Shield2.wav",
+      "images/battle_anims/PRAS- King's Shield.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/knock-off.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Knock Off.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/kowtow-cleave.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Ace.m4a",
+      "audio/battle_anims/Darkness2.m4a",
+      "images/battle_anims/009-Weapon04.png"
+    ]
+  },
+  "battle-anims/lands-wrath.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Land's Wrath.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Earth1.m4a",
+      "audio/battle_anims/Earth4.m4a",
+      "audio/battle_anims/Saint8.m4a"
+    ]
+  },
+  "battle-anims/laser-focus.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Laser Focus1.wav",
+      "audio/battle_anims/PRSFX- Laser Focus2.wav",
+      "images/battle_anims/PRAS- Leer.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lash-out.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Fire1.m4a",
+      "audio/battle_anims/Fire2.m4a"
+    ]
+  },
+  "battle-anims/last-resort.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Last Resort1.wav",
+      "audio/battle_anims/PRSFX- Last Resort2.wav",
+      "images/battle_anims/PRAS- Last Resort.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/last-respects.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shadow Ball2.wav",
+      "images/battle_anims/PRAS- Shadow Bone.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lava-plume.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Lava Plume.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/leaf-blade.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leaf Blade.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/leaf-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leaf Storm1.wav",
+      "audio/battle_anims/PRSFX- Leaf Storm2.wav",
+      "images/battle_anims/PRAS- Giga Drain BG.png",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/leaf-tornado.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leaf Tornado1.wav",
+      "audio/battle_anims/PRSFX- Leaf Tornado2.wav",
+      "images/battle_anims/PRAS- Leaf Tornado.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/leafage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leafage 1.wav",
+      "audio/battle_anims/PRSFX- Leafage 2.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/leech-life.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leech Life1.wav",
+      "audio/battle_anims/PRSFX- Leech Life2.wav",
+      "images/battle_anims/PRAS- Leech Life.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/leech-seed.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leech Seed2.wav",
+      "images/battle_anims/PRAS- Leech Seed.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/leer.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leer.wav",
+      "images/battle_anims/PRAS- Leer.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Lick.wav",
+      "images/battle_anims/PRAS- Sketch + Lick.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/life-dew.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Recover.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/light-of-ruin.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Flash FG.png",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a",
+      "audio/battle_anims/Saint7.m4a",
+      "audio/battle_anims/Saint8.m4a"
+    ]
+  },
+  "battle-anims/light-screen.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Light Screen.wav",
+      "images/battle_anims/PRAS- Light Screen.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/liquidation.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Liquidation1.wav",
+      "audio/battle_anims/PRSFX- Liquidation2.wav",
+      "audio/battle_anims/PRSFX- Liquidation3.wav",
+      "audio/battle_anims/PRSFX- Liquidation4.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lock-on.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Lock On.wav",
+      "images/battle_anims/PRAS- Lock On.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lovely-kiss.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Lovely Kiss.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/low-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Low Kick.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/low-sweep.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Low Sweep.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lucky-chant.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Lucky Chant.wav",
+      "images/battle_anims/PRAS- Lucky Chant.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lumina-crash.json": {
+    "보유": [
+      "images/battle_anims/GEN8- AstralBarrage.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Teleport.m4a"
+    ]
+  },
+  "battle-anims/lunar-blessing.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Moonlight.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint9.m4a",
+      "audio/battle_anims/Shiny sparkle.m4a"
+    ]
+  },
+  "battle-anims/lunar-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Lunar Dance.wav",
+      "images/battle_anims/PRAS- Moonlight BG.png",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/lunge.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow3.m4a"
+    ]
+  },
+  "battle-anims/luster-purge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Luster Purge1.wav",
+      "audio/battle_anims/PRSFX- Luster Purge2.wav",
+      "audio/battle_anims/PRSFX- Luster Purge3.wav",
+      "images/battle_anims/PRAS- Luster Purge.png",
+      "images/battle_anims/PRAS- White BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mach-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mach Punch.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magic-coat.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magic Coat.wav",
+      "images/battle_anims/PRAS- Magic Coat.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magic-powder.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Powder Snow1.wav",
+      "images/battle_anims/PRAS- Powder Snow.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magical-leaf.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magical Leaf1.wav",
+      "audio/battle_anims/PRSFX- Magical Leaf2.wav",
+      "images/battle_anims/PRAS- Magical Leaf.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magical-torque.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Psystrike.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Darkness2.m4a",
+      "audio/battle_anims/Explosion6.m4a"
+    ]
+  },
+  "battle-anims/magma-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magma Storm1.wav",
+      "audio/battle_anims/PRSFX- Magma Storm2.wav",
+      "images/battle_anims/PRAS- Fire BG.png",
+      "images/battle_anims/PRAS- Magma Storm.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magnet-bomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magnet Bomb1.wav",
+      "audio/battle_anims/PRSFX- Magnet Bomb2.wav",
+      "images/battle_anims/PRAS- Magnet bomb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magnet-rise.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magnet Rise.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magnetic-flux.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magnetic Flux.wav",
+      "images/battle_anims/PRAS- Electric Terrain BG.png",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/magnitude.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Magnitude.wav",
+      "images/battle_anims/PRAS- Magnitude BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/make-it-rain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pay Day2.wav",
+      "audio/battle_anims/PRSFX- Zing Zap3.wav",
+      "images/battle_anims/PRAS- Pay Day.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/malignant-chain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Toxic1.wav",
+      "audio/battle_anims/PRSFX- Toxic2.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mat-block.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mat Block.wav",
+      "images/battle_anims/PRAS- Mat Block.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/matcha-gotcha.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sticky Web.wav"
+    ],
+    "미포함": [
+      "audio/battle_anims/Fire2.m4a",
+      "images/battle_anims/Custom_MatchaGotcha.png"
+    ]
+  },
+  "battle-anims/mean-look.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mean Look.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Mean Look.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/meditate.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Meditate.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mega-drain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mega Drain1.wav",
+      "audio/battle_anims/PRSFX- Mega Drain2.wav",
+      "images/battle_anims/PRAS- Absorption.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mega-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Megakick.wav",
+      "images/battle_anims/PRAS- Mega Kick BG.png",
+      "images/battle_anims/PRAS- Mega Kick Opp BG.png",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mega-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mega Punch1.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/megahorn.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Megahorn1.wav",
+      "audio/battle_anims/PRSFX- Megahorn2.wav",
+      "images/battle_anims/PRAS- Megahorn BG.png",
+      "images/battle_anims/PRAS- Megahorn.png",
+      "images/battle_anims/PRAS- MegahornOpp BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/memento.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Memento1.wav",
+      "audio/battle_anims/PRSFX- Memento2.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/metal-burst.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Metal Burst1.wav",
+      "audio/battle_anims/PRSFX- Metal Burst2.wav",
+      "images/battle_anims/PRAS- Metal Burst BG.png",
+      "images/battle_anims/PRAS- Metal Burst.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/metal-claw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Metal Claw1.wav",
+      "audio/battle_anims/PRSFX- Metal Claw2.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/metal-sound.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Metal Sound.wav",
+      "images/battle_anims/PRAS- Metal Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/meteor-assault.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Giga Impact1.wav",
+      "audio/battle_anims/PRSFX- Giga Impact2.wav",
+      "images/battle_anims/GEN8- Meteor Assault BG Opp.png",
+      "images/battle_anims/GEN8- Meteor Assault BG.png",
+      "images/battle_anims/PRAS- Me First.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/meteor-beam-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cosmic Power.wav",
+      "images/battle_anims/PRAS- Space BG.png",
+      "images/battle_anims/PRAS- Stats.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/meteor-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Solar Beam2.wav",
+      "images/battle_anims/GEN8- Meteor Beam.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Explosion4.m4a",
+      "audio/battle_anims/Fire2.m4a"
+    ]
+  },
+  "battle-anims/meteor-mash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Meteor Mash1.wav",
+      "audio/battle_anims/PRSFX- Meteor Mash2.wav",
+      "images/battle_anims/PRAS- Meteor Mash.png",
+      "images/battle_anims/PRAS- Space BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/metronome.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Metronome.wav",
+      "images/battle_anims/PRAS- Hands.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mighty-cleave.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Slash.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/milk-drink.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Milk Drink.wav",
+      "images/battle_anims/PRAS- Milk Drink.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mimic.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mimic1.wav",
+      "audio/battle_anims/PRSFX- Mimic2.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mind-blown.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mind Blow1.wav",
+      "audio/battle_anims/PRSFX- Mind Blow2.wav",
+      "audio/battle_anims/PRSFX- Mind Blow3.wav",
+      "audio/battle_anims/PRSFX- Mind Blow4.wav",
+      "images/battle_anims/PRAS- Mind Blown BG.png",
+      "images/battle_anims/PRAS- Mind Blown.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mind-reader.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mind Reader.wav",
+      "images/battle_anims/PRAS- Miracle Eye.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/minimize.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Minimize2.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/miracle-eye.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Miracle Eye.wav",
+      "images/battle_anims/PRAS- Miracle Eye.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mirror-coat.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mirror Coat.wav",
+      "images/battle_anims/PRAS- Mirror Coat.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mirror-move.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Mirror Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mirror-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mirror Shot.wav",
+      "images/battle_anims/PRAS- Mirror Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mist-ball.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mist Ball1.wav",
+      "audio/battle_anims/PRSFX- Mist Ball2.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mist.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mist.wav",
+      "images/battle_anims/PRAS- Mist.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/misty-explosion.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Explosion.wav",
+      "audio/battle_anims/PRSFX- Selfdestruct1.wav",
+      "images/battle_anims/GEN8- Misty Explosion.png",
+      "images/battle_anims/PRAS- Misty Terrain BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/misty-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Misty Terrain.wav",
+      "images/battle_anims/PRAS- Misty Terrain BG.png",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/moonblast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Moonblast1.wav",
+      "audio/battle_anims/PRSFX- Moonblast2.wav",
+      "images/battle_anims/PRAS- Moonblast.png",
+      "images/battle_anims/PRAS- Starry BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/moongeist-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fusion Bolt1.wav",
+      "images/battle_anims/GEN8- Moongeist Beam.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint9.m4a"
+    ]
+  },
+  "battle-anims/moonlight.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Moonlight.wav",
+      "images/battle_anims/PRAS- Moonlight BG.png",
+      "images/battle_anims/PRAS- Moonlight.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/morning-sun.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Morning Sun.wav",
+      "images/battle_anims/PRAS- Recovery.png",
+      "images/battle_anims/PRAS- Sunny Day.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mortal-spin.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Tail1.wav",
+      "audio/battle_anims/PRSFX- Poison Tail2.wav",
+      "images/battle_anims/PRAS- Poison Tail.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mountain-gale.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Slide.wav",
+      "images/battle_anims/PRAS- Ice.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mud-bomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mud Bomb1.wav",
+      "audio/battle_anims/PRSFX- Mud Bomb2.wav",
+      "images/battle_anims/PRAS- Mud Bomb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mud-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mud Shot.wav",
+      "images/battle_anims/PRAS- Mud Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mud-slap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mud Slap.wav",
+      "images/battle_anims/PRAS- Mud Slap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mud-sport.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mud Sport1.wav",
+      "audio/battle_anims/PRSFX- Mud Sport2.wav",
+      "images/battle_anims/PRAS- Mud Sport.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/muddy-water.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Muddy Water.wav",
+      "images/battle_anims/PRAS- Muddy Water FG Opp.png",
+      "images/battle_anims/PRAS- Muddy Water FG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/multi-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Multi Attack1.wav",
+      "audio/battle_anims/PRSFX- Multi Attack2.wav",
+      "audio/battle_anims/PRSFX- Multi Attack3.wav",
+      "audio/battle_anims/PRSFX- Multi Attack4.wav",
+      "audio/battle_anims/PRSFX- Multi Attack5.wav",
+      "images/battle_anims/PRAS- Multi Attack.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mystical-fire.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Mystical Fire1.wav",
+      "audio/battle_anims/PRSFX- Mystical Fire2.wav",
+      "images/battle_anims/PRAS- Mystical Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/mystical-power.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Calm Mind.wav",
+      "images/battle_anims/PRAS- Screech.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/nasty-plot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Nasty Plot.wav",
+      "images/battle_anims/PRAS- Nasty Plot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/nature-power.json": {
+    "보유": [],
+    "미포함": []
+  },
+  "battle-anims/natures-madness.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Natures Madness1.wav",
+      "audio/battle_anims/PRSFX- Natures Madness2.wav",
+      "images/battle_anims/PRAS- Natures Madness BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/needle-arm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Needle Arm1.wav",
+      "audio/battle_anims/PRSFX- Needle Arm2.wav",
+      "images/battle_anims/PRAS- Needle Arm.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/night-daze.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Night Daze1.wav",
+      "audio/battle_anims/PRSFX- Night Daze2.wav",
+      "images/battle_anims/PRAS- Night Daze.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/night-shade.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Night Shade.wav",
+      "images/battle_anims/PRAS- Ghost BG.png",
+      "images/battle_anims/PRAS- Psychic BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/night-slash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Night Slash1.wav",
+      "audio/battle_anims/PRSFX- Night Slash2.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/nightmare.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Nightmare.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/nihil-light.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hyper Beam.wav",
+      "images/battle_anims/PRAS- Nihil Light.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/no-retreat.json": {
+    "보유": [
+      "images/battle_anims/GEN8- No Retreat.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Wind8.m4a"
+    ]
+  },
+  "battle-anims/noble-roar.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Noble Roar1.wav",
+      "audio/battle_anims/PRSFX- Noble Roar2.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/noxious-torque.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Toxic2.wav",
+      "audio/battle_anims/PRSFX- Weather Ball3.wav",
+      "images/battle_anims/PRAS- Poison Sting.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Twine.m4a"
+    ]
+  },
+  "battle-anims/nuzzle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Nuzzle1.wav",
+      "audio/battle_anims/PRSFX- Nuzzle2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/oblivion-wing.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fusion Bolt1.wav",
+      "images/battle_anims/GEN8- Moongeist Beam.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint9.m4a"
+    ]
+  },
+  "battle-anims/obstruct.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Obstruct.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Harden.m4a"
+    ]
+  },
+  "battle-anims/octazooka.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Octazooka.wav",
+      "images/battle_anims/PRAS- Octozooka.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/octolock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Constrict.wav",
+      "images/battle_anims/PRAS- Constrict.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/odor-sleuth.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Odor Sleuth1.wav",
+      "audio/battle_anims/PRSFX- Odor Sleuth2.wav",
+      "images/battle_anims/PRAS- Odor Sleuth.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ominous-wind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ominous Wind.wav",
+      "images/battle_anims/PRAS- Ominous Wind BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/order-up.json": {
+    "보유": [],
+    "미포함": [
+      "audio/battle_anims/Blow4.m4a",
+      "images/battle_anims/Majesty - Order Up.png"
+    ]
+  },
+  "battle-anims/origin-pulse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Origin Pulse1.wav",
+      "audio/battle_anims/PRSFX- Origin Pulse2.wav",
+      "audio/battle_anims/PRSFX- Origin Pulse3.wav",
+      "images/battle_anims/PRAS- Origin Pulse BG.png",
+      "images/battle_anims/PRAS- Origin Pulse.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/outrage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Outrage1.wav",
+      "audio/battle_anims/PRSFX- Outrage2.wav",
+      "images/battle_anims/PRAS- Fire.png",
+      "images/battle_anims/PRAS- Outrage BG.png",
+      "images/battle_anims/PRAS- OutrageOpp BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/overdrive.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Boomburst.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/overheat.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Overheat1.wav",
+      "audio/battle_anims/PRSFX- Overheat2.wav",
+      "images/battle_anims/PRAS- Fire BG.png",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pain-split.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pain Split.wav",
+      "images/battle_anims/PRAS- Bide.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/parabolic-charge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Electro Ball2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/parting-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Parting Shot.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pay-day.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pay Day1.wav",
+      "audio/battle_anims/PRSFX- Pay Day2.wav",
+      "images/battle_anims/PRAS- Pay Day.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/payback.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Payback1.wav",
+      "audio/battle_anims/PRSFX- Payback2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/peck.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Peck.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/perish-song.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Perish Song.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/petal-blizzard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Petal Blizzard1.wav",
+      "audio/battle_anims/PRSFX- Petal Blizzard2.wav",
+      "images/battle_anims/PRAS- Petal Blizzard BG.png",
+      "images/battle_anims/PRAS- Petal Blizzard.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/petal-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Petal Dance.wav",
+      "images/battle_anims/PRAS- Petal BG.png",
+      "images/battle_anims/PRAS- Petal Dance.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/phantom-force-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Phantom Force1.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/phantom-force.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Phantom Force2.wav",
+      "images/battle_anims/PRAS- Shadow Sneak.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/photon-geyser.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Photon Guyser1.wav",
+      "audio/battle_anims/PRSFX- Photon Guyser2.wav",
+      "audio/battle_anims/PRSFX- Photon Guyser3.wav",
+      "images/battle_anims/PRAS- Flash FG.png",
+      "images/battle_anims/PRAS- Photon Guyser.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pika-papow.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Burn Up1.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Thunder9.m4a"
+    ]
+  },
+  "battle-anims/pin-missile.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pin Missile.wav",
+      "images/battle_anims/PRAS- Leech Life.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/plasma-fists.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Plasma Fist1.wav",
+      "audio/battle_anims/PRSFX- Plasma Fist2.wav",
+      "audio/battle_anims/PRSFX- Plasma Fist3.wav",
+      "images/battle_anims/PRAS- Plasma Fist BG.png",
+      "images/battle_anims/PRAS- Plasma Fist.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/play-nice.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Play Nice1.wav",
+      "audio/battle_anims/PRSFX- Play Nice2.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/play-rough.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Play Rough1.wav",
+      "audio/battle_anims/PRSFX- Play Rough2.wav",
+      "audio/battle_anims/PRSFX- Play Rough3.wav",
+      "audio/battle_anims/PRSFX- Play Rough4.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pluck.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pluck1.wav",
+      "audio/battle_anims/PRSFX- Pluck2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/poison-fang.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Fang1.wav",
+      "audio/battle_anims/PRSFX- Poison Fang2.wav",
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/poison-gas.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Gas.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/poison-jab.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Jab1.wav",
+      "audio/battle_anims/PRSFX- Poison Jab2.wav",
+      "images/battle_anims/PRAS- Poison Jab.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/poison-powder.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Powder.wav",
+      "images/battle_anims/PRAS- Powders.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/poison-sting.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Sting.wav",
+      "images/battle_anims/PRAS- Poison Sting.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/poison-tail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Tail1.wav",
+      "audio/battle_anims/PRSFX- Poison Tail2.wav",
+      "images/battle_anims/PRAS- Poison Tail.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pollen-puff.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pollen Puff1.wav",
+      "audio/battle_anims/PRSFX- Pollen Puff2.wav",
+      "audio/battle_anims/PRSFX- Pollen Puff3.wav",
+      "audio/battle_anims/PRSFX- Pollen Puff4.wav",
+      "audio/battle_anims/PRSFX- Pollen Puff5.wav",
+      "audio/battle_anims/PRSFX- Pollen Puff6.wav",
+      "images/battle_anims/PRAS- Powders.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/poltergeist.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Curse.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow3.m4a",
+      "audio/battle_anims/Fire5.m4a"
+    ]
+  },
+  "battle-anims/population-bomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Barrage1.wav",
+      "audio/battle_anims/PRSFX- Barrage2.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pounce.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tackle.wav"
+    ],
+    "미포함": [
+      "audio/battle_anims/GEN8- Revelation Dance 1.m4a"
+    ]
+  },
+  "battle-anims/pound.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pound.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/powder-snow.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Powder Snow1.wav",
+      "images/battle_anims/PRAS- Powder Snow.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/powder.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Powder 1.wav",
+      "audio/battle_anims/PRSFX- Powder 2.wav",
+      "images/battle_anims/PRAS- Powder.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-gem.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Power Gem1.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-shift.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heart Swap.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-split.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Power Split.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-swap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heart Swap.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-trick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Power Trick.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-trip.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Power Trip1.wav",
+      "audio/battle_anims/PRSFX- Power Trip2.wav",
+      "audio/battle_anims/PRSFX- Power Trip3.wav",
+      "audio/battle_anims/PRSFX- Power Trip4.wav",
+      "audio/battle_anims/PRSFX- Power Trip5.wav",
+      "images/battle_anims/PRAS- Swagger.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-up-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Power Up Punch1.wav",
+      "audio/battle_anims/PRSFX- Power Up Punch2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/power-whip.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Power Whip.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/precipice-blades.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Precipice Blades.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Earth1.m4a",
+      "audio/battle_anims/Earth5.m4a"
+    ]
+  },
+  "battle-anims/present.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Present1.wav",
+      "audio/battle_anims/PRSFX- Present2.wav",
+      "images/battle_anims/PRAS- Present.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/prismatic-laser.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Prismatic Laser1.wav",
+      "audio/battle_anims/PRSFX- Prismatic Laser2.wav",
+      "audio/battle_anims/PRSFX- Prismatic Laser3.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Prismatic Laser.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/protect.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- King's Shield1.wav",
+      "audio/battle_anims/PRSFX- King's Shield2.wav",
+      "audio/battle_anims/PRSFX- Protect.wav",
+      "images/battle_anims/PRAS- Protect.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psybeam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psybeam.wav",
+      "images/battle_anims/PRAS- Psybeam.png",
+      "images/battle_anims/PRAS- Psychic BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psyblade.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psycho Cut.wav",
+      "images/battle_anims/PRAS- Psycho Cut.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psych-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psych Up.wav",
+      "images/battle_anims/PRAS- Quiver Dance.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psychic-fangs.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Crunch.wav",
+      "images/battle_anims/PRAS- Bite.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psychic-noise.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Uproar1.wav",
+      "audio/battle_anims/PRSFX- Uproar2.wav",
+      "images/battle_anims/PRAS- Uproar.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psychic-terrain.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psychic Terrain1.wav",
+      "audio/battle_anims/PRSFX- Psychic Terrain2.wav",
+      "audio/battle_anims/PRSFX- Psychic Terrain3.wav",
+      "images/battle_anims/PRAS- Mirror Coat.png",
+      "images/battle_anims/PRAS- Psychic Terrain BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psychic.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psychic.wav",
+      "images/battle_anims/PRAS- Psychic BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psycho-boost.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psycho Boost1.wav",
+      "audio/battle_anims/PRSFX- Psycho Boost2.wav",
+      "images/battle_anims/PRAS- Psycho Boost BG.png",
+      "images/battle_anims/PRAS- Psycho Boost Opp BG.png",
+      "images/battle_anims/PRAS- Psycho Boost.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psycho-cut.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psycho Cut.wav",
+      "images/battle_anims/PRAS- Psycho Cut.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psycho-shift.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psycho Shift.wav",
+      "images/battle_anims/PRAS- Psycho Shift.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psyshield-bash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Headbutt2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psyshock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psyshock1.wav",
+      "audio/battle_anims/PRSFX- Psyshock2.wav",
+      "images/battle_anims/PRAS- Swords Dance + Signal Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psystrike.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psystrike1.wav",
+      "audio/battle_anims/PRSFX- Psystrike2.wav",
+      "audio/battle_anims/PRSFX- Psystrike3.wav",
+      "images/battle_anims/PRAS- Psystrike BG.png",
+      "images/battle_anims/PRAS- Psystrike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/psywave.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psywave.wav",
+      "images/battle_anims/PRAS- Psybeam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/punishment.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Punishment1.wav",
+      "audio/battle_anims/PRSFX- Punishment2.wav",
+      "images/battle_anims/PRAS- Psycho Cut.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/purify.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Purify1.wav",
+      "audio/battle_anims/PRSFX- Purify2.wav",
+      "audio/battle_anims/PRSFX- Purify3.wav",
+      "images/battle_anims/PRAS- Clear Smog.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pursuit.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Pursuit1.wav",
+      "audio/battle_anims/PRSFX- Pursuit2.wav",
+      "images/battle_anims/PRAS- Shadow Sneak.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/pyro-ball.json": {
+    "보유": [
+      "images/battle_anims/GEN8- PyroBall.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Explosion1.m4a",
+      "audio/battle_anims/Fire1.m4a",
+      "audio/battle_anims/Fire2.m4a",
+      "audio/battle_anims/RockFall1.wav"
+    ]
+  },
+  "battle-anims/quick-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Quick Attack.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/quick-guard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Quick Guard.wav",
+      "images/battle_anims/PRAS- Lucky Chant.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/quiver-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Quiver Dance.wav",
+      "images/battle_anims/PRAS- Quiver Dance.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rage-fist.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Focus Punch2.wav",
+      "audio/battle_anims/PRSFX- Shadow Ball2.wav",
+      "audio/battle_anims/PRSFX- Sky Attack1.wav",
+      "audio/battle_anims/PRSFX- Taunt2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Gen9- Rage Fist.png"
+    ]
+  },
+  "battle-anims/rage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rage1.wav",
+      "audio/battle_anims/PRSFX- Rage2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/raging-bull.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brutal Swing3.wav",
+      "audio/battle_anims/PRSFX- Hi Jump Kick1.wav",
+      "audio/battle_anims/PRSFX- Taunt2.wav",
+      "images/battle_anims/PRAS- Stomping Tantrum.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/raging-fury.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thrash2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/fire5.png"
+    ]
+  },
+  "battle-anims/rain-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rain Dance.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rapid-spin.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rapid Spin.wav",
+      "images/battle_anims/PRAS- Dragon Dance.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/razor-leaf.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Razor Leaf1.wav",
+      "audio/battle_anims/PRSFX- Razor Leaf2.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/razor-shell.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Razor Shell.wav",
+      "images/battle_anims/PRAS- Razor Shell.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/razor-wind-charging.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Gust.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/razor-wind.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Air Cutter.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Wind7.m4a",
+      "audio/battle_anims/Wind8.m4a"
+    ]
+  },
+  "battle-anims/recover.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Recover.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/reflect-type.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Reflect Type.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/reflect.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Reflect.wav",
+      "images/battle_anims/PRAS- Reflect.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/refresh.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Refresh.wav",
+      "images/battle_anims/PRAS- Recovery.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/relic-song.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Relic Song1.wav",
+      "audio/battle_anims/PRSFX- Relic Song2.wav",
+      "images/battle_anims/PRAS- Relic Song BG.png",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rest.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Status.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/retaliate.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Retaliate1.wav",
+      "audio/battle_anims/PRSFX- Retaliate2.wav",
+      "images/battle_anims/PRAS- Retaliate BG.png",
+      "images/battle_anims/PRAS- Retaliate.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/return.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Return1.wav",
+      "audio/battle_anims/PRSFX- Return2.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/revelation-dance.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/GEN8- Revelation Dance 1.m4a",
+      "audio/battle_anims/GEN8- Revelation Dance 2.m4a"
+    ]
+  },
+  "battle-anims/revenge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Revenge1.wav",
+      "audio/battle_anims/PRSFX- Revenge2.wav",
+      "images/battle_anims/PRAS- Revenge.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/reversal.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Reversal1.wav",
+      "audio/battle_anims/PRSFX- Reversal2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/revival-blessing.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Healing Wish.wav",
+      "images/battle_anims/PRAS- Healing Wish.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rising-voltage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Charge.wav",
+      "audio/battle_anims/PRSFX- Thunder Punch1.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/roar-of-time.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Flash FG.png",
+      "images/battle_anims/PRAS- Uproar.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a"
+    ]
+  },
+  "battle-anims/roar.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Roar.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-blast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Blast.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-climb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Climb.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-polish.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Polish.wav",
+      "images/battle_anims/PRAS- Rock Polish.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-slide.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Slide.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-smash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Smash.wav",
+      "images/battle_anims/PRAS- Rock Smash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-throw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Throw1.wav",
+      "audio/battle_anims/PRSFX- Rock Throw2.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-tomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Tomb.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rock-wrecker.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rock Wrecker1.wav",
+      "audio/battle_anims/PRSFX- Rock Wrecker2.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/role-play.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Roleplay.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Curse.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rolling-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rolling Kick.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rollout.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rollout1.wav",
+      "audio/battle_anims/PRSFX- Rollout2.wav",
+      "images/battle_anims/PRAS- Rollout.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/roost.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Roost2.wav",
+      "images/battle_anims/PRAS- Roost.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/rototiller.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rototiller.wav",
+      "images/battle_anims/PRAS- Rototiller .png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/round.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Round.wav",
+      "images/battle_anims/PRAS- Heal Bell.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/ruination.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bide1.wav",
+      "audio/battle_anims/PRSFX- Bide2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/grass2.png"
+    ]
+  },
+  "battle-anims/sacred-fire.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sacred Fire1.wav",
+      "audio/battle_anims/PRSFX- Sacred Fire2.wav",
+      "images/battle_anims/PRAS- Burning BG.png",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sacred-sword.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sacred Sword1.wav",
+      "audio/battle_anims/PRSFX- Sacred Sword2.wav",
+      "images/battle_anims/PRAS- Sacred Sword.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/safeguard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Safeguard.wav",
+      "images/battle_anims/PRAS- Safeguard.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/salt-cure.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rollout2.wav",
+      "audio/battle_anims/PRSFX- Thrash.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Salt Cure.png"
+    ]
+  },
+  "battle-anims/sand-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sand Attack.wav",
+      "images/battle_anims/PRAS- Sand Attack.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sand-tomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sand Tomb.wav",
+      "images/battle_anims/PRAS- Sand Tomb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sandsear-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sand Tomb.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Sandsear Storm.png"
+    ]
+  },
+  "battle-anims/sandstorm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sandstorm.wav",
+      "images/battle_anims/PRAS- sandstorm2.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sappy-seed.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Leech Seed2.wav",
+      "images/battle_anims/PRAS- Leech Seed.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/scald.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Scald1.wav",
+      "audio/battle_anims/PRSFX- Scald2.wav",
+      "images/battle_anims/PRAS- Scald.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/scale-shot.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Scale Shot.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow6.m4a",
+      "audio/battle_anims/Fire2.m4a"
+    ]
+  },
+  "battle-anims/scary-face.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Scary Face.wav",
+      "images/battle_anims/PRAS- Scary Face.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/scorching-sands.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Burn.wav",
+      "audio/battle_anims/PRSFX- Sand Attack.wav",
+      "images/battle_anims/PRAS- Sand Attack.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/scratch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Scratch.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/screech.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Screech.wav",
+      "images/battle_anims/PRAS- Screech.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/searing-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Searing Shot1.wav",
+      "audio/battle_anims/PRSFX- Searing Shot2.wav",
+      "audio/battle_anims/PRSFX- Searing Shot3.wav",
+      "images/battle_anims/PRAS- Fire.png",
+      "images/battle_anims/PRAS- Searing Shot BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/secret-power.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/secret-sword.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Secret Sword1.wav",
+      "audio/battle_anims/PRSFX- Secret Sword2.wav",
+      "audio/battle_anims/PRSFX- Secret Sword3.wav",
+      "images/battle_anims/PRAS- Sacred Sword.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/seed-bomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Seed Bomb1.wav",
+      "audio/battle_anims/PRSFX- Seed Bomb2.wav",
+      "images/battle_anims/PRAS- Seed Bomb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/seed-flare.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Seed Flare1.wav",
+      "audio/battle_anims/PRSFX- Seed Flare2.wav",
+      "audio/battle_anims/PRSFX- Seed Flare3.wav",
+      "images/battle_anims/PRAS- Corrosive BG.png",
+      "images/battle_anims/PRAS- Giga Drain BG.png",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/seismic-toss.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Seismic Toss1.wav",
+      "audio/battle_anims/PRSFX- Seismic Toss2.wav",
+      "audio/battle_anims/PRSFX- Seismic Toss3.wav",
+      "audio/battle_anims/PRSFX- Seismic Toss4.wav",
+      "audio/battle_anims/PRSFX- Seismic Toss5.wav",
+      "images/battle_anims/PRAS- Seismic Toss.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/self-destruct.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Selfdestruct1.wav",
+      "audio/battle_anims/PRSFX- Selfedestruct2.wav",
+      "images/battle_anims/PRAS- Explosions.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shadow-ball.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shadow Ball1.wav",
+      "audio/battle_anims/PRSFX- Shadow Ball2.wav",
+      "images/battle_anims/PRAS- Shadow Ball.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shadow-bone.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- ShadowBone1.wav",
+      "audio/battle_anims/PRSFX- ShadowBone2.wav",
+      "images/battle_anims/PRAS- Shadow Bone BG.png",
+      "images/battle_anims/PRAS- Shadow Bone.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shadow-claw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shadow Claw1.wav",
+      "audio/battle_anims/PRSFX- Shadow Claw2.wav",
+      "images/battle_anims/PRAS- Shadow Claw.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shadow-force-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Phantom Force1.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shadow-force.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shadow Force2.wav",
+      "images/battle_anims/PRAS- Dark Void BG.png",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shadow-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shadow Punch1.wav",
+      "audio/battle_anims/PRSFX- Shadow Punch2.wav",
+      "images/battle_anims/PRAS- Shadow Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shadow-sneak.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shadow Sneak1.wav",
+      "audio/battle_anims/PRSFX- Shadow Sneak2.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Shadow Sneak.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sharpen.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sharpen.wav",
+      "images/battle_anims/PRAS- Sharpen.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shed-tail.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Substitute1.wav",
+      "audio/battle_anims/PRSFX- Substitute2.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Shed Tail.png"
+    ]
+  },
+  "battle-anims/sheer-cold.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sheer Cold.wav",
+      "images/battle_anims/PRAS- Sheer Cold BG.png",
+      "images/battle_anims/PRAS- Sheer Cold.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shell-side-arm.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Explosion1.m4a"
+    ]
+  },
+  "battle-anims/shell-smash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shell Smash1.wav",
+      "audio/battle_anims/PRSFX- Shell Smash2.wav",
+      "images/battle_anims/PRAS- Shell Smash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shell-trap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shell Trap1.wav",
+      "audio/battle_anims/PRSFX- Shell Trap2.wav",
+      "audio/battle_anims/PRSFX- Shell Trap3.wav",
+      "images/battle_anims/PRAS- Shell Trap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shelter.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Withdraw.wav",
+      "images/battle_anims/PRAS- Shell Smash.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Harden.m4a"
+    ]
+  },
+  "battle-anims/shift-gear.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shift Gear.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shock-wave.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shockwave.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/shore-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Shore Up.wav",
+      "images/battle_anims/PRAS- Shore Up.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/signal-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Signal Beam.wav",
+      "images/battle_anims/PRAS- Swords Dance + Signal Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/silk-trap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Protect.wav",
+      "audio/battle_anims/PRSFX- Sticky Web.wav",
+      "images/battle_anims/PRAS- Sticky Web.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/silver-wind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Silver Wind.wav",
+      "images/battle_anims/PRAS- Silver Wind BG.png",
+      "images/battle_anims/PRAS- Silver Wind.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/simple-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Simple Beam.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sing.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sing.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sizzly-slide.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flame Charge1.wav",
+      "audio/battle_anims/PRSFX- Flame Charge2.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sketch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sketch.wav",
+      "images/battle_anims/PRAS- Sketch + Lick.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/skill-swap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Skill Swap.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/skitter-smack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Cut.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Darkness6.m4a"
+    ]
+  },
+  "battle-anims/skull-bash-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Skull Bash1.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/skull-bash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Skull Bash2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sky-attack-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sky Attack1.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sky-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sky Attack2.wav",
+      "audio/battle_anims/PRSFX- Sky Attack3.wav",
+      "images/battle_anims/PRAS- Brave Bird.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sky-drop-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sky Drop1.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sky-drop.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sky Drop2.wav",
+      "audio/battle_anims/PRSFX- Sky Drop3.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sky-uppercut.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sky Uppercut1.wav",
+      "audio/battle_anims/PRSFX- Sky Uppercut2.wav",
+      "images/battle_anims/PRAS- Sky Uppercut BG.png",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/slack-off.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Slack Off.wav",
+      "images/battle_anims/PRAS- Slack Off.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/slam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Slam.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/slash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Slash.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sleep-powder.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sleep Powder.wav",
+      "images/battle_anims/PRAS- Powders.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sleep-talk.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sleep Talk.wav",
+      "images/battle_anims/PRAS- Sleep Talk.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sludge-bomb.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sludge Bomb1.wav",
+      "audio/battle_anims/PRSFX- Sludge Bomb2.wav",
+      "images/battle_anims/PRAS- Sludge Bomb.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sludge-wave.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sludge Wave.wav",
+      "images/battle_anims/PRAS- Sludge Wave FG Opp.png",
+      "images/battle_anims/PRAS- Sludge Wave FG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sludge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sludge.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/smack-down.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Smack Down1.wav",
+      "audio/battle_anims/PRSFX- Smack Down2.wav",
+      "audio/battle_anims/PRSFX- Smack Down3.wav",
+      "images/battle_anims/PRAS- Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/smart-strike.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Smart Strike1.wav",
+      "audio/battle_anims/PRSFX- Smart Strike2.wav",
+      "audio/battle_anims/PRSFX- Smart Strike3.wav",
+      "audio/battle_anims/PRSFX- Smart Strike4.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Lock On.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/smelling-salts.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Smellingsalts.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/smog.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Smog.wav",
+      "images/battle_anims/PRAS- Smog.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/smokescreen.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Smokescreen.wav",
+      "images/battle_anims/PRAS- Smokescreen.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/snap-trap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bite.wav",
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/metal.m4a"
+    ]
+  },
+  "battle-anims/snarl.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Snarl.wav",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/snipe-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Hydro Pump.wav",
+      "images/battle_anims/GEN8- Snipe Shot bg2.png",
+      "images/battle_anims/PRAS- Hydro Pump.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/snore.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Snore.wav",
+      "images/battle_anims/PRAS- Sleep Talk.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/soak.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Soak.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/soft-boiled.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Softboiled1.wav",
+      "audio/battle_anims/PRSFX- Softboiled2.wav",
+      "images/battle_anims/PRAS- Soft Boil.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/solar-beam-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Solar Beam1.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/solar-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Solar Beam2.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/solar-blade-charging.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Solar Beam1.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/solar-blade.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Solar Blade.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint7.m4a",
+      "audio/battle_anims/Saint9.m4a"
+    ]
+  },
+  "battle-anims/sonic-boom.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sonic Boom1.wav",
+      "audio/battle_anims/PRSFX- Sonic Boom2.wav",
+      "images/battle_anims/PRAS- Air Cutter.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spacial-rend.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spacial Rend.wav",
+      "images/battle_anims/PRAS- Spacial Rend BG.png",
+      "images/battle_anims/PRAS- Spacial Rend Opp BG.png",
+      "images/battle_anims/PRAS- Spacial Rend.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spark.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spark1.wav",
+      "audio/battle_anims/PRSFX- Spark2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sparkling-aria.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sparkling Aria1.wav",
+      "audio/battle_anims/PRSFX- Sparkling Aria2.wav",
+      "images/battle_anims/PRAS- Sparkling Aria.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sparkly-swirl.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Flash FG.png",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow1.m4a",
+      "audio/battle_anims/Saint7.m4a",
+      "audio/battle_anims/Saint8.m4a"
+    ]
+  },
+  "battle-anims/spectral-thief.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spectral Thief1.wav",
+      "audio/battle_anims/PRSFX- Spectral Thief2.wav",
+      "audio/battle_anims/PRSFX- Spectral Thief3.wav",
+      "audio/battle_anims/PRSFX- Spectral Thief4.wav",
+      "images/battle_anims/PRAS- Spectral Thief.png",
+      "images/battle_anims/PRAS- Spectral thief BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/speed-swap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Power Swap.wav",
+      "audio/battle_anims/PRSFX- Speed Swap.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spicy-extract.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acid Spray.wav",
+      "audio/battle_anims/PRSFX- Eruption1.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Custom_SpicyExtract.png"
+    ]
+  },
+  "battle-anims/spider-web.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spider Web1.wav",
+      "images/battle_anims/PRAS- Spider Web.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spike-cannon.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spike Cannon.wav",
+      "images/battle_anims/PRAS- Spike Cannon.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spikes.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spikes1.wav",
+      "audio/battle_anims/PRSFX- Spikes2.wav",
+      "images/battle_anims/PRAS- Spikes.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spiky-shield.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spiky Shield1.wav",
+      "audio/battle_anims/PRSFX- Spiky Shield2.wav",
+      "images/battle_anims/PRAS- Spiky Shield.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spin-out.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Extremespeed1.wav",
+      "audio/battle_anims/PRSFX- Extremespeed2.wav",
+      "audio/battle_anims/PRSFX- Shift Gear.wav",
+      "images/battle_anims/GEN8- Steel Roller.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spirit-break.json": {
+    "보유": [
+      "images/battle_anims/PRAS- Psystrike.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Darkness2.m4a",
+      "audio/battle_anims/Explosion6.m4a"
+    ]
+  },
+  "battle-anims/spirit-shackle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spirit Shackle1.wav",
+      "audio/battle_anims/PRSFX- Spirit Shackle2.wav",
+      "audio/battle_anims/PRSFX- Spirit Shackle3.wav",
+      "audio/battle_anims/PRSFX- Spirit Shackle4.wav",
+      "images/battle_anims/PRAS- Spirit Shackle BG.png",
+      "images/battle_anims/PRAS- Spirit Shackle.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spit-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spit Up.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spite.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spite1.wav",
+      "audio/battle_anims/PRSFX- Spite2.wav",
+      "images/battle_anims/PRAS- Spite.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/splash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Splash.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/splishy-splash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Surf.wav",
+      "images/battle_anims/PRAS- Surf FG Opp - Copie.png",
+      "images/battle_anims/PRAS- Surf FG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/spore.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spore.wav",
+      "images/battle_anims/PRAS- Spore.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/springtide-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fairy Wind.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Springtide Storm.png"
+    ]
+  },
+  "battle-anims/stealth-rock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Stealth Rocks.wav",
+      "images/battle_anims/PRAS- Stealth Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/steam-eruption.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Steam Eruption1.wav",
+      "audio/battle_anims/PRSFX- Steam Eruption2.wav",
+      "images/battle_anims/PRAS- Steam Eruption.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/steamroller.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Steamroller1.wav",
+      "audio/battle_anims/PRSFX- Steamroller2.wav",
+      "images/battle_anims/PRAS- Steamroller.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/steel-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Flash Cannon.wav",
+      "audio/battle_anims/PRSFX- Freeze Shock1.wav",
+      "images/battle_anims/PRAS- Iron Head.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/steel-roller.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Rollout1.wav",
+      "images/battle_anims/GEN8- Steel Roller.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/steel-wing.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Steel Wing.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sticky-web.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sticky Web.wav",
+      "images/battle_anims/PRAS- Sticky Web.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stockpile.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Stockpile.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stomp.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Stomp.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stomping-tantrum.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Stomping Tantrum.wav",
+      "images/battle_anims/PRAS- Stomping Tantrum.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stone-axe.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- All Out Pummeling3.wav",
+      "images/battle_anims/GEN8- Stone Axe.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stone-edge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Stone Edge.wav",
+      "images/battle_anims/PRAS- Stealth Rock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stored-power.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Stored Power1.wav",
+      "audio/battle_anims/PRSFX- Stored Power2.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/storm-throw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Storm Throw1.wav",
+      "audio/battle_anims/PRSFX- Storm Throw2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/strange-steam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Poison Gas.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/strength-sap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Strength Sap1.wav",
+      "audio/battle_anims/PRSFX- Strength Sap2.wav",
+      "audio/battle_anims/PRSFX- Strength Sap3.wav",
+      "images/battle_anims/PRAS- Absorption2.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/strength.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Strength.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/string-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- String Shot1.wav",
+      "audio/battle_anims/PRSFX- String Shot2.wav",
+      "images/battle_anims/PRAS- String Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/struggle-bug.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Struggle Bug.wav",
+      "images/battle_anims/PRAS- Struggle Bug.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/struggle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Struggle.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stuff-cheeks.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bite.wav",
+      "images/battle_anims/GEN8- Eat Berry.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/stun-spore.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Stun Spore.wav",
+      "images/battle_anims/PRAS- Stun Powder.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/submission.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Submission.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/substitute.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Substitute1.wav",
+      "audio/battle_anims/PRSFX- Substitute2.wav",
+      "images/battle_anims/PRAS- Substitute.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sucker-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sucker Punch1.wav",
+      "audio/battle_anims/PRSFX- Sucker Punch2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sunny-day.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sunny Day.wav",
+      "images/battle_anims/PRAS- Sunny Day BG.png",
+      "images/battle_anims/PRAS- SunnyDay.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sunsteel-strike.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Sunsteel Strike.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Explosion7.m4a",
+      "audio/battle_anims/Fire3.m4a",
+      "audio/battle_anims/Fire5.m4a"
+    ]
+  },
+  "battle-anims/super-fang.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Super Fang1.wav",
+      "audio/battle_anims/PRSFX- Superpower2.wav",
+      "images/battle_anims/PRAS- Bite.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/supercell-slam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Volt Tackle1.wav",
+      "audio/battle_anims/PRSFX- Volt Tackle2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/superpower.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Superpower1.wav",
+      "audio/battle_anims/PRSFX- Superpower2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/supersonic.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Supersonic.wav",
+      "images/battle_anims/PRAS- Supersonic.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/surf.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Surf.wav",
+      "images/battle_anims/PRAS- Surf FG Opp - Copie.png",
+      "images/battle_anims/PRAS- Surf FG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/surging-strikes.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Whirlpool.wav",
+      "audio/battle_anims/PRSFX- Whirlpool2.wav",
+      "images/battle_anims/GEN8- Surging Strikes.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow3.m4a",
+      "audio/battle_anims/Water1.m4a"
+    ]
+  },
+  "battle-anims/swagger.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Swagger1.wav",
+      "audio/battle_anims/PRSFX- Swagger2.wav",
+      "images/battle_anims/PRAS- Swagger.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/swallow.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Swallow.wav",
+      "images/battle_anims/PRAS- Swap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sweet-kiss.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Sweet Kiss1.wav",
+      "audio/battle_anims/PRSFX- Sweet Kiss2.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/sweet-scent.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heal Order2.wav",
+      "images/battle_anims/PRAS- Sweet Scent BG.png",
+      "images/battle_anims/PRAS- Sweet Scent.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/swift.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Swift1.wav",
+      "audio/battle_anims/PRSFX- Swift2.wav",
+      "images/battle_anims/PRAS- Swift.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/swords-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Swords Dance1.wav",
+      "audio/battle_anims/PRSFX- Swords Dance2.wav",
+      "images/battle_anims/PRAS- Swords Dance + Signal Beam.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/synchronoise.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Synchronoise.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/synthesis.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Synthesis.wav",
+      "images/battle_anims/PRAS- Orbs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/syrup-bomb.json": {
+    "보유": [
+      "images/battle_anims/GEN8- Apple Acid.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Poison.m4a"
+    ]
+  },
+  "battle-anims/tachyon-cutter.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psycho Cut.wav",
+      "images/battle_anims/PRAS- Psycho Cut.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tackle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tackle.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tail-glow.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tail Glow.wav",
+      "images/battle_anims/PRAS- Tail Glow.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tail-slap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tail Slap.wav",
+      "images/battle_anims/PRAS- Tail slap.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tail-whip.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tail Whip.wav",
+      "images/battle_anims/PRAS- Tail Glow.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tailwind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tailwind.wav",
+      "images/battle_anims/PRAS- Tailwind.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/take-down.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Take Down1.wav",
+      "audio/battle_anims/PRSFX- Take Down2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/take-heart.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heart Stamp1.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Saint6.m4a"
+    ]
+  },
+  "battle-anims/tar-shot.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acid Spray.wav",
+      "images/battle_anims/GEN8- Tar Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/taunt.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Taunt1.wav",
+      "audio/battle_anims/PRSFX- Taunt2.wav",
+      "audio/battle_anims/PRSFX- Taunt3.wav",
+      "images/battle_anims/PRAS- Taunt.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tearful-look.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tearful Look1.wav",
+      "audio/battle_anims/PRSFX- Tearful Look2.wav",
+      "audio/battle_anims/PRSFX- Tearful Look3.wav",
+      "images/battle_anims/PRAS- Baby Doll Eyes.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/teatime.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Bloom Doom1.wav",
+      "images/battle_anims/GEN8- Tea Time.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/techno-blast.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Techno Blast 1.wav",
+      "audio/battle_anims/PRSFX- Techno Blast 2.wav",
+      "audio/battle_anims/PRSFX- Techno Blast 3.wav",
+      "images/battle_anims/PRAS- Techno Blast Normal BG.png",
+      "images/battle_anims/PRAS- Techno Blast Normal Opp BG.png",
+      "images/battle_anims/PRAS- Techno Blast.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/teeter-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Teeter Dance.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/telekinesis.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Telekinesis.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/teleport.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Teleport.wav",
+      "images/battle_anims/PRAS- Teleport.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/temper-flare.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Heat Crash.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tera-starstorm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Barrier.wav",
+      "audio/battle_anims/PRSFX- Recover.wav",
+      "images/battle_anims/PRAS- Tera Starstorm.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/terrain-pulse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Dark Pulse1.wav",
+      "images/battle_anims/PRAS- Soft Boil.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thief.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Feint Attack1.wav",
+      "audio/battle_anims/PRSFX- Feint Attack2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thousand-arrows.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thousand Arrows1.wav",
+      "audio/battle_anims/PRSFX- Thousand Arrows2.wav",
+      "images/battle_anims/PRAS- Thousand WA BG.png",
+      "images/battle_anims/PRAS- ThousandWA.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thousand-waves.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thousand Waves1.wav",
+      "audio/battle_anims/PRSFX- Thousand Waves2.wav",
+      "images/battle_anims/PRAS- Thousand WA BG.png",
+      "images/battle_anims/PRAS- ThousandWA.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thrash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thrash2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/throat-chop.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Throat Chop1.wav",
+      "audio/battle_anims/PRSFX- Throat Chop2.wav",
+      "audio/battle_anims/PRSFX- Throat Chop3.wav",
+      "audio/battle_anims/PRSFX- Throat Chop4.wav",
+      "audio/battle_anims/PRSFX- Throat Chop5.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Sound.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunder-cage.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunder Wave.wav",
+      "audio/battle_anims/PRSFX- Thunderbolt1.wav",
+      "images/battle_anims/GEN8- Thundercage.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunder-fang.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunder Fang.wav",
+      "images/battle_anims/PRAS- Elemental Fangs.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunder-punch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunder Punch1.wav",
+      "audio/battle_anims/PRSFX- Thunder Punch2.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Elemental Punch.png",
+      "images/battle_anims/PRAS- Flash FG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunder-shock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thundershock.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunder-wave.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunder Wave.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunder.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunder.wav",
+      "images/battle_anims/PRAS- Electric.png",
+      "images/battle_anims/PRAS- Thunder BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunderbolt.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunderbolt1.wav",
+      "audio/battle_anims/PRSFX- Thunderbolt2.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunderclap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunderbolt1.wav",
+      "audio/battle_anims/PRSFX- Thunderbolt2.wav",
+      "images/battle_anims/PRAS- Black BG.png",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/thunderous-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Thunder.wav",
+      "images/battle_anims/GEN8- Thunderous kick_bg.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Blow3.m4a",
+      "images/battle_anims/Thunderous kick.png"
+    ]
+  },
+  "battle-anims/tickle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Tickle.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tidy-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Camouflage.wav",
+      "images/battle_anims/PRAS- Rock Polish.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Shiny sparkle.m4a",
+      "audio/battle_anims/Wind7.m4a"
+    ]
+  },
+  "battle-anims/topsy-turvy.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Topsy Turvy.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/torch-song.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Explosion.wav",
+      "audio/battle_anims/PRSFX- Selfdestruct1.wav",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/torment.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Torment1.wav",
+      "audio/battle_anims/PRSFX- Torment2.wav",
+      "images/battle_anims/PRAS- Torment.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/toxic-spikes.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Spikes1.wav",
+      "audio/battle_anims/PRSFX- Spikes2.wav",
+      "audio/battle_anims/PRSFX- Toxic Spikes2.wav",
+      "images/battle_anims/PRAS- Spikes.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/toxic-thread.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Toxic Thread1.wav",
+      "audio/battle_anims/PRSFX- Toxic Thread2.wav",
+      "audio/battle_anims/PRSFX- Toxic Thread3.wav",
+      "images/battle_anims/PRAS- String Shot.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/toxic.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Toxic1.wav",
+      "audio/battle_anims/PRSFX- Toxic2.wav",
+      "images/battle_anims/PRAS- Poison.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/trailblaze.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Feint Attack2.wav",
+      "images/battle_anims/PRAS- Leaf Tornado.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/transform.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Transform.wav"
+    ],
+    "미포함": []
+  },
+  "battle-anims/tri-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Burn.wav",
+      "audio/battle_anims/PRSFX- Frozen.wav",
+      "audio/battle_anims/PRSFX- Paralysis.wav",
+      "audio/battle_anims/PRSFX- Tri Attack.wav",
+      "images/battle_anims/PRAS- Glare BG.png",
+      "images/battle_anims/PRAS- Tri Attack.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/trick-or-treat.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Trick or Treat.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/trick-room.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wonder Room.wav",
+      "images/battle_anims/PRAS- Wonder Room BG.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/triple-arrows.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Acrobatics3.wav",
+      "audio/battle_anims/PRSFX- Jump Kick2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/triple-axel.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Ice Punch1.wav",
+      "audio/battle_anims/PRSFX- Ice Punch2.wav",
+      "images/battle_anims/GEN8- Elemental Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/triple-dive.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Waterfall1.wav",
+      "audio/battle_anims/PRSFX- Waterfall2.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/triple-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Triple Kick.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/trop-kick.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Trop Kick1.wav",
+      "audio/battle_anims/PRSFX- Trop Kick2.wav",
+      "audio/battle_anims/PRSFX- Trop Kick3.wav",
+      "images/battle_anims/PRAS- Trop Kick.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/trump-card.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Trump Card1.wav",
+      "audio/battle_anims/PRSFX- Trump Card2.wav",
+      "images/battle_anims/PRAS- Trump card.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/twin-beam.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Psybeam.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Gen9- TwinBeam.png"
+    ]
+  },
+  "battle-anims/twineedle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Twineedle1.wav",
+      "images/battle_anims/PRAS- Megahorn.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/twister.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Twister.wav",
+      "images/battle_anims/PRAS- Twister.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/u-turn.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- U-Turn2.wav",
+      "images/battle_anims/PRAS- U-Turn.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/upper-hand.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Force Palm1.wav",
+      "audio/battle_anims/PRSFX- Force Palm2.wav",
+      "images/battle_anims/PRAS- Force Palm.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/uproar.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Uproar1.wav",
+      "audio/battle_anims/PRSFX- Uproar2.wav",
+      "images/battle_anims/PRAS- Uproar.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/v-create.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- V-Create1.wav",
+      "audio/battle_anims/PRSFX- V-Create2.wav",
+      "images/battle_anims/PRAS- Fire BG.png",
+      "images/battle_anims/PRAS- Fire.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/vacuum-wave.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Vacuum Wave1.wav",
+      "audio/battle_anims/PRSFX- Vacuum Wave2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/veevee-volley.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Return1.wav",
+      "audio/battle_anims/PRSFX- Return2.wav",
+      "images/battle_anims/PRAS- Love.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/venom-drench.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Venom Drench.wav",
+      "images/battle_anims/PRAS- Venom Drench.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/venoshock.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Venoshock1.wav",
+      "audio/battle_anims/PRSFX- Venoshock2.wav",
+      "images/battle_anims/PRAS- Venoshock.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/victory-dance.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Play Nice2.wav",
+      "audio/battle_anims/PRSFX- Wish.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/003-Attack01.png"
+    ]
+  },
+  "battle-anims/vine-whip.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Vine Whip.wav",
+      "images/battle_anims/PRAS- Grass.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/vise-grip.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Vice Grip.wav",
+      "images/battle_anims/PRAS- Vice Grip.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/vital-throw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Vital Throw1.wav",
+      "audio/battle_anims/PRSFX- Vital Throw2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/volt-switch.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Volt Switch1.wav",
+      "audio/battle_anims/PRSFX- Volt Switch2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/volt-tackle.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Volt Tackle1.wav",
+      "audio/battle_anims/PRSFX- Volt Tackle2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wake-up-slap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wake Up Slap.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/water-gun.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Water Gun.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/water-pledge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Water Pledge1.wav",
+      "audio/battle_anims/PRSFX- Water Pledge2.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/water-pulse.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Water Pulse.wav",
+      "audio/battle_anims/PRSFX- Water Pulse2.wav",
+      "images/battle_anims/PRAS- Underwater BG.png",
+      "images/battle_anims/PRAS- Water Pulse.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/water-shuriken.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Water Shurkein.wav",
+      "images/battle_anims/PRAS- Water Shuriken.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/water-sport.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Water Sport.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/water-spout.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Water Spout1.wav",
+      "audio/battle_anims/PRSFX- Water Spout2.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/waterfall.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Waterfall1.wav",
+      "audio/battle_anims/PRSFX- Waterfall2.wav",
+      "images/battle_anims/PRAS- Water.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wave-crash.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Double Edge1.wav",
+      "images/battle_anims/PRAS- Origin Pulse.png"
+    ],
+    "미포함": [
+      "audio/battle_anims/Water5.m4a"
+    ]
+  },
+  "battle-anims/weather-ball.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Weather Ball1.wav",
+      "audio/battle_anims/PRSFX- Weather Ball2.wav",
+      "images/battle_anims/PRAS- Weatherball.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/whirlpool.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Whirlpool.wav",
+      "audio/battle_anims/PRSFX- Whirlpool2.wav",
+      "images/battle_anims/PRAS- Whirlpool.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/whirlwind.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Whirlwind.wav",
+      "images/battle_anims/PRAS- Twister.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wicked-blow.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Fire Punch1.wav",
+      "audio/battle_anims/PRSFX- Fire Punch2.wav",
+      "audio/battle_anims/PRSFX- Fire Punch3.wav",
+      "images/battle_anims/PRAS- Elemental Punch.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wicked-torque.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Brutal Swing1.wav",
+      "audio/battle_anims/PRSFX- Brutal Swing2.wav",
+      "images/battle_anims/PRAS- Coil.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wide-guard.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wide Guard.wav",
+      "images/battle_anims/PRAS- Lucky Chant.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wild-charge.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wild Charge1.wav",
+      "audio/battle_anims/PRSFX- Wild Charge2.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wildbolt-storm.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Volt Tackle1.wav"
+    ],
+    "미포함": [
+      "images/battle_anims/Majesty - Wildbolt Storm.png"
+    ]
+  },
+  "battle-anims/will-o-wisp.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Will O Wisp1.wav",
+      "audio/battle_anims/PRSFX- Will O Wisp2.wav",
+      "images/battle_anims/PRAS- Will O Wisp.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wing-attack.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wing Attack1.wav",
+      "audio/battle_anims/PRSFX- Wing Attack2.wav",
+      "images/battle_anims/PRAS- Slash.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wish.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wish.wav",
+      "images/battle_anims/PRAS- Starry BG.png",
+      "images/battle_anims/PRAS- Wish.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/withdraw.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Withdraw.wav",
+      "images/battle_anims/PRAS- Withdraw.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wood-hammer.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wood Hammer.wav",
+      "images/battle_anims/PRAS- Wood Hammer.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/work-up.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Work Up.wav",
+      "images/battle_anims/PRAS- Revenge.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/worry-seed.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Worry Seed1.wav",
+      "audio/battle_anims/PRSFX- Worry Seed2.wav",
+      "images/battle_anims/PRAS- Worry Seed.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wrap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wrap.wav",
+      "images/battle_anims/PRAS- Wrapping.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/wring-out.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Wring Out1.wav",
+      "audio/battle_anims/PRSFX- Wring Out2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/x-scissor.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- X Scissor.wav",
+      "images/battle_anims/PRAS- X Scissor.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/yawn.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Yawn.wav",
+      "images/battle_anims/PRAS- Yawn.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/zap-cannon.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Zap Cannon1.wav",
+      "audio/battle_anims/PRSFX- Zap Cannon2.wav",
+      "audio/battle_anims/PRSFX- Zap Cannon3.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/zen-headbutt.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Headbutt2.wav",
+      "images/battle_anims/PRAS- Strike.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/zing-zap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Zing Zap1.wav",
+      "audio/battle_anims/PRSFX- Zing Zap2.wav",
+      "audio/battle_anims/PRSFX- Zing Zap3.wav",
+      "audio/battle_anims/PRSFX- Zing Zap4.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  },
+  "battle-anims/zippy-zap.json": {
+    "보유": [
+      "audio/battle_anims/PRSFX- Zing Zap1.wav",
+      "audio/battle_anims/PRSFX- Zing Zap2.wav",
+      "audio/battle_anims/PRSFX- Zing Zap3.wav",
+      "audio/battle_anims/PRSFX- Zing Zap4.wav",
+      "images/battle_anims/PRAS- Electric.png"
+    ],
+    "미포함": []
+  }
+}

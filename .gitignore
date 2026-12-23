@@ -1,0 +1,39 @@
+# 기획서, 개발용 문서와 로컬 미리보기
+*.md
+/previews/
+/archive/
+
+# 애셋의 출처 및 라이선스 문서는 보존
+!LICENSE*.md
+!NOTICE*.md
+!CREDITS*.md
+!**/LICENSES/**/*.md
+!/assets/effects/README.md
+
+# 설치 의존성과 다시 생성할 수 있는 빌드·검사 결과
+node_modules/
+/dist/
+/coverage/
+.vite/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+
+# 개인별 환경 및 인증 자료
+.env
+.env.*
+!.env.example
+!.env.sample
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+client_secret*.json
+.openai/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
