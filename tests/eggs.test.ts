@@ -1,3 +1,4 @@
+import {initialProfile} from '../src/ui/runStore';
 import {describe,it,expect} from 'vitest';
 import data from '../data/game.json';
 import {drawEgg,eggTier,incubate,exchange,points,researchable} from '../src/battle/eggs';
@@ -12,6 +13,15 @@ import {badge} from '../src/ui/icons';
 function profile():Save{return {version:1,unlocked:['agumon'],tickets:10};}
 
 describe('디지타마',()=>{
+  it('시작 뽑기권 20장은 프로필마다 한 번만 지급한다',()=>{
+    const fresh=initialProfile();
+    expect(fresh.tickets).toBe(20);
+    drawEgg(fresh,'agumon');
+    expect(initialProfile(structuredClone(fresh)).tickets).toBe(19);
+    const old=initialProfile(profile());
+    expect(old.tickets).toBe(30);
+    expect(initialProfile({...old,tickets:0}).tickets).toBe(0);
+  });
   it('256구간의 등급 분포와 전용 종 제외',()=>{
     const count=[0,0,0,0];
     for(let n=0;n<256;n++){

@@ -11,13 +11,29 @@ async function open() {
   return database;
 }
 
+export function initialProfile(profile:Save={version:1,unlocked:['agumon']}):Save {
+  if(profile.starterTicketsGranted)return profile;
+  return {...profile,tickets:(profile.tickets??0)+20,starterTicketsGranted:true};
+}
+
 export async function progress(save?:Save):Promise<Save> {
   const db=await open();
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction('progress',save ? 'readwrite' : 'readonly');
+    const tx=db.transaction('progress','readwrite');
     const store=tx.objectStore('progress');
-    const request=save ? store.put(save,'profile') : store.get('profile');
-    tx.oncomplete=()=>resolve(save ?? request.result ?? {version:1,unlocked:['agumon']});
+    let profile:Save;
+    if(save){
+      profile=save;
+      store.put(save,'profile');
+    }else{
+      // 시작 보상 확인과 지급 기록을 같은 트랜잭션에서 처리한다.
+      const request=store.get('profile');
+      request.onsuccess=()=>{
+        profile=initialProfile(request.result);
+        if(!request.result?.starterTicketsGranted)store.put(profile,'profile');
+      };
+    }
+    tx.oncomplete=()=>resolve(profile);
     tx.onabort=()=>reject(tx.error);
   });
 }

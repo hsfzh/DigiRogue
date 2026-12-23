@@ -52,6 +52,7 @@ export interface Save {
   clears?:{starter:string;party:string[];bits:number}[];
   eggs?:{id:string;wins:number;study?:boolean}[];
   tickets?:number;
+  starterTicketsGranted?:boolean;
   fragments?:number;
   research?:Record<string,number>;
   duplicates?:Record<number,number>;
