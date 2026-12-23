@@ -1,0 +1,46 @@
+import type { Fighter } from './rules';
+
+export type Status = '독' | '맹독' | '화상' | '마비' | '잠듦' | '얼음';
+type Draw = (limit: number) => number;
+
+export const ailments: Partial<Record<number, Status>> = {
+  52: '화상', 53: '화상', 58: '얼음', 77: '독', 85: '마비',
+  86: '마비', 92: '맹독', 95: '잠듦', 126: '화상',
+};
+
+const immune: Record<Status, string[]> = {
+  독: ['독', '강철'], 맹독: ['독', '강철'], 화상: ['불꽃'],
+  마비: ['전기'], 얼음: ['얼음'], 잠듦: [],
+};
+
+export function inflict(actor: Fighter, status: Status, chance: number, draw: Draw) {
+  if (!actor.hp || actor.status || immune[status].includes(actor.type)) return false;
+  if (chance < 100 && draw(100) >= chance) return false;
+  actor.status = status;
+  actor.counter = status === '잠듦' ? (draw(3) === 0 ? 2 : 3) : status === '얼음' ? 3 : 0;
+  return true;
+}
+
+export function canAct(actor: Fighter, draw: Draw) {
+  if (actor.status === '마비') return draw(8) !== 0;
+  if (actor.status === '잠듦' || actor.status === '얼음') {
+    actor.counter--;
+    if (actor.counter > 0 && !(actor.status === '얼음' && draw(4) === 0)) return false;
+    actor.status = null;
+    actor.counter = 0;
+  }
+  return true;
+}
+
+export function residual(actor: Fighter) {
+  const units = actor.status === '화상' ? 1 : actor.status === '독' ? 2
+    : actor.status === '맹독' ? ++actor.counter : 0;
+  if (!units) return 0;
+  const loss = Math.min(actor.hp, Math.max(1, Math.floor(actor.maxHp * units / 16)));
+  actor.hp -= loss;
+  return loss;
+}
+
+export function speed(actor: Fighter) {
+  return actor.status === '마비' ? Math.floor(actor.speed / 2) : actor.speed;
+}

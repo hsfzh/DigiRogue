@@ -1,0 +1,41 @@
+{
+	"textures": [
+		{
+			"image": "911.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 86,
+				"h": 69
+			},
+			"scale": 0.333,
+			"frames": [
+				{
+					"filename": "0001.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 86,
+						"h": 69
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 89,
+						"h": 69
+					},
+					"frame": {
+						"x": 0,
+						"y": 0,
+						"w": 86,
+						"h": 69
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "https://www.codeandweb.com/texturepacker",
+		"version": "3.0",
+		"smartupdate": "$TexturePacker:SmartUpdate:229198885d8bf539dbd0518f32083388:52996eeae03ecdcf77150983df69592b:0ff74ec4e2cec2d168f3b7965910664b$"
+	}
+}

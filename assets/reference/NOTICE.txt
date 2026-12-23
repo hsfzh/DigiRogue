@@ -1,0 +1,42 @@
+디지로그 · 로컬 참고자료에서 가져온 리소스
+원본 폴더: DGB/참고자료 (Pagefault Games, https://github.com/pagefaultgames/pokerogue)
+보관 전용. 게임과 배포 빌드에는 연결하지 않음.
+
+interface/favicon.ico — favicon.ico, 2024 Gonstar, CC-BY-NC-SA-4.0. 변경 없음.
+interface/dpad.svg — index.html의 방향 패드 SVG만 분리. 2025 Pagefault Games, AGPL-3.0-only.
+test/utils/fakeMobile.html의 동일한 방향 패드는 중복 제외.
+shaders/* — src/render-nodes/glsl/* 원본 4종. AGPL-3.0-only. 개별 기여자 표기는 파일 헤더 참조.
+licenses/REUSE.toml은 원본 경로 기준의 메타데이터. 라이선스 본문은 같은 폴더에 보관.
+
+추가로 제공된 로컬 리소스
+pokerogue-assets/ — https://github.com/pagefaultgames/pokerogue-assets/tree/ee649f71e41f51cb9243d6573f8b8e78720bf91b
+pokerogue-locales/ — https://github.com/pagefaultgames/pokerogue-locales/tree/8e37a7558afab6c6c63c1ab715b0b0e44b9ff642
+
+리소스목록.csv에서 분류, 원본 상대 경로, DigiRogue 기준 실제 경로, 파일 크기, SHA256과 원본 선언을 확인한다.
+기술 이펙트 중 기존 자료와 내용이 같은 것은 assets/effects/의 경로를 기록했다. 추가·변경된 파일은 아래 원본 폴더 구조에 보관했다.
+기존 효과 재생용 연결표와 배포 빌드는 그대로 유지한다. 보관한 리소스가 게임에서 자동으로 사용되지는 않는다.
+
+pokerogue-assets/ 안에서 찾는 위치
+  images/ui/                 상태창(pbinfo_*), 체력(overlay_hp*), 파티, 아이콘, 메뉴
+  images/ui/windows/         창 테두리와 패널
+  images/ui/legacy/          이전 UI 스타일
+  images/inputs/             키보드와 게임패드 버튼
+  images/items/              아이템 개별 도트. 합본과 좌표는 images/items.png, images/items.json
+  images/types_ko.*          한국어 타입 표시
+  images/statuses_ko.*       한국어 상태 표시
+  images/categories.*        기술 분류
+  images/arenas/             지역 배경과 발판
+  images/effects/            진화 및 공통 연출
+  images/egg/, events/, mystery-encounters/  알, 이벤트, 특수 조우
+  images/pokemon/, images/trainer/  원본 캐릭터와 아이콘 참고용. 디지로그 종 ID에 연결하지 않음
+  audio/bgm/                 배경음. 구간 정보는 biome-bgm-loop-points.json
+  audio/se/, audio/ui/       일반 효과음과 메뉴 조작음
+  audio/cry/                 원본 울음소리 참고용
+  fonts/                     원본 글꼴과 숫자 시트
+  battle-anims/, images/battle_anims/, audio/battle_anims/  신규 및 변경 기술 연출
+한국어 번역 원본은 pokerogue-locales/ko/에 있다. 다른 언어도 원본 경로를 유지했다.
+
+권리와 출처
+로컬 검토용으로 보관한다. 파일별 재사용 가능 여부는 원본 README.md, 각 폴더의 REUSE.toml, LICENSES/와 번역 LICENSE를 확인한다.
+CSV의 선언은 경로 패턴을 대조한 참고값이다. 복수 선언, 미기재, LicenseRef-FAIR-USE 자료는 사용 전 별도 검토한다.
+LicenseRef-NO-REUSE로 명시된 로고와 인트로는 제외했다. 실행 스크립트, 테스트, 개발 환경 설정 및 인증 관련 파일도 제외했다.

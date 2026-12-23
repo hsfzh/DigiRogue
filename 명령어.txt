@@ -1,0 +1,9 @@
+| 명령어                     | 기능           |
+| ----------------------- | ------------ |
+| `npm.cmd run dev`       | 개발 서버 실행     |
+| `npm.cmd run build`     | 배포용 빌드       |
+| `npm.cmd run preview`   | 빌드 결과 확인     |
+| `npm.cmd run typecheck` | 타입 오류 검사     |
+| `npm.cmd run test`      | 자동 테스트 실행    |
+| `npm.cmd run validate`  | 기존 게임 데이터 검증 |
+| `npm.cmd run check`     | 전체 검사        |

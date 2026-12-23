@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { finalBoss, move, species, statsAt } from '../src/content/catalog';
+import { damage, firstSide, hits, multiplier } from '../src/battle/rules';
+import { choices, chooseEnemy, resolveTurn, training } from '../src/battle/turn';
+
+describe('기획서 3장과 종별 데이터', () => {
+  it('최종 보스와 진화 후보를 ID로 연결한다', () => {
+    expect(finalBoss.id).toBe('armagemon');
+    expect(species('plotmon').links.map(link => link.id).sort()).toEqual(['nefertimon', 'tailmon']);
+    expect(species('agumon').links).toHaveLength(6);
+    expect(species('wargreymon').links.find(link => link.id === 'omegamon')?.partner).toBeTruthy();
+  });
+
+  it('개체치 20인 아구몬의 두 레벨을 검산한다', () => {
+    const { player } = training();
+    expect(player).toMatchObject({ hp: 21, attack: 12 });
+    expect(player.slots.map(s => s.id)).toEqual([52, 10, 43, 33]);
+    const iv = { hp: 20, attack: 20, defense: 20, spAttack: 20, spDefense: 20, speed: 20 };
+    expect(statsAt(species('agumon').base, iv, 50)).toMatchObject({ hp: 125, attack: 80 });
+  });
+});
+
+describe('기획서 4.2절 피해 검산표', () => {
+  it.each([
+    ['불꽃', '불꽃', '바이러스', '얼음', 228],
+    ['불꽃', '불꽃', '바이러스', '물', 57],
+    ['불꽃', '전기', '바이러스', '물', 152],
+    ['불꽃', '전기', '바이러스', '땅', 0],
+    ['전기', '전기', '바이러스', '땅', 0],
+    ['불꽃', '물', '데이터', '풀', 9],
+  ] as const)('%s의 %s → %s %s = %i', (type, attack, attribute, defense, expected) => {
+    const { player, enemy } = training();
+    const a = { ...player, type, level: 40, attack: 100 };
+    const b = { ...enemy, type: defense, attribute, defense: 100 };
+    expect(damage(a, b, { ...move(33), type: attack, power: 100 }, 100)).toBe(expected);
+  });
+});
+
+describe('단식 전투', () => {
+  it('우선도, 스피드, 동률 순으로 판정한다', () => {
+    const unused = () => { throw new Error('추첨 불필요'); };
+    expect(firstSide(move(98), move(10), 1, 20, unused)).toBe('player');
+    expect(firstSide(move(33), move(10), 1, 20, unused)).toBe('enemy');
+    expect(firstSide(move(33), move(10), 1, 20, unused, true)).toBe('player');
+    expect(firstSide(move(33), move(10), 20, 20, () => 1)).toBe('enemy');
+  });
+
+  it('75% 명중의 경계는 74와 75다', () => {
+    expect(hits(75, 74)).toBe(true);
+    expect(hits(75, 75)).toBe(false);
+  });
+
+  it('전장의 함성은 사용자만 강화하고 +6에서 멈춘다', () => {
+    const state = training();
+    const { next } = resolveTurn(state, 43, 336);
+    expect(next.player.attackStage).toBe(0);
+    expect(next.enemy.attackStage).toBe(1);
+    expect(next.enemy.defenseStage).toBe(-1);
+    state.enemy.attackStage = 6;
+    expect(resolveTurn(state, 43, 336).next.enemy.attackStage).toBe(6);
+  });
+
+  it('동속 상태를 복원해도 같은 결과이며 원본과 미리보기는 난수를 보존한다', () => {
+    const state = training();
+    state.enemy.speed = state.player.speed;
+    const before = structuredClone(state);
+    chooseEnemy(state);
+    expect(resolveTurn(state, 52, 33)).toEqual(resolveTurn(before, 52, 33));
+    expect(state).toEqual(trainingWithSpeed(state.player.speed));
+  });
+
+  it('무효 타격도 PP를 쓰며 일반 기술 소진 시에만 발버둥을 허용한다', () => {
+    const state = training();
+    state.enemy.type = '고스트';
+    state.player.slots = [{ id: 10, pp: 1 }];
+    expect(() => resolveTurn(state, 165)).toThrow();
+    const { next } = resolveTurn(state, 10, 336);
+    expect(next.enemy.hp).toBe(state.enemy.hp);
+    expect(choices(next.player)).toEqual([165]);
+    next.player.slots[0]!.pp++;
+    expect(choices(next.player)).toEqual([10]);
+  });
+
+  it('반동 동시 기절은 패배이며 후공은 PP를 쓰지 않는다', () => {
+    const state = training();
+    state.player.slots = [];
+    state.player.hp = state.enemy.hp = 1;
+    state.player.speed = 99;
+    state.enemy.type = '고스트';
+    const { next } = resolveTurn(state, 165, 33);
+    expect(next.enemy.hp).toBe(0);
+    expect(next.result).toBe('패배');
+    expect(next.enemy.slots).toEqual(state.enemy.slots);
+    expect(() => resolveTurn(next, 165)).toThrow();
+  });
+
+  it.each([[52, '승리'], [10, '패배']] as const)('연습전에서 %i 반복 사용 시 %s', (id, result) => {
+    let state = training();
+    for (let turn = 0; turn < 10 && state.result === '진행'; turn++) {
+      state = resolveTurn(state, id).next;
+    }
+    expect(state.result).toBe(result);
+  });
+});
+
+function trainingWithSpeed(speed: number) {
+  const state = training();
+  state.enemy.speed = speed;
+  return state;
+}
+
+
+it('선택한 기술의 배율은 속성·타입·자속을 반영하고 변화기는 구분한다', () => {
+  const { player, enemy } = training();
+  expect(multiplier(player, enemy, move(52))).toBe(1.5);
+  expect(multiplier(player, enemy, move(10))).toBe(1);
+  expect(multiplier(player, enemy, move(43))).toBeNull();
+  enemy.type = '바위';
+  expect(multiplier(player, enemy, move(10))).toBe(0.5);
+  enemy.type = '고스트';
+  expect(multiplier(player, enemy, move(10))).toBe(0);
+  expect(multiplier(player, enemy, move(165))).toBe(1);
+  enemy.type = '얼음';
+  enemy.attribute = '바이러스';
+  expect(multiplier(player, enemy, move(52))).toBe(6);
+});

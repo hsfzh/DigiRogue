@@ -1,0 +1,20 @@
+{
+  "surviveDamageApply": "{{pokemonNameWithAffix}} resiste\ngrazie {{typeName, it_a_possessive}}!",
+  "turnHealApply": "{{pokemonNameWithAffix}} ha recuperato alcuni PS tramite {{typeName}}!",
+  "hitHealApply": "{{pokemonNameWithAffix}} ha recuperato alcuni PS tramite {{typeName}}!",
+  "pokemonInstantReviveApply": "{{pokemonNameWithAffix}} torna in forze\ngrazie {{typeName, it_a_possessive}}!",
+  "resetNegativeStatStageApply": "La riduzione alle statistiche di {{pokemonNameWithAffix}}\nviene annullata grazie {{typeName, it_a_possessive}}!",
+  "moneyInterestApply": "Ricevi un interesse pari a {{moneyAmount}}₽\ngrazie {{typeName, it_a_possessive}}!",
+  "turnHeldItemTransferApply": "{{itemName, it_definite, capitalize}} di {{pokemonNameWithAffix}} è stato assorbito\ndal {{typeName}} di {{pokemonName}}!",
+  "contactHeldItemTransferApply": "{{itemName, it_definite, capitalize}} di {{pokemonNameWithAffix}} è stato rubato\nda {{pokemonName}} con {{typeName}}!",
+  "enemyTurnHealApply": "{{pokemonNameWithAffix}}\nristabilisce parte dei PS!",
+  "bypassSpeedChanceApply": "{{pokemonName}} agisce più rapidamente del normale grazie al suo {{itemName}}!",
+  "tier": {
+    "common": "Comune",
+    "great": "Mega",
+    "ultra": "Ultra",
+    "rogue": "Rogue",
+    "master": "Master",
+    "luxury": "Chic"
+  }
+}
