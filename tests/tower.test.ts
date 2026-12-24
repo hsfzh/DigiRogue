@@ -51,10 +51,22 @@ describe('시작과 편성',()=>{
       expect(save.unlocked).toEqual(['agumon']);
     }
   });
-  it('가득 찬 파티에서 지정한 한 자리만 교체한다',()=>{
-    for(let slot=0;slot<4;slot++) {
+  it('5번째와 6번째 스캔 동료는 빈 자리에 자동 합류한다',()=>{
+    for(const size of [4,5]){
       const {run,save}=fresh();
-      run.battle.playerBench=Array.from({length:3},()=>training().enemy);
+      run.battle.playerBench=Array.from({length:size-1},(_,i)=>({...training().enemy,instance:-i-1}));
+      const id=run.battle.enemy.speciesId;
+      run.battle.seed=1;
+      takeTurn(save,'scan');
+      expect(run.phase).toBe('정비');
+      expect(members(run.battle)).toHaveLength(size+1);
+      expect(members(run.battle)[size]?.speciesId).toBe(id);
+    }
+  });
+  it('가득 찬 파티에서 지정한 한 자리만 교체한다',()=>{
+    for(let slot=0;slot<6;slot++) {
+      const {run,save}=fresh();
+      run.battle.playerBench=Array.from({length:5},()=>training().enemy);
       run.battle.seed=1;
       takeTurn(save,'scan');
       expect(run.phase).toBe('영입');
@@ -102,15 +114,15 @@ describe('시작과 편성',()=>{
     expect(run.floor).toBe(2);
     expect(members(run.battle).map(f=>f.speciesId)).not.toContain(run.battle.enemy.speciesId);
   });
-  it('네 칸을 넘겨 영입할 수 없고 포기해도 해금은 남는다',()=>{
+  it('여섯 칸을 넘겨 영입할 수 없고 포기해도 해금은 남는다',()=>{
     const {run,save}=fresh();
-    run.battle.playerBench=Array.from({length:3},()=>training().enemy);
+    run.battle.playerBench=Array.from({length:5},()=>training().enemy);
     run.battle.seed=1;
     takeTurn(save,'scan');
-    expect(()=>recruit(run,4)).toThrow();
+    expect(()=>recruit(run,6)).toThrow();
     recruit(run,null);
     expect(save.unlocked.length).toBe(2);
-    expect(members(run.battle)).toHaveLength(4);
+    expect(members(run.battle)).toHaveLength(6);
   });
   it('대기 HP와 PP, 주요 상태를 보존하고 교체 후 들어온 동료가 피격된다',()=>{
     const b=training();

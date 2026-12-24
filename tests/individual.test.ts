@@ -28,7 +28,7 @@ describe('파트너 개체값',()=>{
     for(const [i,iv] of [first,second].entries()){
       const r=s.run=begin('agumon',s.unlocked,41);
       enter(r);
-      if(i)r.battle.playerBench=Array.from({length:3},()=>training().enemy);
+      if(i)r.battle.playerBench=Array.from({length:5},()=>training().enemy);
       r.battle.enemy=fighter('patamon',5,iv);
       r.battle.seed=1;
       takeTurn(s,'scan');

@@ -10,17 +10,17 @@ import {learnedMoves,rebuild} from '../src/battle/loot';
 
 const start=()=>begin('agumon',['agumon'],123);
 describe('도전과 수집',()=>{
-  it('4인 편성은 서로 다른 개체와 비용을 유지한다',()=>{
-    const unlocked=['agumon','gabumon','guilmon','renamon','wargreymon'];
+  it('6인 편성은 서로 다른 개체와 비용을 유지한다',()=>{
+    const unlocked=['agumon','gabumon','guilmon','renamon','tentomon','patamon','palmon'];
     const s:Save={version:1,unlocked,research:Object.fromEntries(unlocked.map(id=>[id,6]))};
     addStarter(s,'agumon',true);
     expect(()=>addStarter(s,'agumon')).toThrow();
-    for(const id of unlocked.slice(1,4))addStarter(s,id);
-    expect(startingCost(s)).toBe(4);
+    for(const id of unlocked.slice(1,6))addStarter(s,id);
+    expect(startingCost(s)).toBe(6);
     const party=members(s.run!.battle);
-    expect(new Set(party.map(f=>f.instance)).size).toBe(4);
+    expect(new Set(party.map(f=>f.instance)).size).toBe(6);
     expect(party.every(f=>f.level===5)).toBe(true);
-    expect(()=>addStarter(s,'wargreymon')).toThrow();
+    expect(()=>addStarter(s,'palmon')).toThrow();
     const f=party[0]!;
     const t=learnedMoves(f).find(t=>!f.slots.some(x=>x.id===t.id))!;
     setMove(s.run!,0,0,t.id);expect(f.slots[0]!.id).toBe(t.id);
@@ -94,6 +94,17 @@ describe('도전과 수집',()=>{
     callPartner(r,'aquilamon',1);expect(r.bits).toBe(300);
     expect(options(r,r.battle.player).find(l=>l.partner==='aquilamon')?.reason).toBe('');
     expect(()=>callPartner(r,'aquilamon',2)).toThrow();
+  });
+  it('조그레스 파트너를 마지막 대기 자리에 호출하고 교체한 동료의 장비를 돌려준다',()=>{
+    const r=begin('tailmon',['tailmon'],42);
+    r.phase='거점';r.room='안전 거점';r.bits=300;
+    r.battle.playerBench=Array.from({length:5},(_,i)=>({...start().battle.player,instance:i+1}));
+    r.battle.playerBench[4]!.plugins=['파워'];
+    expect(()=>callPartner(r,'aquilamon',6)).toThrow();
+    callPartner(r,'aquilamon',5);
+    expect(members(r.battle)).toHaveLength(6);
+    expect(r.battle.playerBench[4]!.speciesId).toBe('aquilamon');
+    expect(r.inventory?.['파워']).toBe(1);
   });
   it('모든 사건에서 선택과 포기 후 진행된다',()=>{
     expect(events).toHaveLength(30);

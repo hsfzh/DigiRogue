@@ -7,7 +7,7 @@ import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,we
 import {descriptions,traitFor} from '../battle/traits';
 import {revert,previousForm,partners,callPartner,options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,guardian} from '../battle/encounters';
-import {gear,gearPool,learnedMoves} from '../battle/loot';
+import {partyLimit,gear,gearPool,learnedMoves} from '../battle/loot';
 import {prepare,roll,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
 import {rooms,loss,events,eventEnabled,chooseEvent,visit,rest,research,leave,specialPrice,specialBuy} from '../battle/rooms';
 import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,isScanner,items,rerollPrice,scanners,upgrades,usable,use} from '../battle/loot';
@@ -326,7 +326,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const items=members(b).map((f,i)=>card(f,i,
       !f.hp?'기절':mode==='영입'?'교체 대상':i===0?(mode==='교체'?'출전 중':'선발'):'대기 '+i,
       mode==='교체' ? !i || !canSwitch(b,i-1) : mode==='정비' && (!i || !f.hp)));
-    while (items.length<4) items.push('<div class="empty">빈자리</div>');
+    while (items.length<partyLimit) items.push('<div class="empty">빈자리</div>');
     return '<div class="party-grid">'+items.join('')+'</div>';
   }
   function slots(fn:(n:number)=>void) {
@@ -507,7 +507,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       `<button class="go" id="leave">${floorLabel(r)+1}층 입장 ▶</button>`);
     on('#leave',()=>void update(next=>leave(next.run!)));
     if(calls.length)on('#call',()=>{
-      const choices=calls.flatMap(id=>(party.length===4?[1,2,3]:[party.length])
+      const choices=calls.flatMap(id=>(party.length===partyLimit?party.map((_,i)=>i).slice(1):[party.length])
         .filter(slot=>party.some((f,i)=>i!==slot&&species(f.speciesId).links.some(l=>l.partner===id)))
         .map(slot=>({id,slot,label:species(id).name+' · '+(party[slot]?party[slot]!.name+' 교체':'파티 합류')})));
       panelList('파트너 호출 · 300비트',choices.map(c=>`<button class="mate" ${r.bits<300?'disabled':''}>${c.label}</button>`).join(''),station);
@@ -542,9 +542,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   function party() {
     const r=save.run!;
     show(`<header><button id="back">◀ 다시 선택</button><h1>파티 ${startingCost(save)}/10</h1><button id="challenge" ${members(r.battle).some(f=>species(f.speciesId).stage)?'disabled':''}>${r.rookie?'성장기 도전 · 진화 제한':'일반 도전'} ↔</button><span>${r.bits}비트</span></header>
-      <div class="party box"><div class="party-head"><b>8층 라이벌　|　10층 ${species(r.guardians![10]!).name}</b><span>파티 ${members(r.battle).length} / 4</span></div>
+      <div class="party box"><div class="party-head"><b>8층 라이벌　|　10층 ${species(r.guardians![10]!).name}</b><span>파티 ${members(r.battle).length} / ${partyLimit}</span></div>
       ${cards('정비')}
-      <div class="actions"><button id="add" ${members(r.battle).length===4?'disabled':''}>+ 파트너</button>
+      <div class="actions"><button id="add" ${members(r.battle).length>=partyLimit?'disabled':''}>+ 파트너</button>
       <button id="setup">편성 · 기술</button>
       <button id="bag">도구 관리</button>
       <button class="go" id="enter">1층 입장 ▶</button></div></div>`);
@@ -567,7 +567,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
 
   function recruitment() {
     const r=save.run!, f=r.candidate!, size=members(r.battle).length;
-    show(`<header><span>${floorLabel(r)}층</span><h1>스캔 성공</h1><span>파티 ${size} / 4</span></header>
+    show(`<header><span>${floorLabel(r)}층</span><h1>스캔 성공</h1><span>파티 ${size} / ${partyLimit}</span></header>
       <div class="party box"><div class="party-head"><b>${f.name}　Lv.${f.level}　HP ${f.hp}/${f.maxHp}</b>
       <span>교체할 동료 선택</span></div>
       ${cards('영입')}
@@ -755,7 +755,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     }
     if (r.phase==='영입') {
       const size=members(r.battle).length;
-      if (size===4) return recruitment();
+      if (size>=partyLimit) return recruitment();
       // 이전 버전에서 합류를 기다리던 저장 기록
       const next=structuredClone(save);
       recruit(next.run!,size);

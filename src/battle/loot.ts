@@ -53,6 +53,7 @@ export const count=(r:Run,key:string)=>r.inventory?.[key] ?? 0;
 export const amount=(r:Run,k:string)=>k===scanners[0]?r.scans:k==='기본 패치'?r.patches:k==='진화 코어'?r.cores:k==='조그레스 칩'?r.chips:count(r,k);
 export const isGear=(k:string)=>!!gear[k]||k.endsWith(' 코어')&&k!=='진화 코어';
 export const describe=(k:string)=>supplies[k]??upgrades[k]?.[2]??gear[k]?.[1]??k.split(' ')[0]+' 기술 위력 +20%';
+export const partyLimit=6;
 export const team=(r:Run)=>[r.battle.player,...r.battle.playerBench];
 export const isScanner=(k:string):k is Scanner=>scanners.some(name=>name===k);
 export function grant(r:Run,k:string,n:number) {

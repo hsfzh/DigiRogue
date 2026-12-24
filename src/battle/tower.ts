@@ -4,7 +4,7 @@ import {incubate} from './eggs';
 import {enterTrait,traitFor} from './traits';
 import {cap,foeLevel,guardian,wild,zone} from './encounters';
 import {prepareRoutes,setMove} from './evolution';
-import { partyXpBonuses,gearXpBonuses,cooperationXp,balanceXp,learnedMoves,gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
+import { partyLimit,partyXpBonuses,gearXpBonuses,cooperationXp,balanceXp,learnedMoves,gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
 import data from '../../data/game.json';
 import { move, species } from '../content/catalog';
 import { calculate } from '../battle/power';
@@ -160,7 +160,7 @@ export function startingCost(save:Save){
 export function addStarter(save:Save,id:string,latent=false,seed=1){
   const r=save.run,group=r?members(r.battle):[];
   const n=save.research?.[id]??0;
-  if((r&&r.phase!=='준비')||!save.unlocked.includes(id)||!species(id).starter||group.length>=4||
+  if((r&&r.phase!=='준비')||!save.unlocked.includes(id)||!species(id).starter||group.length>=partyLimit||
     group.some(f=>f.speciesId===id)||startingCost(save)+cost(save,id)>10||latent&&n<3||r?.rookie&&species(id).stage)throw new Error('편성 불가');
   const iv=save.starterIV?.[id];
   const run=save.run??=begin(id,save.unlocked,seed,latent,iv);
@@ -408,14 +408,14 @@ function settle(save:Save) {
   prepare(run);
   if(!run.candidate) run.market=market(run,()=>roll(s));
   run.phase=run.candidate ? '영입':'정비';
-  if (run.candidate && members(s).length<4) recruit(run,members(s).length);
+  if (run.candidate && members(s).length<partyLimit) recruit(run,members(s).length);
 }
 
 export function recruit(run:Run,slot:number|null) {
   if (run.phase!=='영입' || !run.candidate) throw new Error('영입 후보 없음');
   const b=run.battle;
   if (slot!==null) {
-    if (!Number.isInteger(slot) || slot<0 || slot>3 || slot>members(b).length) throw new Error('잘못된 자리');
+    if (!Number.isInteger(slot) || slot<0 || slot>=partyLimit || slot>members(b).length) throw new Error('잘못된 자리');
     for(const key of members(b)[slot]?.plugins??[]) grant(run,key,1);
     if (slot===0) b.player=run.candidate;
     else b.playerBench[slot-1]=run.candidate;

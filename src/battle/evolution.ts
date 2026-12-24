@@ -1,6 +1,6 @@
 import type {Run,Save} from './tower';
 import {species} from '../content/catalog';
-import {grant,count,team,learnedMoves,rebuild} from './loot';
+import {partyLimit,grant,count,team,learnedMoves,rebuild} from './loot';
 import {traitFor} from './traits';
 import {fighter} from './turn';
 import type {Fighter} from './rules';
@@ -87,7 +87,7 @@ export function partners(r:Run){
 export function callPartner(r:Run,id:string,slot:number){
   const group=team(r);
   if(r.phase!=='거점'||r.room!=='안전 거점'||!partners(r).includes(id)||r.rookie||r.bits<300||
-    r.recruitedAt===r.floor||slot<1||!Number.isInteger(slot)||slot>3||(group.length<4&&slot!==group.length))throw new Error('호출 불가');
+    r.recruitedAt===r.floor||slot<1||!Number.isInteger(slot)||slot>=partyLimit||(group.length<partyLimit&&slot!==group.length))throw new Error('호출 불가');
   const source=group.filter((_,i)=>i!==slot).find(f=>species(f.speciesId).links.some(l=>l.partner===id));
   if(!source)throw new Error('조그레스 대상이 파티에 남아야 합니다');
   const unit=fighter(id,Math.min(r.battle.levelCap,source.level),{hp:10,attack:10,defense:10,spAttack:10,spDefense:10,speed:10});
