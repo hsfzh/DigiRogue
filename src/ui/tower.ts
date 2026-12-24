@@ -120,12 +120,11 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   function start() {
     cleanup();
     show(`<h1 class="game-logo" aria-label="디지로그">
-      <svg viewBox="0 0 76 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+      <svg viewBox="0 0 72 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
         <path d="M0 1H10V4H3V11H10V14H0Z M12 0H15V16H12Z"/>
         <path transform="translate(18)" d="M0 1H11V4H7V7H8V8H9V9H10V10H11V14H10V13H9V12H8V11H7V10H6V9H5V10H4V11H3V12H2V13H1V14H0V10H1V9H2V8H3V7H4V4H0Z M13 0H16V16H13Z"/>
         <path transform="translate(37)" d="M1 0H15V6H4V7H15V10H10V13H16V16H0V13H7V10H1V4H12V3H1Z"/>
         <path transform="translate(56)" d="M1 1H15V11H12V4H1Z M0 13H16V16H0Z"/>
-        <path fill="#65efda" d="M73 13H76V16H73Z"/>
       </svg>
     </h1>
       <button id="start" class="go" autofocus>시작하기</button>

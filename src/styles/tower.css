@@ -5,7 +5,7 @@
   image-rendering:pixelated;
 }
 .tower.title {
-  background:linear-gradient(#06113330,#04162a55),var(--night,linear-gradient(#0c2443,#256881)) center/cover;
+  background:#0842bd url('../../assets/backgrounds/adventure.png') center/cover no-repeat;
   justify-items:center;align-content:center;gap:3.7cqw;
 }
 .tower h1.game-logo {
