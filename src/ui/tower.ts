@@ -73,7 +73,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     sheet.className='tower '+kind;
     sheet.hidden=false;
     sheet.innerHTML=html;
-    sheet.querySelector<HTMLElement>('[autofocus]')?.focus({preventScroll:true});
+    queueMicrotask(focusMenu);
   }
   function close() { sheet.hidden=true; sheet.replaceChildren(); modal=false; }
   function cleanup() { clearBattle?.(); clearBattle=undefined; }
@@ -93,7 +93,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       cleanup();
       show('<div class="box confirm"><h2>저장 데이터 오류</h2><button id="retry">다시 시도</button></div>');
       on('#retry',start);
-    } finally { busy=false; sheet.inert=false; }
+    } finally { busy=false; sheet.inert=false; focusMenu(); }
   }
   function start() {
     cleanup();
@@ -110,7 +110,6 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       on('#erase',()=>void guard(async()=>{
         await resetProfile();
         selected='agumon';
-        marketKeys=undefined;
         start();
         one('#reset-status').textContent='데이터 초기화 완료';
       }));
@@ -293,7 +292,6 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   function slots(fn:(n:number)=>void) {
     sheet.querySelectorAll<HTMLButtonElement>('[data-slot]:enabled').forEach(b=>b.onclick=()=>fn(Number(b.dataset.slot)));
   }
-  let marketKeys:((e:KeyboardEvent)=>void)|undefined;
   function store(focus=0) {
     const r=save.run!, m=r.market!, shop=goods(r).filter(g=>g.min<=r.floor);
     const entries=[...shop.map(g=>g.name),...m.cards.map(c=>c.name)];
@@ -337,18 +335,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     on('#bag',()=>bag(()=>store(focus)));
     on('#check',()=>{show(`<div class="party box"><h2>선발 변경</h2>${cards('정비')}<button id="cancel">돌아가기</button></div>`,'dialog');on('#cancel',()=>store(focus));slots(i=>void update(next=>lead(next.run!,i-1),()=>store(focus)));});
 
-    marketKeys=(e)=>{
-      const key=e.key;
-      if(key==='Enter'||key===' '){
-        if(document.activeElement?.closest('.actions'))return;
-        e.preventDefault();offers[focus]!.click();return;
-      }
-      const x=shop.length;
-      if(['ArrowUp','ArrowDown','w','s'].includes(key)) focus=focus<x?x+Math.floor(focus*m.cards.length/x):Math.floor((focus-x)*x/m.cards.length);
-      else if(['ArrowRight','d','ArrowLeft','a'].includes(key))focus=(focus+(['ArrowRight','d'].includes(key)?1:-1)+offers.length)%offers.length;
-      else return;
-      e.preventDefault();offers[focus]!.focus();
-    };
+    sheet.querySelectorAll<HTMLButtonElement>('.actions button').forEach(button=>{
+      button.onfocus=()=>offers.forEach(b=>b.setAttribute('aria-pressed','false'));
+    });
   }
   function bag(back:()=>void,afterReward=false){
     const r=save.run!;
@@ -633,9 +622,68 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       label.append(conditions);
     }
   }
+  function focusMenu(){
+    if(busy||sheet.hidden||sheet.contains(document.activeElement))return;
+    const initial=sheet.querySelector<HTMLButtonElement>('[autofocus]:enabled,.offer[aria-pressed=true]');
+    const first=sheet.querySelector<HTMLButtonElement>('.bag-grid button:enabled,.party-grid button:enabled,#scanner0,#enter,#continue');
+    const fallback=modal?sheet.querySelector<HTMLButtonElement>('button:enabled'):null;
+    (initial??first??fallback)?.focus({preventScroll:true});
+  }
+
+  function menuKey(e:KeyboardEvent){
+    const key=e.key;
+    if(key==='Escape'){
+      e.preventDefault();
+      if(e.repeat)return;
+      const cancel=sheet.querySelector<HTMLButtonElement>('#cancel,#back');
+      if(cancel)cancel.click();
+      else sheet.querySelector<HTMLButtonElement>('.free .offer')?.focus();
+      return;
+    }
+    const buttons=Array.from(sheet.querySelectorAll<HTMLButtonElement>('button:enabled')).filter(b=>b.getClientRects().length);
+    const current=sheet.querySelector<HTMLButtonElement>('.offer[aria-pressed=true]')??
+      buttons.find(b=>b===document.activeElement)??buttons[0];
+    if(!current)return;
+    if(key==='Enter'||key===' '){
+      e.preventDefault();
+      if(!e.repeat)current.click();
+      return;
+    }
+    const horizontal=['ArrowLeft','ArrowRight','a','d'].includes(key);
+    if(!horizontal&&!['ArrowUp','ArrowDown','w','s'].includes(key))return;
+    e.preventDefault();
+    const sign=['ArrowLeft','ArrowUp','a','w'].includes(key)?-1:1;
+    const rotated=matchMedia('(orientation: portrait)').matches;
+    // 모바일에서 회전된 게임 화면도 게임 기준의 행과 열로 비교한다.
+    function center(button:HTMLButtonElement){
+      const r=button.getBoundingClientRect();
+      const x=r.left+r.width/2,y=r.top+r.height/2;
+      return rotated?{x:y,y:-x}:{x,y};
+    }
+    const origin=center(current);
+    let best:HTMLButtonElement|undefined,score=Infinity;
+    for(const button of buttons){
+      const pos=center(button);
+      const dx=pos.x-origin.x,dy=pos.y-origin.y;
+      const along=sign*(horizontal?dx:dy);
+      if(along<1)continue;
+      if(horizontal && Math.abs(dy)>current.offsetHeight/2)continue;
+      const distance=horizontal?along:along*4+Math.abs(dx);
+      if(distance<score){best=button;score=distance;}
+    }
+    if(!best && (buttons.every(b=>Math.abs(center(b).y-origin.y)<1)||buttons.every(b=>Math.abs(center(b).x-origin.x)<1)))
+      best=buttons[buttons.indexOf(current)+sign];
+    const target=best??current;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
   window.addEventListener('keydown',e=>{
-    if(busy)return;
-    if(!sheet.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.startsWith('Arrow') && sheet.querySelector('.tiles')){
+    if(busy||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!sheet.hidden && (modal||sheet.classList.contains('market')||sheet.querySelector('.party'))){
+      menuKey(e);
+      return;
+    }
+    if(!sheet.hidden && e.key.startsWith('Arrow') && sheet.querySelector('.tiles')){
       e.preventDefault();
       const tiles=one('.tiles');
       const buttons=Array.from(tiles.querySelectorAll<HTMLButtonElement>('button:enabled'));
@@ -652,13 +700,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       return;
     }
     if(e.repeat)return;
-    if(!sheet.hidden && e.code==='KeyC' && !e.ctrlKey && !e.metaKey && !e.altKey && sheet.querySelector('#iv')){
+    if(!sheet.hidden && e.code==='KeyC' && sheet.querySelector('#iv')){
       e.preventDefault();
       one('#iv').click();
       return;
-    }
-    if(!sheet.hidden&&sheet.classList.contains('market')){
-      marketKeys?.(e);
     }
     if (e.key==='Escape' && !sheet.hidden) sheet.querySelector<HTMLButtonElement>('#cancel,#back')?.click();
   },{signal:controller.signal});

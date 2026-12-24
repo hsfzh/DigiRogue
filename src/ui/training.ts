@@ -71,6 +71,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   function toggleHelp(){
     resetTap();
     help=!help;
+    if(document.activeElement===parent.querySelector('#explain'))commands.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
     explain();
   }
   const aside=get('aside');
@@ -101,7 +102,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     const buttons=Array.from(commands.querySelectorAll('button'));
     buttons.forEach((b,i)=>{
       const mark=()=>buttons.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
-      b.onfocus=b.onpointerenter=mark;
+      if(!b.disabled)b.onfocus=b.onpointerenter=mark;
       if(!i)mark();
     });
     get('#fight').onclick=()=>{
@@ -187,7 +188,6 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
         touchDown=false;
         if(busy||live?.blocked())return;
         select(id);
-        if(help)return;
         if(touch&&pendingTap!==id){
           pendingTap=id;
           tapHint.hidden=false;
@@ -201,7 +201,8 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   }
 
   async function commit() {
-    if (busy || help || battle.result !== '진행') return;
+    if (busy || battle.result !== '진행') return;
+    if(help)toggleHelp();
     resetTap();
     if (live) {
       if (!live.blocked()) await live.choose(selected);
@@ -248,13 +249,17 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   get('#replay').onclick = () => restart(reversed);
   get('#reverse').onclick = () => restart(!reversed);
   window.addEventListener('keydown', event => {
-    if (live?.blocked()) return;
+    if (event.defaultPrevented || live?.blocked()) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (event.repeat && ['enter',' ','1','2','3','4'].includes(key)) { event.preventDefault(); return; }
     if (busy || battle.result !== '진행') return;
     if(event.code==='KeyC'&&!main){if(!event.repeat)toggleHelp();return;}
-    if(key==='escape'&&!main&&live){get(help?'#explain':'#return').click();return;}
+    if(key==='escape'&&!main&&live){
+      event.preventDefault();
+      if(!event.repeat)get(help?'#explain':'#return').click();
+      return;
+    }
     if (key === 'enter' || key === ' ') {
       if (document.activeElement === get('#speed') || document.activeElement?.closest('.tower-controls')) return;
       event.preventDefault();
@@ -269,10 +274,12 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       : ['arrowup','arrowdown','w','s'].includes(key) ? 2 : 0;
     if (!axis && !number) return;
     event.preventDefault();
-    const button = list[number ? Number(key) - 1 : index ^ axis];
+    const button = number ? list[Number(key)-1] :
+      [index^axis,index^3,index^(3-axis)].map(i=>list[i]).find(b=>b&&!b.disabled);
     if (button && !button.disabled) {
       button.focus();
-      if(!main)select(Number(button.value));
+      if(main)list.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      else select(Number(button.value));
       if (number) button.click();
     }
   }, { signal: controller.signal });
