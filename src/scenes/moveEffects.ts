@@ -94,26 +94,10 @@ function resources(scene: Phaser.Scene, clip: Clip, id: number) {
 }
 
 export function preloadEffects(scene: Phaser.Scene) {
-  scene.load.once('filecomplete-json-effect-index', (_: string, __: string, index: Index) => {
-    const queued = new Set<string>();
-    for (const id of [10, 33, 43, 52, 98, 129, 165, 336]) {
-      const key = index.moves[id]?.[0];
-      if (!key) continue;
-      scene.load.once('filecomplete-json-' + key, (_: string, __: string, data: Clip | Clip[]) => {
-        for (const clip of Array.isArray(data) ? data : [data]) {
-          for (const [name, load] of resources(scene, clip, id)) {
-            if (!queued.has(name)) load();
-            queued.add(name);
-          }
-        }
-      });
-      scene.load.json(key, base + 'battle-anims/' + key + '.json');
-    }
-  });
   scene.load.json('effect-index', base + 'playback.json');
 }
 
-// 연습전 이외의 자료는 재생 직전에만 읽고 재생 후 해제한다.
+// 기술별 이미지와 소리는 재생 직전에 읽고 종료 후 해제한다.
 function loadQueue(scene: Phaser.Scene) {
   return new Promise<void>(resolve => {
     scene.load.once('complete', () => resolve());
@@ -127,24 +111,25 @@ export async function playEffect(scene: Phaser.Scene, action: EffectAction, rate
   if (!original || action.missed) return false;
   const key = replacements[original] ?? original;
   const temporary = !scene.cache.json.exists(key);
-  if (temporary) {
-    scene.load.json(key, base + 'battle-anims/' + key + '.json');
-    await loadQueue(scene);
-  }
-  const data: Clip | Clip[] | undefined = scene.cache.json.get(key);
-  const left = action.side === 'player';
-  let clip = Array.isArray(data) ? data[left ? 0 : 1] ?? data[0] : data;
-  // 비상식량은 적군 시점에만 씹는 소리가 기록되어 있다.
-  if (action.moveId === 747 && left && Array.isArray(data) && clip && data[1]) {
-    clip = { ...clip, frameTimedEvents: data[1].frameTimedEvents };
-  }
-  if (!clip?.frames.length) return false;
-  const items = resources(scene, clip, action.moveId);
-  if (items.size) {
-    for (const load of items.values()) load();
-    await loadQueue(scene);
-  }
+  let items=new Map<string,()=>void>();
   try {
+    if (temporary) {
+      scene.load.json(key, base + 'battle-anims/' + key + '.json');
+      await loadQueue(scene);
+    }
+    const data: Clip | Clip[] | undefined = scene.cache.json.get(key);
+    const left = action.side === 'player';
+    let clip = Array.isArray(data) ? data[left ? 0 : 1] ?? data[0] : data;
+    // 비상식량은 적군 시점에만 씹는 소리가 기록되어 있다.
+    if (action.moveId === 747 && left && Array.isArray(data) && clip && data[1]) {
+      clip = { ...clip, frameTimedEvents: data[1].frameTimedEvents };
+    }
+    if (!clip?.frames.length) return false;
+    items = resources(scene, clip, action.moveId);
+    if (items.size) {
+      for (const load of items.values()) load();
+      await loadQueue(scene);
+    }
     await render(scene, action, rate, player, enemy, impact, clip, !left && !Array.isArray(data));
     return true;
   } finally {
@@ -250,6 +235,8 @@ function render(scene: Phaser.Scene, action: EffectAction, rate: number,
     function audio(name: string, pitch: number, volume: number) {
       const buffer = scene.cache.audio.get(name);
       if (!buffer) return;
+      // 중지된 컨텍스트에서는 종료 이벤트가 오지 않아 소리와 버퍼가 계속 대기한다.
+      if (scene.sound instanceof Phaser.Sound.WebAudioSoundManager && scene.sound.context.state !== 'running') return;
       scene.sound.play(name, { volume: volume / 250, rate: rate * pitch });
       if (Number.isFinite(buffer.duration)) end = Math.max(end, elapsed + buffer.duration * 1000 / pitch);
     }

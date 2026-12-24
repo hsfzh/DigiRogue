@@ -1,5 +1,5 @@
 import {axes,labels} from '../battle/individual';
-import {ivChart} from './ivChart';
+import {baseChart,ivChart} from './ivChart';
 import {icons,defaultGear,defaultItem} from '../content/items';
 import {dispenser,eggArt,reveal} from './eggDraw';
 import {spriteUrl} from '../content/sprites';
@@ -55,7 +55,7 @@ function card(f:Fighter,index:number,caption:string,disabled=false) {
 }
 
 export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>,
-    animate:(a:Action,rate:number,impact:()=>void)=>Promise<void>) {
+    animate:(a:Action,rate:number,impact:()=>void)=>Promise<void>,clearUnits:()=>void) {
   const sheet=document.createElement('div');
   sheet.className='tower';
   sheet.style.setProperty('--night',`url("${import.meta.env.BASE_URL}assets/backgrounds/night.png")`);
@@ -88,7 +88,13 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       else tiles.scrollTop=drag.start+(drag.axis==='x'?dx:dy);
     },{passive:false});
   }
+  let rosterObserver:IntersectionObserver|undefined;
+  function stopRoster(){
+    rosterObserver?.disconnect();
+    rosterObserver=undefined;
+  }
   function show(html:string,kind='screen') {
+    stopRoster();
     modal=kind==='dialog';
     sheet.className='tower '+kind;
     sheet.hidden=false;
@@ -96,7 +102,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     sheet.querySelectorAll<HTMLElement>('.tiles,.station-body,.bag-grid,.growth-list,.learn-info,.market-head span').forEach(mobileScroll);
     queueMicrotask(focusMenu);
   }
-  function close() { sheet.hidden=true; sheet.replaceChildren(); modal=false; }
+  function close() { stopRoster(); sheet.hidden=true; sheet.replaceChildren(); modal=false; }
   function cleanup() { clearBattle?.(); clearBattle=undefined; }
   function confirmChoice(text:string,ok:string,yes:()=>void,no:()=>void) {
     show(`<div class="box confirm"><h2>${text}</h2><div class="actions"><button id="cancel" autofocus>취소</button>
@@ -119,6 +125,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   const floorLabel=(r:NonNullable<Save['run']>)=>r.floor+10*(r.loop??0);
   function start() {
     cleanup();
+    clearUnits();
     show(`<h1 class="game-logo" aria-label="디지로그">
       <svg viewBox="0 0 72 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
         <path d="M0 1H10V4H3V11H10V14H0Z M12 0H15V16H12Z"/>
@@ -273,17 +280,29 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const unlocked=new Set(save.unlocked);
     const list=[...starters].sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
       || Number(b.id==='agumon')-Number(a.id==='agumon'));
-    show(`<header><button id="back">◀ 뒤로</button><h1>파트너 ${startingCost(save)}/10</h1><button id="dex">도감</button><button id="prefs">설정</button><button id="iv" aria-pressed="false" aria-controls="partner-info">C 개체값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
+    show(`<header class="partner-head"><button id="back">◀ 뒤로</button><h1>파트너 ${startingCost(save)}/10</h1><button id="dex">도감</button><button id="prefs">설정</button><button id="iv" aria-pressed="false" aria-controls="partner-info">C 개체값</button><button id="base-stats" aria-pressed="false" aria-controls="partner-info">V 종족값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
       <div class="pick-wrap"><div class="roster box"><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
         const locked=!unlocked.has(f.id);
-        return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}>
-          ${art(f.id,locked)}${locked?'<i class="lock"></i>':''}</button>`;
+        return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}></button>`;
       }).join('')}</div></div><div id="partner-info" class="bio box"></div></div>`);
     on('#back',save.run?party:start);
     on('#prefs',()=>settings(pick));
     on('#dex',dex);
     on('#eggs',()=>nursery(pick));
     const tiles=one('.tiles');
+    // 버튼은 유지해 방향키 이동과 스크롤 높이를 보존한다. 그림은 표시 영역 주변만 만든다.
+    rosterObserver=new IntersectionObserver((entries,observer)=>{
+      if(observer!==rosterObserver)return;
+      for(const entry of entries){
+        const button=entry.target as HTMLButtonElement;
+        if(!entry.isIntersecting){
+          if(button.firstChild)button.replaceChildren();
+        }else if(!button.firstChild){
+          button.innerHTML=art(button.dataset.id!,button.disabled)+(button.disabled?'<i class="lock"></i>':'');
+        }
+      }
+    },{root:tiles,rootMargin:'40% 40%'});
+    for(const tile of Array.from(tiles.children))rosterObserver.observe(tile);
     tiles.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>b.onclick=()=>{
       if(selected===b.dataset.id)return;
       one('.tiles [aria-pressed=true]').setAttribute('aria-pressed','false');
@@ -305,17 +324,21 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const unlocked=points(save,selected)>=researchCost;
     const moves=row.learn.filter(m=>m.level<=5).slice(-4).map(m=>move(m.id));
     const links=row.links.filter(l=>!l.partner).map(l=>species(l.id).name);
-    const toggle=one('#iv');
-    const showIV=toggle.getAttribute('aria-pressed')==='true';
-    on('#iv',()=>{
-      toggle.setAttribute('aria-pressed',String(!showIV));
-      details(latent);
-    });
+    const iv=one('#iv'),base=one('#base-stats');
+    const showBase=base.getAttribute('aria-pressed')==='true';
+    const showChart=showBase||iv.getAttribute('aria-pressed')==='true';
+    for(const button of [iv,base]){
+      button.onclick=()=>{
+        const enable=button.getAttribute('aria-pressed')!=='true';
+        for(const tab of [iv,base])tab.setAttribute('aria-pressed',String(tab===button&&enable));
+        details(latent);
+      };
+    }
     const bio=one('.bio');
-    bio.classList.toggle('show-iv',showIV);
-    bio.innerHTML=showIV?`
-      <div class="iv-heading"><b>${row.name}</b><span>${trait}</span></div>
-      ${ivChart(save.starterIV![selected]!)}
+    bio.classList.toggle('show-iv',showChart);
+    bio.innerHTML=showChart?`
+      <div class="iv-heading"><b>${row.name}</b><span>${showBase?'종족값 합계 '+axes.reduce((sum,k)=>sum+row.base[k],0):trait}</span></div>
+      ${showBase?baseChart(row.base):ivChart(save.starterIV![selected]!)}
       <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`:`<div class="summary"><div class="portrait">${art(row.id)}</div>
       <div><h2>${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
       <div class="routes" role="region" aria-label="기술과 특성, 진화 후보" tabindex="0">
@@ -323,7 +346,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <div class="trait-info"><button id="trait" ${unlocked?'':'disabled'}>${latent?'잠재':'기본'} · ${trait}　${unlocked?'전환 ↔':'잠재 '+points(save,selected)+'/3'}</button>
        <p>${descriptions[trait]}</p><strong>진화 후보</strong><p>${links.join(' · ') || '없음'}</p></div></div>
       <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`;
-    if(!showIV){
+    if(!showChart){
       // 상세 영역은 파트너 변경과 개체값 전환 때마다 새로 만들어진다.
       const routes=one('.routes');
       mobileScroll(routes);
@@ -914,13 +937,13 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       return;
     }
     if(e.repeat)return;
-    if(!sheet.hidden && e.code==='KeyC' && sheet.querySelector('#iv')){
+    if(!sheet.hidden && (e.code==='KeyC'||e.code==='KeyV') && sheet.querySelector('#iv')){
       e.preventDefault();
-      one('#iv').click();
+      one(e.code==='KeyV'?'#base-stats':'#iv').click();
       return;
     }
     if (e.key==='Escape' && !sheet.hidden) sheet.querySelector<HTMLButtonElement>('#cancel,#back,#skip-move,#growth-next')?.click();
   },{signal:controller.signal});
   start();
-  return ()=>{ controller.abort(); cleanup(); sheet.remove(); };
+  return ()=>{ controller.abort(); stopRoster(); cleanup(); sheet.remove(); };
 }

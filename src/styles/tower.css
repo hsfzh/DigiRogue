@@ -88,6 +88,11 @@
 .tower .party {display:flex;flex-direction:column;justify-content:space-between;width:91cqw;gap:1.4cqw;padding:2cqw}
 .party-head {font-size:2.15cqw}
 .party-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw}
+.tower .partner-head {gap:.45cqw;white-space:nowrap}
+.tower .partner-head h1 {font-size:2.45cqw}
+.tower .partner-head button {padding-inline:.9cqw;font-size:1.76cqw}
+.tower .partner-head>span {font-size:1.58cqw}
+.tower #base-stats[aria-pressed=true] {color:#bce8ff;background:#1d4d80;box-shadow:inset 0 -.4cqw #79caff}
 .tower #iv[aria-pressed=true] {color:#92ffed;background:#225471;box-shadow:inset 0 -.4cqw #6df5e2}
 .bio.show-iv {grid-template-rows:4cqw minmax(0,1fr) 5.7cqw}
 .iv-heading {display:flex;align-items:center;justify-content:space-between;gap:1cqw;line-height:1.1}

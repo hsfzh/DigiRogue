@@ -68,6 +68,21 @@ export class BootScene extends Phaser.Scene {
     window.addEventListener('resize', resize);
     resize();
     let current='';
+    // 현재 전투에서 직접 불러온 두 프레임만 관리한다. 배경과 공용 텍스처는 그대로 둔다.
+    const frames=new Set<string>();
+    const releaseFrames=(keep:Set<string>)=>{
+      for(const key of frames){
+        if(keep.has(key))continue;
+        if(this.textures.exists(key))this.textures.remove(key);
+        frames.delete(key);
+      }
+    };
+    const clearUnits=()=>{
+      for(const unit of this.units.values())unit.destroy();
+      this.units.clear();
+      releaseFrames(new Set());
+      current='';
+    };
     const show = (swap: boolean,battle?:Battle) => {
 
       for (const side of sides) {
@@ -93,9 +108,12 @@ export class BootScene extends Phaser.Scene {
     const display=async (battle:Battle)=>{
       const ids=sides.map(side=>battle[side].speciesId);
       if (ids.join('/')===current) return;
+      const active=new Set<string>();
       let pending=false;
       for (const id of new Set(ids)) for (const n of [1,2]) {
+        active.add(id+n);
         if (this.textures.exists(id+n)) continue;
+        frames.add(id+n);
         this.load.image(id+n,spriteUrl(id,n===1?'idle_01':'idle_02'));
         pending=true;
       }
@@ -104,6 +122,7 @@ export class BootScene extends Phaser.Scene {
         this.load.start();
       });
       show(false,battle);
+      releaseFrames(active);
       current=ids.join('/');
     };
     const params=new URLSearchParams(location.search);
@@ -122,9 +141,10 @@ export class BootScene extends Phaser.Scene {
             this.units.get('player')!, this.units.get('enemy')!, () => {}, variant);
         })
       : test ? mountTraining(arena.parentElement!, show, this.animate.bind(this))
-      : mountTower(arena.parentElement!,display,this.animate.bind(this));
+      : mountTower(arena.parentElement!,display,this.animate.bind(this),clearUnits);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
 
+      clearUnits();
       observer.disconnect();
       window.removeEventListener('resize', resize);
       cleanup();
