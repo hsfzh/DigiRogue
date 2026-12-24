@@ -14,7 +14,7 @@ describe('기획서 3장과 종별 데이터', () => {
   it('개체치 20인 아구몬의 두 레벨을 검산한다', () => {
     const { player } = training();
     expect(player).toMatchObject({ hp: 21, attack: 12 });
-    expect(player.slots.map(s => s.id)).toEqual([52, 10, 43, 33]);
+    expect(player.slots.map(s => s.id)).toEqual([52, 10, 43, 172]);
     const iv = { hp: 20, attack: 20, defense: 20, spAttack: 20, spDefense: 20, speed: 20 };
     expect(statsAt(species('agumon').base, iv, 50)).toMatchObject({ hp: 125, attack: 80 });
   });

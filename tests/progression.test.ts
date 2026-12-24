@@ -257,29 +257,29 @@ describe('전투 후 성장 정산',()=>{
     const copy=structuredClone(r);
     const growth=copy.growth!;
     expect(growth.rows.map(row=>row.instance)).toEqual([0,12]);
-    expect(growth.rows[0]).toMatchObject({before,from:5,added:[172]});
+    expect(growth.rows[0]).toMatchObject({before,from:5,added:[33]});
     expect(copy.battle.player.level).toBe(8);
     expect(levelStats(copy.battle.player).hp).toBeGreaterThan(before.hp);
-    expect(growth.pending.map(x=>x.id)).toEqual([172,172]);
+    expect(growth.pending.map(x=>x.id)).toEqual([33,33]);
     const previous=copy.battle.player.slots[0]!.id;
     decideSkill(copy,0);
-    expect(copy.battle.player.slots[0]!.id).toBe(172);
+    expect(copy.battle.player.slots[0]!.id).toBe(33);
     expect(learnedMoves(copy.battle.player).find(t=>t.id===previous)?.pp).toBe(1);
     decideSkill(copy);
     expect(copy.growth).toBeUndefined();
     expect(copy.battle.playerBench[0]!.slots[0]!.id).toBe(previous);
-    expect(learnedMoves(copy.battle.playerBench[0]!).some(t=>t.id===172)).toBe(true);
+    expect(learnedMoves(copy.battle.playerBench[0]!).some(t=>t.id===33)).toBe(true);
   });
   it('빈 기술 칸을 자동으로 채우고 최종전은 교체 없이 정산한다',()=>{
     const r=begin('agumon',['agumon'],51);
     const f=fighter('agumon',2,r.battle.player.iv);
     recordGrowth(r,f,rebuild(f,5));
-    expect(r.growth!.rows[0]!.added).toEqual([43,33]);
+    expect(r.growth!.rows[0]!.added).toEqual([43,172]);
     expect(r.growth!.pending).toEqual([]);
     delete r.growth;
     r.floor=100;
     recordGrowth(r,r.battle.player,rebuild(r.battle.player,11));
-    expect(r.growth!.rows[0]!.added).toEqual([172,116]);
+    expect(r.growth!.rows[0]!.added).toEqual([33,116]);
     expect(r.growth!.pending).toEqual([]);
   });
   it('진화 시 이미 아는 기술은 다시 묻지 않는다',()=>{

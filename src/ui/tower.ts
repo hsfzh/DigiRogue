@@ -724,7 +724,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const next=structuredClone(save);
       const actions=takeTurn(next,input);
       const r=next.run!;
-      save=await progress(next);
+      // 진행 중에는 진입 시점의 저장본을 그대로 둔다. 결과와 보상은 함께 확정한다.
+      save=r.phase==='전투'?next:await progress(next);
       close();
       const hud=oneHud();
       hud.inert=true;

@@ -155,9 +155,7 @@ export function begin(id:string,unlocked:string[],seed:number,latent=false,regis
 }
 
 export function cost(save:Save,id:string){
-  const {stage,base}=species(id);
-  const peak=Math.max(...Object.values(base));
-  const price=[2+Number(peak>=75),4+Number(peak>=100),6+Number(peak>=120),8+Number(peak>=130)+Number(peak>=155)][stage]??99;
+  const price=species(id).starterCost;
   const n=save.research?.[id]??0;
   return Math.max(1,price-Number(n>=4)-Number(n>=6));
 }
