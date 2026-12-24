@@ -9,16 +9,10 @@
   justify-items:center;align-content:center;gap:3.7cqw;
 }
 .tower h1.game-logo {
-  margin:0 0 3cqw;position:relative;font-size:10cqw;line-height:1.16;letter-spacing:.25cqw;
-  color:#ffdd6b;transform:skewX(-7deg);text-shadow:0 .65cqw #cb5727,0 1.2cqw #843526;
-  filter:drop-shadow(.4cqw .4cqw #06182e) drop-shadow(-.4cqw -.4cqw #06182e) drop-shadow(0 .6cqw #06182e);
+  width:48cqw;margin:0 0 3cqw;color:#f0faff;
+  filter:drop-shadow(0 .55cqw #122847);
 }
-.game-logo span {color:#a3f6ff;text-shadow:0 .65cqw #199ac4,0 1.2cqw #176095}
-.game-logo:before,.game-logo:after {
-  content:'';position:absolute;top:44%;width:1.3cqw;height:1.3cqw;background:#91f3ff;
-  left:-3.1cqw;box-shadow:-1.3cqw -1.3cqw #40b3de,-1.3cqw 1.3cqw #40b3de,-3.9cqw 0 #fff;
-}
-.game-logo:after {left:auto;right:-3.1cqw;transform:scaleX(-1)}
+.game-logo svg {display:block;width:100%}
 .tower #reset {font-size:1.9cqw;padding:1.2cqw 2cqw;background:#0b1c38e8;color:#d7eaff;box-shadow:0 0 0 .22cqw #7495b6}
 .tower #reset:is(:hover,:focus-visible) {color:#ffc2a2;outline:.26cqw solid #ffa589}
 #reset-status {position:absolute;bottom:2cqw;background:#08182eee;color:#98f3e0;padding:.6cqw 1cqw}
@@ -231,6 +225,19 @@
 .learn-slots {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw}
 .learn-slots button {min-height:13cqw;padding:.85cqw;text-align:left;overflow-wrap:anywhere}
 .learn-pick b {font-size:2.13cqw}
+.compare-moves h2 {text-align:center;overflow-wrap:anywhere}
+.move-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3cqw;min-height:0}
+.move-detail {
+  --accent:#b3d7fa;background:#203450;border-top:.45cqw solid var(--accent);
+  padding:1.25cqw 1.6cqw;min-height:0;display:flex;flex-direction:column;gap:.48cqw;
+}
+.move-detail:last-child {--accent:#7bf2da;background:#15394a}
+.move-detail small,.move-detail dt {color:var(--accent);font-size:1.68cqw}
+.move-detail h3 {margin:0;font-size:2.4cqw;overflow-wrap:anywhere}
+.move-detail dl {display:grid;grid-template-columns:repeat(3,1fr);margin:.45cqw 0;text-align:center;background:#07192d85;padding:.7cqw}
+.move-detail dd {margin:.25cqw 0 0;font-size:2.1cqw}
+.move-detail .learn-info {padding:0;background:none;border:0;font-size:1.85cqw;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;max-height:14cqw}
+.compare-moves .actions button {min-width:16cqw}
 .growth .party-head {gap:1cqw}
 .growth #skip-move {flex-shrink:0}
 @media (orientation:portrait) {

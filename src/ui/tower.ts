@@ -119,7 +119,15 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   const floorLabel=(r:NonNullable<Save['run']>)=>r.floor+10*(r.loop??0);
   function start() {
     cleanup();
-    show(`<h1 class="game-logo" aria-label="디지로그"><span>디지</span>로그</h1>
+    show(`<h1 class="game-logo" aria-label="디지로그">
+      <svg viewBox="0 0 76 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+        <path d="M0 1H10V4H3V11H10V14H0Z M12 0H15V16H12Z"/>
+        <path transform="translate(18)" d="M0 1H11V4H7V7H8V8H9V9H10V10H11V14H10V13H9V12H8V11H7V10H6V9H5V10H4V11H3V12H2V13H1V14H0V10H1V9H2V8H3V7H4V4H0Z M13 0H16V16H13Z"/>
+        <path transform="translate(37)" d="M1 0H15V6H4V7H15V10H10V13H16V16H0V13H7V10H1V4H12V3H1Z"/>
+        <path transform="translate(56)" d="M1 1H15V11H12V4H1Z M0 13H16V16H0Z"/>
+        <path fill="#65efda" d="M73 13H76V16H73Z"/>
+      </svg>
+    </h1>
       <button id="start" class="go" autofocus>시작하기</button>
       <button id="reset">데이터 초기화</button>
       <p id="reset-status" role="status"></p>`,'title');
@@ -471,6 +479,26 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       when('.transform-ok',n=>void update(next=>evolve(next,index,o.id,partners[n]?.instance),again));
     });
   }
+  function compareMoves(f:Fighter,slot:number,incoming:{id:number;pp:number},accept:()=>void,cancel:()=>void){
+    const detail=(label:string,t:{id:number;pp:number})=>{
+      const m=move(t.id);
+      const effect=m.description.replace(/^\S+ (?:물리 공격|특수 공격|변화기)(?: · 위력 \d+)?(?: · 명중 \d+%)? — /,'');
+      return `<section class="move-detail">
+        <small>${label}</small><h3>${m.name}</h3><div>${m.type} · ${m.category}</div>
+        <dl><div><dt>위력</dt><dd>${m.power>0?m.power:'—'}</dd></div>
+          <div><dt>명중률</dt><dd>${m.accuracy<0?100:m.accuracy}</dd></div>
+          <div><dt>PP</dt><dd>${t.pp}/${m.pp}</dd></div></dl>
+        <p class="learn-info" tabindex="0">${effect}</p>
+      </section>`;
+    };
+    show(`<div class="box growth compare-moves" role="dialog" aria-labelledby="compare-title">
+      <h2 id="compare-title">${f.name} · 기술 교체</h2>
+      <div class="move-pair">${detail('교체할 기술',f.slots[slot]!)}${detail('새 기술',incoming)}</div>
+      <div class="actions"><button id="cancel">취소</button><button class="go" id="accept" autofocus>확인</button></div>
+    </div>`,'dialog');
+    on('#cancel',cancel);
+    on('#accept',accept);
+  }
   function editMoves(index:number,back:()=>void,slot=0){
     const r=save.run!,f=members(r.battle)[index]!;
     const available=learnedMoves(f).filter(t=>!f.slots.some(x=>x.id===t.id));
@@ -481,7 +509,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         return `<button class="skill">${m.name}　${t.pp}/${m.pp} PP<small>${m.description}</small></button>`;
       }).join('')||'교체 기술 없음'}</div>`,back);
     when('.equipped',i=>editMoves(index,back,i));
-    when('.skill',i=>void update(next=>setMove(next.run!,index,slot,available[i]!.id),()=>editMoves(index,back,slot)));
+    const again=()=>editMoves(index,back,slot);
+    when('.skill',i=>compareMoves(f,slot,available[i]!,
+      ()=>void update(next=>setMove(next.run!,index,slot,available[i]!.id),again),again));
   }
   function chooseRoom(){
     const r=save.run!,end=zone(r.floor)*10;
@@ -743,7 +773,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <p>교체할 기술 선택　·　남은 기술 ${growth.pending.length}개</p></div>`,'dialog');
     if(growth.pending.length>1)on('#skip-all',()=>confirmChoice('남은 '+growth.pending.length+'개 기술 모두 보류','유지',()=>void update(next=>{delete next.run!.growth;},done),()=>growthScreen(done)));
     on('#skip-move',()=>void update(next=>decideSkill(next.run!),done));
-    when('.swap-move',slot=>confirmChoice(move(f.slots[slot]!.id).name+' → '+skill.name,'교체',
+    when('.swap-move',slot=>compareMoves(f,slot,{id:entry.id,pp:skill.pp},
       ()=>void update(next=>decideSkill(next.run!,slot),done),()=>growthScreen(done)));
   }
 
