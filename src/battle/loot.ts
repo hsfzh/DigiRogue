@@ -153,6 +153,7 @@ export function drawCards(r:Run,random:()=>number) {
     const roll=random()*100;
     let rank=weights.findIndex(n=>roll<n);
     if(count(r,'행운의 디지타마') && random()<count(r,'행운의 디지타마')*.1) rank=Math.min(4,rank+1);
+    if(rank<4&&team(r).some(f=>f.rare)&&random()<.08)rank++;
     if(! (r.floor%10) && i===2+count(r,'추가 보급 슬롯') && !cards.some(c=>c.rank>=2)) rank=Math.max(2,rank);
     const choices=pool.filter(c=>c.rank===rank&&fits(r,c)&&!cards.some(d=>d.name===c.name||c.name==='타입 코어'&&d.name.endsWith(' 코어')&&isGear(d.name)));
     const card=choices.length?pick(choices):cash(rank);
@@ -200,6 +201,7 @@ export function rebuild(f:Fighter,level=f.level) {
     unit.latent=!!f.latent;
     unit.trait=traitFor(f.speciesId,unit.latent);
   }
+  unit.rare=f.rare;
   unit.plugins=f.plugins??[];
   for(const k of unit.plugins){
     const stat=stats[k as keyof typeof stats];

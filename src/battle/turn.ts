@@ -15,12 +15,14 @@ export interface Action {
   missed: boolean;
   accuracyMiss?: boolean;
   critical?:boolean;
+  strikes?:{hp:number;damage:number;critical:boolean;shield?:boolean}[];
   charging?: boolean;
   player: Fighter;
   enemy: Fighter;
 }
 
 export interface Battle {
+  region?:number;
   player: Fighter;
   enemy: Fighter;
   manualReplacement?: boolean;
@@ -312,6 +314,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
       if (b.substitute && !bypass) {
         const absorbed=Math.min(b.substitute,value);
         b.substitute-=absorbed;
+        if(count>1)(action.strikes??=[]).push({hp:b.hp,damage:absorbed,critical,shield:true});
         total+=absorbed;
         continue;
       }
@@ -321,6 +324,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
       }
       const dealt=Math.min(value,Math.max(0,b.hp-minimum));
       b.hp-=dealt;
+      if(count>1)(action.strikes??=[]).push({hp:b.hp,damage:dealt,critical});
       if(critical)action.critical=true;
       total+=dealt; actual+=dealt;
       b.strikes++;

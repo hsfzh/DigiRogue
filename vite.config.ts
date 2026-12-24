@@ -16,7 +16,7 @@ export default defineConfig({
       const files=new Set(['assets/backgrounds/night.png','assets/effects/playback.json',
         'assets/reference/NOTICE.txt','assets/effects/README.md','assets/effects/REUSE.toml',
         reference+'/REUSE.toml']);
-      for(const layer of ['grass_bg','grass_a','grass_b'])files.add(reference+'/images/arenas/'+layer+'.png');
+      for(const art of ['grass','volcano','lake','factory','abyss','jungle','temple'])for(const layer of ['bg','a','b'])files.add(reference+'/images/arenas/'+art+'_'+layer+'.png');
       for(const name of [...Object.values(icons),defaultGear,defaultItem])files.add(reference+'/images/items/'+name+'.png');
       for(const sound of ['stat_up','hit'])files.add(reference+'/audio/se/'+sound+'.wav');
       for(const folder of ['assets/effects',reference]){

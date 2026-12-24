@@ -265,3 +265,13 @@
   .tower .bag-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .tower .learn-slots button {min-height:13cqw}
 }
+
+.route-map {display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin:2cqw 1cqw}
+.tower .choose-area {display:grid;gap:1cqw;padding:1cqw;font-size:2.4cqw}
+.choose-area img {width:100%;height:16cqw;object-fit:cover;image-rendering:pixelated}
+.choose-area small {color:#a6e5fa;font-size:1.9cqw}
+.tower .choose-area:focus-visible {outline:.4cqw solid #ffdf8b}
+
+.battle-items .luck-star {display:block;font-size:2.5cqw;color:#ffe284}
+.battle-items .enemy-gear {display:flex;align-items:center;gap:.25cqw;color:#ffb29e;font-size:1.5cqw;white-space:nowrap}
+.battle-items .enemy-gear img {width:3cqw;height:3cqw}

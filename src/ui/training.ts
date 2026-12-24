@@ -1,3 +1,4 @@
+import {regions} from '../battle/encounters';
 import { canEscape, canScan, type Run, type Input } from '../battle/tower';
 import { type Fighter } from '../battle/rules';
 import { choices, resolveTurn, training, type Action } from '../battle/turn';
@@ -36,7 +37,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   const run = live?.run ?? { floor: 1, bits: 100 };
   hud.innerHTML = `<span id="turn"></span>
     <div class="run-info">
-      <span id="floor">${live?.run.rival?'라이벌 ×'+(1+live.run.battle.enemyBench.filter(f=>f.hp).length)+' · ':live?.run.battle.enemy.boss?(run.floor===100?'최종전 ':'수호자 ')+(live.run.phaseNumber??1)+' · ':live?.run.elite?'엘리트 · ':''}${run.floor+10*(live?.run.loop??0)}층</span>
+      <span id="floor">${live?.run.region!==undefined&&!live.run.rival&&!live.run.battle.enemy.boss?regions[live.run.region]!.name+' · ':''}${live?.run.rival?'라이벌 ×'+(1+live.run.battle.enemyBench.filter(f=>f.hp).length)+' · ':live?.run.battle.enemy.boss?(run.floor===100?'최종전 ':'수호자 ')+(live.run.phaseNumber??1)+' · ':live?.run.elite?'엘리트 · ':''}${run.floor+10*(live?.run.loop??0)}층</span>
       <span id="bits">${run.bits.toLocaleString("ko-KR")}비트</span>
       <button id="speed" type="button"></button>
     </div>

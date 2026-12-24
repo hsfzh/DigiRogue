@@ -3,6 +3,7 @@ import { effectiveness, type Move } from '../content/catalog';
 export interface Fighter {
   trait?:import('./traits').Trait;
   latent?:boolean;
+  rare?:boolean;
   traitUses?:number;
   shockUsed?:boolean;
   transferUsed?:boolean;

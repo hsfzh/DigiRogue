@@ -107,7 +107,7 @@ describe('도전과 수집',()=>{
     expect(r.inventory?.['파워']).toBe(1);
   });
   it('모든 사건에서 선택과 포기 후 진행된다',()=>{
-    expect(events).toHaveLength(30);
+    expect(events).toHaveLength(36);
     for(const [n] of events.entries())for(const i of [0,1,2]){
       const r=start();r.phase='선택';r.floor=3;r.room='사건';r.event=n;r.bits=300;
       chooseEvent(r,i);expect(r.floor).toBe(4);expect(r.phase).toBe('전투');

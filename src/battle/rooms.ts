@@ -1,3 +1,4 @@
+import {move} from '../content/catalog';
 import {advance,enter,roll,prepare,type Room,type Run} from './tower';
 import {count,gear,gearPool,goods,grant,held,team,scanners} from './loot';
 
@@ -27,7 +28,13 @@ export const events=[
   ['낡은 창고','기본 패치 2개','최고 등급 스캐너 1개'],
   ...trades.map(([title,n,k],i)=>[title,n+'비트로 '+k, i%2?'선두 HP 35% 회복':'기본 스캐너 1개'] as const),
   ...caches.map(([title,k])=>[title,'선두 HP 20%로 '+k,'80비트 받기'] as const),
-  ...contracts.map(([title,k,alt])=>[title,'진화 코어 1개로 '+k,alt+' 획득'] as const)
+  ...contracts.map(([title,k,alt])=>[title,'진화 코어 1개로 '+k,alt+' 획득'] as const),
+  ['빛나는 발자국','120비트로 다음 야생을 희귀 개체로','정밀 스캐너 1개'],
+  ['잊힌 과수원','회복열매와 정화열매','힘의열매와 질풍열매'],
+  ['저격수의 시험','선두 HP 25%로 급소렌즈','정밀 조준'],
+  ['폐쇄된 훈련실','80비트로 연쇄 회로','연격밴드'],
+  ['피뢰침 수리','진화 코어 1개로 방탄조끼와 방진망토','아머 1개'],
+  ['동기화 장치','선두 HP 25%로 파티 PP 전부 회복','충전열매 2개']
 ] as const;
 const draw=(r:Run,list:string[])=>list[Math.floor(roll(r.battle,list.length))]!;
 export const loss=(r:Run,percent:number)=>Math.ceil(r.battle.player.maxHp*percent/100);
@@ -90,6 +97,10 @@ export function eventEnabled(r:Run,i:number){
   if(i===2)return true;
   if(i!==0&&i!==1)return false;
   const n=r.event!;
+  if(n>=30)return [
+    [r.bits>=120&&!r.guaranteedRare,held(r,'정밀 스캐너')<9],
+    [true,true],[r.battle.player.hp>loss(r,25),true],[r.bits>=80,true],[r.cores>0,true],[r.battle.player.hp>loss(r,25),true]
+  ][n-30]?.[i]??false;
   if(n>=22)return i===1||r.cores>0;
   if(n>=14)return i===1||r.battle.player.hp>loss(r,20);
   if(n>=6){
@@ -109,7 +120,19 @@ export function chooseEvent(r:Run,i:number){
   if(r.phase!=='선택'||r.room!=='사건'||!eventEnabled(r,i))throw new Error('선택 불가');
   const p=r.battle.player;
   const n=r.event!;
-  if(i!==2&&n>=22){
+  if(i!==2&&n>=30){
+    switch(n){
+      case 30:if(i)grant(r,'정밀 스캐너',1);else{r.bits-=120;r.guaranteedRare=true;}break;
+      case 31:for(const k of i?['힘의열매','질풍열매']:['회복열매','정화열매'])grant(r,k,1);break;
+      case 32:if(!i)p.hp-=loss(r,25);grant(r,i?'정밀 조준':'급소렌즈',1);break;
+      case 33:if(!i)r.bits-=80;grant(r,i?'연격밴드':'연쇄 회로',1);break;
+      case 34:if(i)grant(r,'아머',1);else{r.cores--;grant(r,'방탄조끼',1);grant(r,'방진망토',1);}break;
+      case 35:if(i)grant(r,'충전열매',2);else{
+        p.hp-=loss(r,25);
+        for(const f of team(r))for(const slot of f.slots)slot.pp=move(slot.id).pp;
+      }break;
+    }
+  }else if(i!==2&&n>=22){
     const [,key,alt]=contracts[n-22]!;
     if(!i)r.cores--;
     grant(r,i?alt:key,1);

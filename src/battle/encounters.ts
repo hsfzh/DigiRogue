@@ -49,9 +49,24 @@ function visit(path:string[]){
 for(const f of data.species)if(f.stage===0&&!f.boss)visit([f.id]);
 const pools=[0,1,2,3].map(stage=>[...paths.keys()].filter(id=>species(id).stage===stage));
 
-export function wild(floor:number,random:()=>number,elite=false){
+export const regions=[
+  {name:'잿빛 화산',types:['불꽃','바위','땅'],art:'volcano'},
+  {name:'빙결 호수',types:['얼음','물','비행'],art:'lake'},
+  {name:'기계 도시',types:['강철','전기','노말'],art:'factory'},
+  {name:'어둠의 탑',types:['악','고스트','독'],art:'abyss'},
+  {name:'고대 밀림',types:['풀','벌레','격투'],art:'jungle'},
+  {name:'별빛 신전',types:['에스퍼','페어리','드래곤'],art:'temple'}
+];
+export function regionOptions(seed:number,current?:number){
+  const ids=regions.map((_,i)=>i).filter(i=>i!==current);
+  const first=ids.splice((seed>>>0)%ids.length,1)[0]!;
+  return [first,ids[(seed>>>12)%ids.length]!];
+}
+const regional=regions.map(region=>pools.map(pool=>pool.filter(id=>region.types.includes(species(id).type))));
+export function wild(floor:number,random:()=>number,elite=false,region?:number){
   const pick=<T>(list:T[])=>list[Math.floor(random()*list.length)]!;
   const stage=wildStage(floor,elite?1:random());
-  const id=pick(pools[stage]!);
+  const local=region===undefined?undefined:regional[region]?.[stage];
+  const id=pick(local?.length&&random()<.65?local:pools[stage]!);
   return pick(paths.get(id)!);
 }

@@ -2,7 +2,7 @@ import {firstAgumon,recordScan} from './individual';
 import type {Stats} from '../content/catalog';
 import {incubate} from './eggs';
 import {enterTrait,traitFor} from './traits';
-import {cap,foeLevel,guardian,wild,zone} from './encounters';
+import {cap,foeLevel,guardian,wild,zone,regionOptions} from './encounters';
 import {prepareRoutes,setMove} from './evolution';
 import { partyLimit,partyXpBonuses,gearXpBonuses,cooperationXp,balanceXp,learnedMoves,gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
 import data from '../../data/game.json';
@@ -20,6 +20,8 @@ export interface Run {
   phase: '준비'|'전투'|'영입'|'정비'|'패배'|'선택'|'거점'|'클리어';
   starter?:string;
   guardians?:Record<number,string>;
+  region?:number;
+  guaranteedRare?:boolean;
   schedule?:boolean;
   elite?:boolean;
   room?:Room;
@@ -99,6 +101,7 @@ export interface Save {
   scannedCount?:Record<string,number>;
   hatched?:Record<string,number>;
   badges?:string[];
+  rareScans?:string[];
   routes?:string[];
   best?:number;
   challengeBest?:number;
@@ -132,6 +135,11 @@ function create(s:Battle,id:string,level:number,instance:number,registered?:Stat
   return unit;
 }
 
+function equipRareMove(f:Fighter){
+  const skill=species(f.speciesId).learn.at(-1);
+  if(skill&&!f.slots.some(t=>t.id===skill.id))f.slots.splice(3,1,{id:skill.id,pp:move(skill.id).pp});
+}
+
 export function begin(id:string,unlocked:string[],seed:number,latent=false,registered?:Stats):Run {
   if (!unlocked.includes(id) || !species(id).starter) throw new Error('잠긴 파트너');
   const battle=training();
@@ -160,21 +168,28 @@ export function addStarter(save:Save,id:string,latent=false,seed=1){
   const r=save.run,group=r?members(r.battle):[];
   const n=save.research?.[id]??0;
   if((r&&r.phase!=='준비')||!save.unlocked.includes(id)||!species(id).starter||group.length>=partyLimit||
-    group.some(f=>f.speciesId===id)||startingCost(save)+cost(save,id)>10||latent&&n<3||r?.rookie&&species(id).stage)throw new Error('편성 불가');
+    group.some(f=>f.speciesId===id)||startingCost(save)+cost(save,id)>10||latent&&n<3&&!save.rareScans?.includes(id)||r?.rookie&&species(id).stage)throw new Error('편성 불가');
   const iv=save.starterIV?.[id];
   const run=save.run??=begin(id,save.unlocked,seed,latent,iv);
   run.settings=save.settings;
   run.research={...save.research};
   const f=r?create(r.battle,id,5,Math.min(...group.map(p=>p.instance))-1,iv??(id==='agumon'?firstAgumon:undefined)):run.battle.player;
   f.trait=traitFor(id,latent);f.latent=latent;
+  f.rare=save.rareScans?.includes(id);
+  if(save.badges?.includes(id))f.plugins=['회복열매'];
   if(r)r.battle.playerBench.push(f);
   const bank=f.learned=learnedMoves(f);
   const future=species(id).learn.filter(t=>t.level>5);
-  for(const t of [n>=1&&future[0],n>=5&&future.at(-1)]){
+  for(const t of [n>=1&&future[0],(n>=5||f.rare)&&future.at(-1)]){
     if(t&&!bank.some(x=>x.id===t.id))bank.push({id:t.id,pp:move(t.id).pp});
   }
 }
 export const rivalFloors=[8,25,45,65,85,95];
+export function tactic(floor:number){
+  if(rivalFloors.includes(floor))return floor<45?'광각렌즈':floor<85?'반격장갑':'급소렌즈';
+  if(floor%10||floor<30)return;
+  return ['가시갑옷','방진망토','방탄조끼','연격밴드'][(floor/10-3)%4];
+}
 export function rivalTeam(floor:number,starter:string){
   if(!rivalFloors.includes(floor))return [];
   const roots=['gabumon','guilmon','renamon','terriermon','agumon'].filter(id=>id!==starter);
@@ -204,9 +219,13 @@ export function lead(run:Run,index:number) {
   b.player=next;
 }
 
-export function advance(run:Run) {
+export function advance(run:Run,region?:number) {
   if(run.phase!=='정비'||run.market) throw new Error('진행할 수 없는 상태');
   if(run.floor===lastFloor) return;
+  if(region!==undefined){
+    if(run.floor%10||!regionOptions(run.battle.seed,run.region).includes(region))throw new Error('지역 선택 불가');
+    run.region=region;
+  }
   if(!run.battle.player.hp) lead(run,run.battle.playerBench.findIndex(f=>f.hp>0));
   delete run.claimedItem;
   delete run.growth;
@@ -236,6 +255,7 @@ export function enter(run:Run) {
   const b=run.battle;
   if (!b.player.hp) throw new Error('선발을 선택해 주세요');
   const floor=run.floor;
+  b.region=run.region;
   const random=()=>roll(b);
   const boss=floor%10===0;
   run.elite=run.phase==='선택'&&(run.room==='엘리트'||run.room==='침식된 방');
@@ -262,7 +282,7 @@ export function enter(run:Run) {
     if(!pool.length)throw new Error('첫 조우에 유효한 공격 기술이 없습니다.');
     history=[pool[Math.floor(roll(b,pool.length))]!.id];
   } else if(boss)history=[run.guardians[end]!];
-  else history=wild(floor,random,run.elite);
+  else history=wild(floor,random,run.elite,run.region);
   const rivals=rivalTeam(floor,run.starter??'');
   run.rival=rivals.length?rivals:undefined;
   run.phaseNumber=1;
@@ -278,6 +298,14 @@ export function enter(run:Run) {
     });
   }
   const enemy=create(b,history.at(-1)!,rivals.length?Math.max(2,Math.floor(level*(rivalScale+.05))):level,instance);
+  if(floor>1&&!boss&&!rivals.length&&(run.guaranteedRare||random()<(run.elite ? .08 : .02))){
+    delete run.guaranteedRare;
+    const iv=enemy.iv;
+    const keys=Object.keys(iv) as (keyof Stats)[];
+    for(let i=0;i<2;i++)iv[keys.splice(Math.floor(random()*keys.length),1)[0]!]=31;
+    Object.assign(enemy,fighter(enemy.speciesId,level,iv),{instance,rare:true,latent:true});
+    equipRareMove(enemy);
+  }
   enemy.history=history;
   enemy.boss=boss;
   if(boss){
@@ -297,9 +325,11 @@ export function enter(run:Run) {
     foe.hp=foe.maxHp=Math.floor(foe.hp*scale);
     for(const k of ['attack','spAttack','defense','spDefense','speed'] as const)foe.initial[k]=foe[k]=Math.floor(foe[k]*scale);
   }
+  const gear=tactic(floor);
+  if(gear)for(const foe of [enemy,...b.enemyBench])foe.plugins=[gear];
   b.enemy=enemy;
   if(b.player.trait){
-    enemy.trait=traitFor(enemy.speciesId);
+    enemy.trait=traitFor(enemy.speciesId,enemy.latent);
     enterTrait(b.player,enemy);
     enterTrait(enemy,b.player);
   }
@@ -467,7 +497,13 @@ export function takeTurn(save:Save,input:Input):Action[] {
       const f=b.enemy;
       const candidate=fighter(f.speciesId,f.level,f.iv);
       candidate.instance=f.instance;
-      if(b.player.trait)candidate.trait=traitFor(f.speciesId);
+      if(f.rare){
+        candidate.rare=candidate.latent=true;
+        const rare=save.rareScans??=[];
+        if(!rare.includes(f.speciesId))rare.push(f.speciesId);
+        equipRareMove(candidate);
+      }
+      if(b.player.trait)candidate.trait=traitFor(f.speciesId,candidate.latent);
       candidate.history=f.history;
       candidate.hp=Math.ceil(candidate.maxHp/2);
       run.candidate=candidate;

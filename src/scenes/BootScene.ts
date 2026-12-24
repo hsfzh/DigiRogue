@@ -1,3 +1,4 @@
+import {regions} from '../battle/encounters';
 import {spriteUrl} from '../content/sprites';
 import { mountTower } from '../ui/tower';
 import type { Battle } from '../battle/turn';
@@ -93,6 +94,7 @@ export class BootScene extends Phaser.Scene {
         this.units.set(side, unit);
         if (this.textures.exists(id + 1) && this.textures.exists(id + 2)) {
           const sprite = this.add.image(0, 0, id + 1).setOrigin(.5, 67 / 72).setFlipX(left);
+          if(battle?.[side].rare)sprite.setTint(0xffdb82);
           unit.add(sprite);
           const timer = this.time.addEvent({ delay: 500, loop: true, callback: () => {
             sprite.setTexture(sprite.texture.key === id + 1 ? id + 2 : id + 1);
@@ -105,9 +107,25 @@ export class BootScene extends Phaser.Scene {
       }
       place();
     };
+    let landscape='grass';
     const display=async (battle:Battle)=>{
+      const art=regions[battle.region??-1]?.art??'grass';
+      if(art!==landscape){
+        const layers=['bg','b','a'].map(k=>art+'_'+k);
+        const missing=layers.filter(key=>!this.textures.exists(key));
+        if(missing.length){
+          for(const key of missing)this.load.image(key,import.meta.env.BASE_URL+'assets/reference/pokerogue-assets/images/arenas/'+key+'.png');
+          await new Promise<void>(resolve=>{this.load.once('complete',()=>resolve());this.load.start();});
+        }
+        if(layers.every(key=>this.textures.exists(key))&&field.length===3){
+          layers.forEach((key,i)=>(field.getAt(i) as Phaser.GameObjects.Image).setTexture(key));
+          if(landscape!=='grass')for(const suffix of ['bg','a','b'])this.textures.remove(landscape+'_'+suffix);
+          landscape=art;
+        }
+      }
       const ids=sides.map(side=>battle[side].speciesId);
-      if (ids.join('/')===current) return;
+      const visible=ids.join('/')+sides.map(side=>battle[side].rare?'★':'-').join('');
+      if (visible===current) return;
       const active=new Set<string>();
       let pending=false;
       for (const id of new Set(ids)) for (const n of [1,2]) {
@@ -123,7 +141,7 @@ export class BootScene extends Phaser.Scene {
       });
       show(false,battle);
       releaseFrames(active);
-      current=ids.join('/');
+      current=visible;
     };
     const params=new URLSearchParams(location.search);
     const test=import.meta.env.DEV && ['setup','effects','player','enemy','training'].some(k=>params.has(k));
@@ -178,7 +196,25 @@ export class BootScene extends Phaser.Scene {
     } finally {text.remove();}
   }
 
-  private async animate(action: Action, rate: number, impact: () => void) {
+  private async animate(action: Action, rate: number, impact: (index?:number) => void) {
+    const hits=action.strikes?.length??0;
+    if(!hits)return this.playAction(action,rate,impact);
+    let started=false;
+    const first=()=>{if(!started){started=true;impact(0);}};
+    await this.playAction({...action,accuracyMiss:false},rate,first);
+    first();
+    const target=this.units.get(action.side==='player'?'enemy':'player')!;
+    const step=Math.max(135,245/(rate||1));
+    for(let i=1;i<hits;i++){
+      if(!target.active)return;
+      await new Promise(resolve=>setTimeout(resolve,step*.4));
+      impact(i);
+      await new Promise<void>(resolve=>this.tweens.add({targets:target,alpha:.16,duration:step*.3,yoyo:true,onComplete:()=>resolve()}));
+    }
+    await this.showMiss(action,rate);
+  }
+
+  private async playAction(action: Action, rate: number, impact: () => void) {
     if (!rate) return;
     await this.resumeAudio();
     if (await playEffect(this, action, rate, this.units.get('player')!, this.units.get('enemy')!, impact, action.charging ? 1 : 0)) return this.showMiss(action,rate);

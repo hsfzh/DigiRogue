@@ -56,6 +56,15 @@ export function traitFor(id:string,latent=false){
     hash%5===0?base[1]:affinities[Math.floor(hash/16)%affinities.length]+' 내성'];
   return pair[latent?1:0]!;
 }
+export const combos=[
+  {name:'연타 가속',pair:['연쇄 회로','연격밴드'],text:'두 번째 타격부터 피해 +15%'},
+  {name:'정밀 사격',pair:['급소렌즈','정밀 조준'],text:'급소 피해 +20%'},
+  {name:'속도 전환',pair:['속공','가속 변환'],text:'스피드 상승 중 선공 피해 +15%'},
+  {name:'철벽 방어',pair:['방탄조끼','방진망토'],text:'받는 피해 −10%'}
+] as const;
+export function activeCombos(f:Fighter){
+  return combos.filter(c=>c.pair.every(k=>f.plugins?.includes(k)));
+}
 export function synergy(a:Fighter,b:Fighter,m:{type:string;category:string;power:number},hit:number,crit:boolean){
   const t=a.trait,u=b.trait,p=m.category==='물리',low=a.hp*2<=a.maxHp;
   let n=1;
@@ -83,6 +92,11 @@ export function synergy(a:Fighter,b:Fighter,m:{type:string;category:string;power
     if(k==='정밀 조준'&&crit)n*=1.5;
     if(k==='가속 변환'&&a.speedStage>0)n*=1.2;
   }
+  const paired=(f:Fighter,index:number)=>combos[index]!.pair.every(k=>f.plugins?.includes(k));
+  if(hit&&paired(a,0))n*=1.15;
+  if(crit&&paired(a,1))n*=1.2;
+  if(!b.effects.acted&&a.speedStage>0&&paired(a,2))n*=1.15;
+  if(paired(b,3))n*=.9;
   if(b.plugins?.includes('완충재')&&b.hp===b.maxHp)n*=.8;
   return n;
 }
