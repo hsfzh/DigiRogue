@@ -93,7 +93,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     sheet.className='tower '+kind;
     sheet.hidden=false;
     sheet.innerHTML=html;
-    sheet.querySelectorAll<HTMLElement>('.tiles,.station-body,.bag-grid,.routes,.growth-list,.learn-info,.market-head span').forEach(mobileScroll);
+    sheet.querySelectorAll<HTMLElement>('.tiles,.station-body,.bag-grid,.growth-list,.learn-info,.market-head span').forEach(mobileScroll);
     queueMicrotask(focusMenu);
   }
   function close() { sheet.hidden=true; sheet.replaceChildren(); modal=false; }
@@ -311,11 +311,21 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       ${ivChart(save.starterIV![selected]!)}
       <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`:`<div class="summary"><div class="portrait">${art(row.id)}</div>
       <div><h2>${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
+      <div class="routes" role="region" aria-label="기술과 특성, 진화 후보" tabindex="0">
       <div class="learn">${moves.map(m=>`<div><b>${m.name}</b><span>${m.type} · ${m.category}　${m.pp} PP</span></div>`).join('')}</div>
-      <div class="routes"><button id="trait" ${unlocked?'':'disabled'}>${latent?'잠재':'기본'} · ${trait}　${unlocked?'전환 ↔':'잠재 '+points(save,selected)+'/3'}</button>
-       <p>${descriptions[trait]}</p><strong>진화 후보</strong><p>${links.join(' · ') || '없음'}</p></div>
+      <div class="trait-info"><button id="trait" ${unlocked?'':'disabled'}>${latent?'잠재':'기본'} · ${trait}　${unlocked?'전환 ↔':'잠재 '+points(save,selected)+'/3'}</button>
+       <p>${descriptions[trait]}</p><strong>진화 후보</strong><p>${links.join(' · ') || '없음'}</p></div></div>
       <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`;
-    if(!showIV)on('#trait',()=>details(!latent));
+    if(!showIV){
+      // 상세 영역은 파트너 변경과 개체값 전환 때마다 새로 만들어진다.
+      const routes=one('.routes');
+      mobileScroll(routes);
+      on('#trait',()=>{
+        const offset=routes.scrollTop;
+        details(!latent);
+        one('.routes').scrollTop=offset;
+      });
+    }
     on('#pick',()=>void update(next=>{
       addStarter(next,selected,latent,crypto.getRandomValues(new Uint32Array(1))[0]!);
     }));
