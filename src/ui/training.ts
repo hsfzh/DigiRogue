@@ -36,7 +36,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   const run = live?.run ?? { floor: 1, bits: 100 };
   hud.innerHTML = `<span id="turn"></span>
     <div class="run-info">
-      <span id="floor">${live?.run.battle.enemy.boss?run.floor===100?'최종전 · ':'수호자 · ':live?.run.elite?'엘리트 · ':''}${run.floor}층</span>
+      <span id="floor">${live?.run.rival?'라이벌 ×'+(1+live.run.battle.enemyBench.filter(f=>f.hp).length)+' · ':live?.run.battle.enemy.boss?(run.floor===100?'최종전 ':'수호자 ')+(live.run.phaseNumber??1)+' · ':live?.run.elite?'엘리트 · ':''}${run.floor+10*(live?.run.loop??0)}층</span>
       <span id="bits">${run.bits.toLocaleString("ko-KR")}비트</span>
       <button id="speed" type="button"></button>
     </div>
@@ -145,7 +145,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   let reversed = false;
   let selected = 0;
   let busy = false;
-  let rate: 1 | 2 = live?.run.rate ?? 1;
+  let rate: 1 | 2 | 3 | 4 = live?.run.rate ?? 1;
 
   function select(id: number) {
     if (busy) return;
@@ -212,7 +212,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
         touchDown=false;
         if(busy||live?.blocked())return;
         select(id);
-        if(touch&&pendingTap!==id){
+        if(touch&&!live?.run.settings?.single&&pendingTap!==id){
           pendingTap=id;
           tapHint.hidden=false;
           return;
@@ -265,11 +265,11 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
 
   function speedLabel() {
     const button = get('#speed');
-    button.textContent = (rate === 2 ? '▶▶ ' : '▶ ') + rate + '배속';
-    button.setAttribute('aria-label', '현재 ' + rate + '배속, 누르면 ' + (3 - rate) + '배속');
+    button.textContent = (rate >= 2 ? '▶▶ ' : '▶ ') + rate + '배속';
+    button.setAttribute('aria-label', '현재 ' + rate + '배속, 누르면 ' + (rate%4+1) + '배속');
   }
   speedLabel();
-  get('#speed').onclick = () => { rate = rate === 1 ? 2 : 1; if (live) live.run.rate=rate; speedLabel(); };
+  get('#speed').onclick = () => { rate = rate===1?2:rate===2?3:rate===3?4:1; if (live) live.run.rate=rate; speedLabel(); };
   get('#replay').onclick = () => restart(reversed);
   get('#reverse').onclick = () => restart(!reversed);
   window.addEventListener('keydown', event => {
@@ -308,6 +308,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     }
   }, { signal: controller.signal });
   render();
+  if(live?.run.settings?.repeat&&battle.turn>1&&battle.player.hp)get('#fight').click();
   return () => {
     releaseHistory();
     controller.abort();

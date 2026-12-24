@@ -29,7 +29,16 @@ export interface Run {
   exchanged?:boolean;
   lab?:{key:string;choices:string[]};
   jogress?:{instance:number;partner:number;from:string;to:string;mate:string}[];
-  rate?:1|2;
+  rate?:1|2|3|4;
+  settings?:Preferences;
+  newBadges?:string[];
+  rookie?:boolean;
+  loop?:number;
+  rival?:string[];
+  phaseNumber?:number;
+  reverted?:number[];
+  recruitedAt?:number;
+  research?:Record<string,number>;
   floor:number;
   bits:number;
   scans:number;
@@ -85,7 +94,15 @@ export function decideSkill(run:Run,slot?:number){
   if(!pending.length)delete run.growth;
 }
 
+export interface Preferences {single?:boolean;quick?:boolean;repeat?:boolean;skipBag?:boolean}
 export interface Save {
+  settings?:Preferences;
+  scannedCount?:Record<string,number>;
+  hatched?:Record<string,number>;
+  badges?:string[];
+  routes?:string[];
+  best?:number;
+  challengeBest?:number;
   version:1;
   unlocked:string[];
   owned?:string[];
@@ -130,6 +147,55 @@ export function begin(id:string,unlocked:string[],seed:number,latent=false,regis
     active:[],reward:0,scanned:false};
 }
 
+export function cost(save:Save,id:string){
+  const {stage,base}=species(id);
+  const peak=Math.max(...Object.values(base));
+  const price=[2+Number(peak>=75),4+Number(peak>=100),6+Number(peak>=120),8+Number(peak>=130)+Number(peak>=155)][stage]??99;
+  const n=save.research?.[id]??0;
+  return Math.max(1,price-Number(n>=4)-Number(n>=6));
+}
+export function startingCost(save:Save){
+  return save.run?members(save.run.battle).reduce((n,f)=>n+cost(save,f.speciesId),0):0;
+}
+export function addStarter(save:Save,id:string,latent=false,seed=1){
+  const r=save.run,group=r?members(r.battle):[];
+  const n=save.research?.[id]??0;
+  if((r&&r.phase!=='준비')||!save.unlocked.includes(id)||!species(id).starter||group.length>=4||
+    group.some(f=>f.speciesId===id)||startingCost(save)+cost(save,id)>10||latent&&n<3||r?.rookie&&species(id).stage)throw new Error('편성 불가');
+  const iv=save.starterIV?.[id];
+  const run=save.run??=begin(id,save.unlocked,seed,latent,iv);
+  run.settings=save.settings;
+  run.research={...save.research};
+  const f=r?create(r.battle,id,5,Math.min(...group.map(p=>p.instance))-1,iv??(id==='agumon'?firstAgumon:undefined)):run.battle.player;
+  f.trait=traitFor(id,latent);f.latent=latent;
+  if(r)r.battle.playerBench.push(f);
+  const bank=f.learned=learnedMoves(f);
+  const future=species(id).learn.filter(t=>t.level>5);
+  for(const t of [n>=1&&future[0],n>=5&&future.at(-1)]){
+    if(t&&!bank.some(x=>x.id===t.id))bank.push({id:t.id,pp:move(t.id).pp});
+  }
+}
+export const rivalFloors=[8,25,45,65,85,95];
+export function rivalTeam(floor:number,starter:string){
+  if(!rivalFloors.includes(floor))return [];
+  const roots=['gabumon','guilmon','renamon','terriermon','agumon'].filter(id=>id!==starter);
+  return roots.slice(0,floor<45?2:floor<85?3:4).map((root,i)=>{
+    let id=root;
+    const stage=floor<25?0:floor<45?1:floor<65?2:i&&floor<85?2:3;
+    while(species(id).stage<stage){
+      const link=species(id).links.find(l=>!l.partner&&!species(l.id).boss&&species(l.id).stage===species(id).stage+1);
+      if(!link)break;
+      id=link.id;
+    }
+    return id;
+  });
+}
+export function endless(run:Run){
+  if(run.phase!=='클리어')throw new Error('클리어 필요');
+  delete run.newBadges;
+  delete run.recruitedAt;
+  run.loop=(run.loop??0)+1;run.floor=90;run.phase='정비';advance(run);
+}
 export function lead(run:Run,index:number) {
   if (!['준비','정비','거점'].includes(run.phase)) throw new Error('정비 중에만 선발을 정할 수 있다');
   const b=run.battle;
@@ -146,7 +212,7 @@ export function advance(run:Run) {
   delete run.claimedItem;
   delete run.growth;
   const next=run.floor+1;
-  if([3,5,7,9].includes(next%10)){
+  if(!rivalFloors.includes(next)&&[3,5,7,9].includes(next%10)){
     run.floor=next;
     run.phase='선택';
     run.room=undefined;
@@ -198,7 +264,21 @@ export function enter(run:Run) {
     history=[pool[Math.floor(roll(b,pool.length))]!.id];
   } else if(boss)history=[run.guardians[end]!];
   else history=wild(floor,random,run.elite);
-  const enemy=create(b,history.at(-1)!,level,floor);
+  const rivals=rivalTeam(floor,run.starter??'');
+  run.rival=rivals.length?rivals:undefined;
+  run.phaseNumber=1;
+  b.enemyBench=[];
+  const rivalScale=.8;
+  const instance=floor+100*(run.loop??0);
+  if(rivals.length){
+    history=[rivals[0]!];
+    b.enemyBench=rivals.slice(1).map((id,i)=>{
+      const unit=create(b,id,Math.max(2,Math.floor(level*rivalScale)),10000+instance*4+i);
+      unit.trait=traitFor(id);
+      return unit;
+    });
+  }
+  const enemy=create(b,history.at(-1)!,rivals.length?Math.max(2,Math.floor(level*(rivalScale+.05))):level,instance);
   enemy.history=history;
   enemy.boss=boss;
   if(boss){
@@ -212,6 +292,11 @@ export function enter(run:Run) {
     for(const key of ['attack','spAttack','defense','spDefense','speed'] as const){
       if(boss||key==='attack'||key==='spAttack')enemy.initial[key]=enemy[key]=Math.floor(enemy[key]*110/100);
     }
+  }
+  if(run.loop)for(const foe of [enemy,...b.enemyBench]){
+    const scale=1+.08*run.loop;
+    foe.hp=foe.maxHp=Math.floor(foe.hp*scale);
+    for(const k of ['attack','spAttack','defense','spDefense','speed'] as const)foe.initial[k]=foe[k]=Math.floor(foe[k]*scale);
   }
   b.enemy=enemy;
   if(b.player.trait){
@@ -228,7 +313,7 @@ export function enter(run:Run) {
 
 export function canScan(run:Run) {
   const {player,enemy}=run.battle;
-  return run.phase==='전투' && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 && !enemy.boss &&
+  return run.phase==='전투' && !run.rival && (!run.rookie||!species(enemy.speciesId).stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 && !enemy.boss &&
     species(enemy.speciesId).stage<4 && player.hp>0 && !player.charge && !player.forced && !player.effects.recharge;
 }
 
@@ -248,12 +333,15 @@ export function scannerProtected(run:Run){
 function settle(save:Save) {
   const run=save.run!;
   const s=run.battle;
+  const reached=run.floor+10*(run.loop??0);
+  save.best=Math.max(save.best??0,reached);
+  if(run.rookie)save.challengeBest=Math.max(save.challengeBest??0,reached);
   const living=members(s).filter(f=>f.hp);
   const avg=living.reduce((sum,f)=>sum+f.level,0)/Math.max(1,living.length);
   const balance=count(run,'균형 모듈');
   const cooperation=run.active.length>1?count(run,'협동 학습'):0;
   const base=run.floor===100?450:[65,150,230,300][species(s.enemy.speciesId).stage]!;
-  const source=base*s.enemy.level/5+1;
+  const source=(base*s.enemy.level/5+1)*(run.rival?1.5:1)*(run.floor>=10&&run.floor<20?1.25:1);
   const report:string[]=[];
   delete run.growth;
   function finish(f:Fighter) {
@@ -277,10 +365,10 @@ function settle(save:Save) {
     unit.experience=exp;
     recordGrowth(run,f,unit);
     if(f.status==='맹독')unit.counter=0;
-    if(s.enemy.boss){
+    if(s.enemy.boss||run.rival){
       unit.hp=unit.maxHp;unit.status=null;unit.counter=0;
       for(const t of [...unit.slots,...unit.learned??[]])t.pp=move(t.id).pp;
-    }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*((run.floor<20?15:10)+4*count(run,'자동 복구'))/100)));
+    }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*((run.floor<10?15:run.floor<20?22:10)+4*count(run,'자동 복구'))/100)));
     return unit;
   }
   s.player=finish(s.player);
@@ -309,6 +397,11 @@ function settle(save:Save) {
   run.summary=report.join(' · ');
   if(run.floor===lastFloor){
     run.phase='클리어';
+    const badges=save.badges??=[];
+    run.newBadges=[];
+    for(const id of new Set([run.starter??s.player.speciesId,...members(s).flatMap(f=>[f.history?.[0]??f.speciesId,f.speciesId])])){
+      if(!badges.includes(id)){run.newBadges.push(id);badges.push(id);save.tickets=(save.tickets??0)+1;}
+    }
     (save.clears??=[]).push({starter:run.starter??s.player.history?.[0]??s.player.speciesId,party:members(s).map(f=>f.speciesId),bits:run.bits});
     return;
   }
@@ -343,7 +436,7 @@ export function refresh(run:Run){reroll(run,()=>roll(run.battle));}
 export function canEscape(run:Run){
   const {player:p,enemy,field}=run.battle;
   const x=p.effects;
-  return run.phase==='전투'&&!enemy.boss&&!!p.hp&&!p.forced&&!p.charge&&!x.recharge&&!x.root&&!field.lock&&
+  return run.phase==='전투'&&!run.rival&&!enemy.boss&&!!p.hp&&!p.forced&&!p.charge&&!x.recharge&&!x.root&&!field.lock&&
     (!(x.trapped||x.bind||x.octo)||p.type==='고스트');
 }
 export function escapeBattle(run:Run){
@@ -380,6 +473,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
       candidate.hp=Math.ceil(candidate.maxHp/2);
       run.candidate=candidate;
       run.scanned=true;
+      const counts=save.scannedCount??={};counts[f.speciesId]=(counts[f.speciesId]??0)+1;
       run.scanReport={before:recordScan(save,f.speciesId,f.iv)};
       if (!save.unlocked.includes(f.speciesId)) save.unlocked.push(f.speciesId);
       b.result='승리';
@@ -394,6 +488,24 @@ export function takeTurn(save:Save,input:Input):Action[] {
     if (!run.active.includes(arriving.instance)) run.active.push(arriving.instance);
   }
   const {next,actions}=resolveTurn(b,typeof input==='number'||typeof input==='object'&&'switchTo' in input ? input:{scanFailed:true},enemy);
+  if(b.enemy.boss&&run.floor>=30&&next.result!=='패배'){
+    const stage=run.phaseNumber??1;
+    const ratio=(run.floor===100?[.66,.33]:[.5])[stage-1];
+    const limit=Math.ceil(next.enemy.maxHp*(ratio??0));
+    if(limit&&b.enemy.hp>limit&&next.enemy.hp<=limit){
+      run.phaseNumber=stage+1;
+      next.enemy.hp=limit;
+      if(next.player.hp&&!next.player.effects.healBlock)next.player.hp=Math.min(next.player.maxHp,next.player.hp+Math.ceil(next.player.maxHp*.15));
+      if(next.result==='승리'){next.result='진행';next.turn++;}
+      next.enemy.status=null;next.enemy.counter=0;
+      if(stage===1)next.enemy.speedStage=Math.min(6,next.enemy.speedStage+1);
+      else {
+        next.enemy.attackStage=next.enemy.spAttackStage=1;
+        next.enemy.defenseStage=next.enemy.spDefenseStage=-1;
+      }
+      const last=actions.at(-1);if(last){last.enemy=structuredClone(next.enemy);last.player=structuredClone(next.player);}
+    }
+  }
   if(next.result==='패배'&&count(run,'백업 시스템')&&!run.backupUsed){
     run.backupUsed=true;
     next.player.hp=Math.ceil(next.player.maxHp/2);

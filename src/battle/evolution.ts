@@ -1,6 +1,8 @@
 import type {Run,Save} from './tower';
 import {species} from '../content/catalog';
-import {count,team,learnedMoves,rebuild} from './loot';
+import {grant,count,team,learnedMoves,rebuild} from './loot';
+import {traitFor} from './traits';
+import {fighter} from './turn';
 import type {Fighter} from './rules';
 
 export const mode='imperialdramon-fighter-mode';
@@ -27,8 +29,8 @@ export function options(r:Run,f:Fighter){
     const partners=team(r).filter(p=>p.instance!==f.instance&&p.speciesId===l.partner);
     const level=threshold(l.id);
     const next=level+interval*(Math.floor((f.level-level)/interval)+1);
-    const open=plan&&(plan.core||plan.order.indexOf(l.id)<Math.ceil(plan.order.length/2)+Math.floor((f.level-level)/interval));
-    const reason=!f.hp?'기절 상태':l.partner?
+    const open=plan&&((r.research?.[f.speciesId]??0)>=2||plan.core||plan.order.indexOf(l.id)<Math.ceil(plan.order.length/2)+Math.floor((f.level-level)/interval));
+    const reason=r.rookie?'성장기 도전':!f.hp?'기절 상태':l.partner?
       [!partners.length?'파트너 없음':'',!r.chips?'칩 부족':''].filter(Boolean).join(' · '):
       l.id===mode?'':f.level<level?'Lv.'+level:open?'':'다음 공개 Lv.'+next;
     return {...l,kind,partners,reason,locked:kind==='일반 진화'&&f.level>=level&&!open};
@@ -60,12 +62,41 @@ export function evolve(save:Save,index:number,id:string,partner?:number){
     r.chips--;
     (r.jogress??=[]).push({instance:f.instance,partner:partner!,from:f.speciesId,to:id,mate:link.partner});
   }
+  const key=f.speciesId+'>'+id;
+  if(!(save.routes??=[]).includes(key))save.routes.push(key);
   Object.assign(f,unit);
   const owned=save.owned??=[];
   if(!owned.includes(id))owned.push(id);
 }
+export function previousForm(r:Run,f:Fighter){
+  const id=f.history?.at(-2);
+  if(!id||r.reverted?.includes(f.instance)||!regular(id).some(l=>l.id===f.speciesId))return;
+  return id;
+}
+export function revert(r:Run,index:number){
+  const f=target(r,index),id=previousForm(r,f);
+  if(!id||!r.cores)throw new Error('퇴화 불가');
+  const unit=rebuild({...f,speciesId:id,history:f.history!.slice(0,-1),learned:learnedMoves(f)});
+  Object.assign(f,unit);r.cores--;(r.reverted??=[]).push(f.instance);
+}
+export function partners(r:Run){
+  const group=team(r);
+  return [...new Set(group.flatMap(f=>species(f.speciesId).links.map(l=>l.partner)
+    .filter((p):p is string=>!!p&&species(p).stage<4&&!group.some(g=>g.speciesId===p&&g!==f))))];
+}
+export function callPartner(r:Run,id:string,slot:number){
+  const group=team(r);
+  if(r.phase!=='거점'||r.room!=='안전 거점'||!partners(r).includes(id)||r.rookie||r.bits<300||
+    r.recruitedAt===r.floor||slot<1||!Number.isInteger(slot)||slot>3||(group.length<4&&slot!==group.length))throw new Error('호출 불가');
+  const source=group.filter((_,i)=>i!==slot).find(f=>species(f.speciesId).links.some(l=>l.partner===id));
+  if(!source)throw new Error('조그레스 대상이 파티에 남아야 합니다');
+  const unit=fighter(id,Math.min(r.battle.levelCap,source.level),{hp:10,attack:10,defense:10,spAttack:10,spDefense:10,speed:10});
+  unit.instance=100000+r.floor+100*(r.loop??0);unit.trait=traitFor(id);
+  for(const key of group[slot]?.plugins??[])grant(r,key,1);
+  r.battle.playerBench[slot-1]=unit;r.bits-=300;r.recruitedAt=r.floor;
+}
 export function setMove(r:Run,index:number,slot:number,id:number){
-  const f=target(r,index);
+  const f=r.phase==='준비'?team(r)[index]!:target(r,index);
   const bank=learnedMoves(f),skill=bank.find(t=>t.id===id);
   if(!skill||!f.slots[slot]||f.slots.some(t=>t.id===id))throw new Error('기술 교체 불가');
   f.learned=bank;

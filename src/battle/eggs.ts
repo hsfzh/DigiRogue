@@ -7,6 +7,7 @@ export const tiers=['성장기','성숙기','완전체','궁극체'];
 export const weights=[204,44,7,1];
 export const eggWins=5;
 export const researchCost=3;
+export const maxResearch=6;
 const fusion=new Set(data.species.flatMap(f=>f.links.filter(l=>l.partner).map(l=>l.id)));
 const pools=tiers.map((_,i)=>data.species.filter(f=>f.stage===i && f.starter && !f.boss &&
   f.id!==data.finalBoss && !fusion.has(f.id) && !f.id.startsWith('imperialdramon-')).map(f=>f.id));
@@ -19,17 +20,17 @@ export function eggTier(random:number){
 
 export function points(save:Save,id:string){return save.research?.[id]??0;}
 export function canStudy(save:Save,id:string){
-  return researchable.has(id)&&save.unlocked.includes(id)&&points(save,id)<researchCost;
+  return researchable.has(id)&&save.unlocked.includes(id)&&points(save,id)<maxResearch;
 }
 function addPoint(save:Save,id:string){
   const n=points(save,id)+1;
   const name=species(id).name;
-  if(n>researchCost){
+  if(n>maxResearch){
     save.fragments=(save.fragments??0)+1;
     return name+' · 공용 조각 +1';
   }
   (save.research??={})[id]=n;
-  return name+(n===researchCost?' · 잠재 특성 해금':' · 연구 '+n+'/'+researchCost);
+  return name+(n===researchCost?' · 잠재 특성 해금':' · 연구 '+n+'/'+maxResearch);
 }
 export function exchange(save:Save,id:string){
   if(!canStudy(save,id)||(save.fragments??0)<3)throw new Error('교환 불가');
@@ -64,6 +65,7 @@ export function drawEgg(save:Save,target?:string,random=Math.random){
 export function incubate(save:Save,report:string[]){
   save.eggs=(save.eggs??[]).filter(egg=>{
     if(++egg.wins<eggWins)return true;
+    if(!egg.study){const counts=save.hatched??={};counts[egg.id]=(counts[egg.id]??0)+1;}
     let result:string;
     if(!save.unlocked.includes(egg.id)){
       save.unlocked.push(egg.id);

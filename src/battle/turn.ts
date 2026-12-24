@@ -14,6 +14,7 @@ export interface Action {
   command: number;
   missed: boolean;
   accuracyMiss?: boolean;
+  critical?:boolean;
   charging?: boolean;
   player: Fighter;
   enemy: Fighter;
@@ -320,6 +321,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
       }
       const dealt=Math.min(value,Math.max(0,b.hp-minimum));
       b.hp-=dealt;
+      if(critical)action.critical=true;
       total+=dealt; actual+=dealt;
       b.strikes++;
       y.taken=actual;
@@ -337,6 +339,12 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
           if (slot) slot.pp=0;
         }
       }
+    }
+    if(actual&&a.hp){
+      if(a.plugins?.includes('흡수'))heal(a,Math.max(1,Math.floor(actual/8)));
+      if(a.plugins?.includes('충격파')&&!a.shockUsed&&b.hp){change(b,'speedStage',-1,true);a.shockUsed=true;}
+      if(a.trait==='디지털 해저드'&&!a.traitUses){change(a,'attackStage',1);change(a,'defenseStage',-1);a.traitUses=1;}
+      if(a.trait==='응급'&&!a.traitUses&&a.hp*2<=a.maxHp){heal(a,a.maxHp/4);a.traitUses=1;}
     }
     if(actual && reduction<1)b.traitUses=1;
     if(actual && b.hp && b.trait==='축전' && m.type==='전기')change(b,'speedStage',1);
@@ -399,9 +407,11 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
   }
 
   if (!isMove) {
+    const free='switchTo' in command && player.plugins?.includes('긴급 전송')&&!player.transferUsed;
+    if(free)player.transferUsed=true;
     if ('switchTo' in command) swap(s,player,0,draw,command.switchTo);
     s.player.effects.acted=1;
-    act(enemy,s.player,enemyId);
+    if(!free)act(enemy,s.player,enemyId);
   } else if (first==='player') {
     act(player,s.enemy,playerId);
     act(enemy,s.player,enemyId);
@@ -411,6 +421,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
   }
   if (s.player.hp && s.enemy.hp) {
     endTurn(s,draw);
+    for(const f of s.playerBench)if(f.hp&&f.plugins?.includes('예비 전원'))heal(f,f.maxHp*.08);
     endTrait(s.player);endTrait(s.enemy);
     if(s.player.hp && s.player.plugins?.includes('재생')) heal(s.player,s.player.maxHp*.05);
   }

@@ -56,8 +56,13 @@ describe('100층 타워',()=>{
       b.player.slots=[{id:129,pp:5}];g.type='노말';g.hp=1;g.slots=[{id:150,pp:1}];
       const before=r.chips;
       takeTurn(save,129);
+      for(let n=1;n<(r.rival?.length??1);n++){
+        const foe=r.battle.enemy;
+        foe.hp=1;foe.type='노말';foe.slots=[{id:150,pp:1}];
+        takeTurn(save,129);
+      }
       expect(r.chips-before).toBe([50,80].includes(floor)?1:0);
-      expect(save.tickets??0).toBe(bosses);
+      expect(save.tickets??0).toBe(bosses+(save.badges?.length??0));
       if(g.boss){
         expect(r.battle.player.hp).toBe(r.battle.player.maxHp);
         expect(r.battle.player.slots[0]!.pp).toBe(move(129).pp);

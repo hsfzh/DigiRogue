@@ -65,20 +65,20 @@ describe('디지타마',()=>{
   it('저장 복원, 기존 알, 연구 해금, 초과 조각, 지정 제한',()=>{
     let s=profile();
     s.eggs=[{id:'greymon',wins:4}];
-    for(let n=0;n<6;n++)drawEgg(s,'agumon');
+    for(let n=0;n<9;n++)drawEgg(s,'agumon');
     for(let i=0;i<4;i++)incubate(s,[]);
     expect(s.unlocked).toContain('greymon');
     expect(points(s,'agumon')).toBe(0);
     s=structuredClone(s);
     incubate(s,[]);incubate(s,[]);
     expect(s.eggs).toHaveLength(0);
-    expect(points(s,'agumon')).toBe(3);
+    expect(points(s,'agumon')).toBe(6);
     expect(s.fragments).toBe(3);
     exchange(s,'greymon');
     expect(points(s,'greymon')).toBe(1);
     expect(s.fragments).toBe(0);
     for(const id of ['agumon','omegamon','patamon'])expect(()=>drawEgg(s,id)).toThrow();
-    expect(s.tickets).toBe(4);
+    expect(s.tickets).toBe(1);
   });
 });
 

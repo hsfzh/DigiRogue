@@ -5,7 +5,7 @@ import {dispenser,eggArt,reveal} from './eggDraw';
 import {spriteUrl} from '../content/sprites';
 import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,weights} from '../battle/eggs';
 import {descriptions,traitFor} from '../battle/traits';
-import {options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
+import {revert,previousForm,partners,callPartner,options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,guardian} from '../battle/encounters';
 import {gear,gearPool,learnedMoves} from '../battle/loot';
 import {prepare,roll,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
@@ -14,7 +14,7 @@ import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,i
 import {advance,refresh,escapeBattle} from '../battle/tower';
 import { move, species } from '../content/catalog';
 import { canSwitch, type Action, type Battle } from '../battle/turn';
-import { begin, enter, lastFloor, lead, members, recruit, starters, takeTurn,
+import {addStarter,cost,startingCost,endless,rivalTeam,enter, lastFloor, lead, members, recruit, starters, takeTurn,
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
@@ -116,6 +116,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       on('#retry',start);
     } finally { busy=false; sheet.inert=false; focusMenu(); }
   }
+  const floorLabel=(r:NonNullable<Save['run']>)=>r.floor+10*(r.loop??0);
   function start() {
     cleanup();
     show(`<h1 class="game-logo" aria-label="디지로그"><span>디지</span>로그</h1>
@@ -148,8 +149,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const run=save.run;
       if(run.phase==='클리어')return render();
       if (run.phase==='패배') return result();
-      show(`<div class="box confirm"><h2>${run.floor}층 · ${run.battle.player.name}</h2>
-        <div class="actions"><button id="new">새 도전</button><button class="go" id="continue">이어하기</button></div></div>`);
+      show(`<div class="box confirm"><h2>${floorLabel(run)}층 · ${run.battle.player.name}</h2>
+        <div class="actions"><button id="prefs">설정</button><button id="new">새 도전</button><button class="go" id="continue">이어하기</button></div></div>`);
+      on('#prefs',()=>settings(start));
       on('#continue',()=>void guard(render));
       on('#new',()=>confirmChoice('현재 도전 포기','새 도전',()=>void update(next=>{delete next.run;},pick),start));
     }));
@@ -197,10 +199,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
           <button id="ten" class="go" ${(save.tickets??0)>=10?'':'disabled'}>10연 뽑기 · 10장</button></div>
       </div></div>`;
     }else if(tab===1){
-      body=`<p>연구 3회 → 잠재 특성 해금 · 이후 중복 시 공용 조각 +1</p>
+      body=`<p>1 기술 · 2 진화 공개 · 3 잠재 특성 · 4/6 비용 −1 · 5 최종 기술 · 초과 시 조각 +1</p>
         ${ids.map(id=>{
           const t=traitFor(id,true);
-          return `<div class="research-row"><div><b>${species(id).name}　${points(save,id)}/3　·　${t}</b>
+          return `<div class="research-row"><div><b>${species(id).name}　${points(save,id)}/6　·　${t}</b>
             <p>${descriptions[t]}</p></div>
             <button class="ticket" ${save.tickets?'':'disabled'}>1장 · 5승</button>
             <button class="shard" ${(save.fragments??0)>=3?'':'disabled'}>조각 3개 · 즉시</button></div>`;
@@ -241,17 +243,38 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       on('#ten',()=>random(10));
     }
   }
+  function settings(back:()=>void){
+    const opts={single:'터치 한 번으로 기술 사용',quick:'레벨업 수치 건너뛰기',repeat:'다음 턴 기술창 유지',skipBag:'장비 외 보상 수령 후 바로 이동'};
+    const keys=Object.keys(opts) as (keyof typeof opts)[];
+    panelList('플레이 설정',keys.map(k=>`<button class="setting">${opts[k]}　${save.settings?.[k]?'켜짐':'꺼짐'}</button>`).join(''),back);
+    when('.setting',i=>void update(next=>{
+      const prefs=next.settings??={};const k=keys[i]!;
+      prefs[k]=!prefs[k];if(next.run)next.run.settings=prefs;
+    },()=>settings(back)));
+  }
+  function dex(){
+    const f=species(selected),n=points(save,selected);
+    panelList(f.name+' · 연구 '+n+'/6'+(save.badges?.includes(selected)?' ★':''),`
+      <p>스캔 ${save.scannedCount?.[selected]??0}회 · 부화 ${save.hatched?.[selected]??0}회 · 클리어 문장 ${save.badges?.length??0}개</p>
+      <p>최고 돌파 ${save.best??0}층 · 성장기 도전 ${save.challengeBest??0}층</p>
+      <b>${traitFor(selected)} · ${descriptions[traitFor(selected)]}</b>
+      <b>잠재 · ${traitFor(selected,true)} · ${descriptions[traitFor(selected,true)]}</b>
+      <p>${f.links.map(l=>(save.routes?.includes(selected+'>'+l.id)?'★ ':'')+species(l.id).name+(l.partner?' + '+species(l.partner).name:'')).join(' · ')||'최종 형태'}</p>
+      ${f.learn.map(t=>`<div>Lv.${t.level}　${move(t.id).name}　${move(t.id).type} · ${move(t.id).description}</div>`).join('')}`,pick);
+  }
   function pick() {
     const unlocked=new Set(save.unlocked);
     const list=[...starters].sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
       || Number(b.id==='agumon')-Number(a.id==='agumon'));
-    show(`<header><button id="back">◀ 뒤로</button><h1>시작 파트너 선택</h1><button id="iv" aria-pressed="false" aria-controls="partner-info">C 개체값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
+    show(`<header><button id="back">◀ 뒤로</button><h1>파트너 ${startingCost(save)}/10</h1><button id="dex">도감</button><button id="prefs">설정</button><button id="iv" aria-pressed="false" aria-controls="partner-info">C 개체값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
       <div class="pick-wrap"><div class="roster box"><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
         const locked=!unlocked.has(f.id);
         return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}>
           ${art(f.id,locked)}${locked?'<i class="lock"></i>':''}</button>`;
       }).join('')}</div></div><div id="partner-info" class="bio box"></div></div>`);
-    on('#back',start);
+    on('#back',save.run?party:start);
+    on('#prefs',()=>settings(pick));
+    on('#dex',dex);
     on('#eggs',()=>nursery(pick));
     const tiles=one('.tiles');
     tiles.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>b.onclick=()=>{
@@ -267,6 +290,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
 
   function details(latent=false) {
     const row=species(selected);
+    const group=save.run?members(save.run.battle):[];
+    const price=cost(save,selected);
+    const disabled=group.some(f=>f.speciesId===selected)?'편성 중':startingCost(save)+price>10?'비용 부족':save.run?.rookie&&row.stage?'성장기 전용':'';
+    const pickText=(disabled||'파트너 선택')+' · '+price+(save.badges?.includes(selected)?' ★':'');
     const trait=traitFor(selected,latent);
     const unlocked=points(save,selected)>=researchCost;
     const moves=row.learn.filter(m=>m.level<=5).slice(-4).map(m=>move(m.id));
@@ -282,15 +309,15 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     bio.innerHTML=showIV?`
       <div class="iv-heading"><b>${row.name}</b><span>${trait}</span></div>
       ${ivChart(save.starterIV![selected]!)}
-      <button class="go" id="pick">파트너 선택</button>`:`<div class="summary"><div class="portrait">${art(row.id)}</div>
+      <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`:`<div class="summary"><div class="portrait">${art(row.id)}</div>
       <div><h2>${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
       <div class="learn">${moves.map(m=>`<div><b>${m.name}</b><span>${m.type} · ${m.category}　${m.pp} PP</span></div>`).join('')}</div>
       <div class="routes"><button id="trait" ${unlocked?'':'disabled'}>${latent?'잠재':'기본'} · ${trait}　${unlocked?'전환 ↔':'잠재 '+points(save,selected)+'/3'}</button>
        <p>${descriptions[trait]}</p><strong>진화 후보</strong><p>${links.join(' · ') || '없음'}</p></div>
-      <button class="go" id="pick">파트너 선택</button>`;
+      <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`;
     if(!showIV)on('#trait',()=>details(!latent));
     on('#pick',()=>void update(next=>{
-      next.run=begin(selected,next.unlocked,crypto.getRandomValues(new Uint32Array(1))[0]!,latent,next.starterIV![selected]);
+      addStarter(next,selected,latent,crypto.getRandomValues(new Uint32Array(1))[0]!);
     }));
   }
 
@@ -312,10 +339,11 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const ready=members(r.battle).some(f=>options(r,f).some(o=>!o.reason));
     const end=zone(r.floor)*10;
     const nextBoss=r.guardians?.[end];
-    const destination=rooms[(r.floor+1)%10]?((r.floor+1)%10===9?'안전 거점':'방 선택'):'전투';
-    show(`<div class="market-head"><b>${r.floor}층 승리　+${r.reward}비트</b><span>경험치　${r.summary||'—'}　·　상한 Lv.${r.battle.levelCap}</span><b>${r.bits}비트</b></div>
+    const rivals=rivalTeam(r.floor+1,r.starter??'');
+    const destination=rivals.length?'라이벌 · '+rivals.map(id=>species(id).name).join(' / '):rooms[(r.floor+1)%10]?((r.floor+1)%10===9?'안전 거점':'방 선택'):'전투';
+    show(`<div class="market-head"><b>${floorLabel(r)}층 승리　+${r.reward}비트</b><span>경험치　${r.summary||'—'}　·　상한 Lv.${r.battle.levelCap}</span><b>${r.bits}비트</b></div>
       <section class="shelf">${shop.map(g=>`<button class="offer">${icon(g.name)}<span>${g.name}</span><em>${m.stock[g.name]?g.price+'비트 · '+m.stock[g.name]+'개':'품절'}</em></button>`).join('')}</section>
-      <div class="divider">${nextBoss&&r.floor<end?end+'층 '+species(nextBoss).name+'　·　':''}무료 보상 선택 · ${r.floor+1}층 ${destination}</div>
+      <div class="divider">${nextBoss&&r.floor<end?end+10*(r.loop??0)+'층 '+species(nextBoss).name+'　·　':''}무료 보상 선택 · ${floorLabel(r)+1}층 ${destination}</div>
       <section class="shelf free">${m.cards.map(c=>`<button class="offer" data-grade="${c.rank}">${icon(c.name)}<span>${c.name==='비트'?c.qty+'비트':c.name+(c.qty>1?' ×'+c.qty:'')}</span><small>${grade[c.rank]}</small></button>`).join('')}</section>
       <div class="actions"><button id="roll" ${r.bits<price?'disabled':''}>재추첨　${price}비트</button>
       <button id="ev" class="${ready?'ready':''}">진화 · 기술${ready?' !':''}</button><button id="bag">도구 관리</button><button id="check">파티 확인</button>${eggButton()}</div>
@@ -335,7 +363,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       b.onclick=()=>{
         highlight(i);
         const g=shop[i],k=entries[i]!;
-        if(!g)return void update(next=>claim(next.run!,i-shop.length));
+        if(!g)return void update(next=>{
+          const run=next.run!;claim(run,i-shop.length);
+          if(run.settings?.skipBag&&!isGear(k))advance(run);
+        });
         if(!m.stock[k]||r.bits<g.price||held(r,k)>=9)return;
         confirmChoice(k+' · '+g.price+'비트<br><small>'+info(k)+'</small>','구매',
           ()=>void update(next=>buy(next.run!,k),()=>store(i)),()=>store(i));
@@ -402,12 +433,15 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <b>${species(o.id).name}</b><span>${o.reason||'진화 가능 ▶'}</span></div></button>`).join('');
     panelList('진화 · 조그레스',`<div class="tabs">${tabs}</div>
       <div class="party-head"><span>${f.attribute} · ${f.type}　HP ${f.hp}/${f.maxHp}</span>
+      ${previousForm(r,f)?`<button id="revert" ${!f.hp||!r.cores?'disabled':''}>퇴화 · 코어 1</button>`:''}
       <button id="edit">기술 교체</button><button id="core" ${core?'':'disabled'}>코어 사용 ×${r.cores}</button>
       <span>조그레스 칩 ×${r.chips}</span></div>
+      ${rows.some(o=>o.partner&&!o.partners.length)&&!r.rookie?'<small>조그레스 파트너 · 안전 거점에서 300비트로 호출</small>':''}
       <div class="station-grid">${choices||(species(f.speciesId).stage>=3?'최종 형태':'진화 경로 없음')}</div>`,back);
     when('.member',i=>evolution(back,i));
     on('#core',()=>confirmChoice('일반 진화 후보 전체 개방 · 코어 1개','개방',
       ()=>void update(next=>unlockRoutes(next.run!,index),again),again));
+    if(previousForm(r,f))on('#revert',()=>confirmChoice(species(previousForm(r,f)!).name+' · 개체당 1회','퇴화',()=>void update(next=>revert(next.run!,index),again),again));
     on('#edit',()=>editMoves(index,again));
     when('.route',i=>{
       const o=rows[i]!,unit=preview(f,o.id);
@@ -443,33 +477,45 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const r=save.run!,end=zone(r.floor)*10;
     if(r.room==='사건'){
       const [title,a,b]=events[r.event!]!;
-      panelList(r.floor+'층 · '+title,`<div class="station-grid">${[a,b,'떠나기'].map((k,i)=>`<button class="event" ${eventEnabled(r,i)?'':'disabled'}>${k}</button>`).join('')}</div>`);
+      panelList(floorLabel(r)+'층 · '+title,`<div class="station-grid">${[a,b,'떠나기'].map((k,i)=>`<button class="event" ${eventEnabled(r,i)?'':'disabled'}>${k}</button>`).join('')}</div>`);
       when('.event',i=>void update(next=>chooseEvent(next.run!,i)));
       return;
     }
     const list=rooms[r.floor%10]!;
     const notes:Record<string,string>={'일반전':'야생 디지몬과 전투','엘리트':'강한 상대 · 보상 등급 상승','특별 상점':'진화 코어와 플러그인 판매','사건':'두 가지 선택지','보물':'100비트와 고급 장비','침식된 방':'선두 HP 15% 소모 · 엘리트전과 희귀 장비'};
-    panelList(areas[zone(r.floor)-1]+' · '+r.floor+'층',`<p>${end}층 수호자　${species(r.guardians![end]!).name}　·　보유 ${r.bits}비트</p>
+    panelList(areas[zone(r.floor)-1]+' · '+floorLabel(r)+'층',`<p>${end+10*(r.loop??0)}층 수호자　${species(r.guardians![end]!).name}　·　보유 ${r.bits}비트</p>
       <div class="tabs">${list.map(k=>`<button class="room" ${k==='침식된 방'&&r.battle.player.hp<=loss(r,15)?'disabled':''}>${k}<small>${notes[k]}</small></button>`).join('')}</div>`);
     when('.room',i=>void update(next=>visit(next.run!,list[i]!)));
   }
   function station(){
     const r=save.run!,safe=r.room==='안전 거점',party=members(r.battle);
     if(r.room==='보물'){
-      panelList(r.floor+'층 · 보물',`<p>${r.summary}</p><button id="leave">다음 층으로</button>`);
+      panelList(floorLabel(r)+'층 · 보물',`<p>${r.summary}</p><button id="leave">다음 층으로</button>`);
       on('#leave',()=>void update(next=>leave(next.run!)));return;
     }
+    const calls=safe&&!r.rookie&&r.recruitedAt!==r.floor?partners(r):[];
     const stock=r.market!.stock;
     const shop=[...goods(r).filter(g=>g.min<=r.floor),...r.special!.map((name,i)=>({name,price:specialPrice(r,i)}))];
     const boss=r.guardians![r.floor+1];
-    panelList(r.floor+'층 · '+r.room,`<div class="tabs">
+    panelList(floorLabel(r)+'층 · '+r.room,`<div class="tabs">
+      ${calls.length?'<button id="call">조그레스 호출</button>':''}
       <button id="bag">도구 관리</button><button id="ev">진화 · 기술</button><button id="lineup">선발 변경</button>
       ${safe?`<button id="rest" ${r.rested?'disabled':''}>무료 휴식</button><button id="lab" ${r.exchanged||r.bits<100?'disabled':''}>연구소</button>`:''}</div>
       <p>${safe?'다음 수호자 · '+species(boss!).name+'　':''}특별 상점　${r.bits}비트</p>
       <div class="station-grid supplies">${shop.map(g=>`<button class="product" ${!stock[g.name]||r.bits<g.price||(!isGear(g.name)&&g.name!=='진화 코어'&&held(r,g.name)>=9)?'disabled':''}>
         ${icon(g.name)}${g.name} · ${g.price}비트 ×${stock[g.name]}<small>${info(g.name)}</small></button>`).join('')}</div>`,undefined,
-      `<button class="go" id="leave">${r.floor+1}층 입장 ▶</button>`);
+      `<button class="go" id="leave">${floorLabel(r)+1}층 입장 ▶</button>`);
     on('#leave',()=>void update(next=>leave(next.run!)));
+    if(calls.length)on('#call',()=>{
+      const choices=calls.flatMap(id=>(party.length===4?[1,2,3]:[party.length])
+        .filter(slot=>party.some((f,i)=>i!==slot&&species(f.speciesId).links.some(l=>l.partner===id)))
+        .map(slot=>({id,slot,label:species(id).name+' · '+(party[slot]?party[slot]!.name+' 교체':'파티 합류')})));
+      panelList('파트너 호출 · 300비트',choices.map(c=>`<button class="mate" ${r.bits<300?'disabled':''}>${c.label}</button>`).join(''),station);
+      when('.mate',i=>{
+        const c=choices[i]!;
+        confirmChoice(c.label+' · 300비트','호출',()=>void update(next=>callPartner(next.run!,c.id,c.slot)),station);
+      });
+    });
     on('#bag',()=>bag(station));on('#ev',()=>evolution(station));
     on('#lineup',()=>{panelList('선발 변경',cards('정비'),station);slots(i=>void update(next=>lead(next.run!,i-1)));});
     when('.product',i=>{
@@ -495,20 +541,33 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
 
   function party() {
     const r=save.run!;
-    show(`<header><button id="back">◀ 다시 선택</button><h1>파티 편성</h1><span>${r.bits}비트</span></header>
-      <div class="party box"><div class="party-head"><b>시작의 숲 · 1층　|　10층 ${species(r.guardians![10]!).name}</b><span>파티 1 / 4</span></div>
+    show(`<header><button id="back">◀ 다시 선택</button><h1>파티 ${startingCost(save)}/10</h1><button id="challenge" ${members(r.battle).some(f=>species(f.speciesId).stage)?'disabled':''}>${r.rookie?'성장기 도전 · 진화 제한':'일반 도전'} ↔</button><span>${r.bits}비트</span></header>
+      <div class="party box"><div class="party-head"><b>8층 라이벌　|　10층 ${species(r.guardians![10]!).name}</b><span>파티 ${members(r.battle).length} / 4</span></div>
       ${cards('정비')}
-      <div class="actions"><span>스캐너 ×${r.scans}</span>
+      <div class="actions"><button id="add" ${members(r.battle).length===4?'disabled':''}>+ 파트너</button>
+      <button id="setup">편성 · 기술</button>
       <button id="bag">도구 관리</button>
       <button class="go" id="enter">1층 입장 ▶</button></div></div>`);
     on('#back',()=>void update(next=>{delete next.run;},pick));
+    on('#challenge',()=>void update(next=>{next.run!.rookie=!r.rookie;}));
+    on('#add',()=>{
+      selected=save.unlocked.find(id=>species(id).starter&&!members(r.battle).some(f=>f.speciesId===id)&&cost(save,id)+startingCost(save)<=10&&(!r.rookie||!species(id).stage))??selected;
+      pick();
+    });
+    slots(i=>void update(next=>lead(next.run!,i-1)));
+    on('#setup',()=>panelListSetup());
+    function panelListSetup(){
+      panelList('출발 준비',members(save.run!.battle).map((f,i)=>`<div class="tabs"><b>${f.name} · ${cost(save,f.speciesId)}</b><button class="configure">기술 교체</button><button class="drop" ${i?'':'disabled'}>제외</button></div>`).join(''),party);
+      when('.configure',i=>editMoves(i,panelListSetup));
+      when('.drop',i=>void update(next=>{next.run!.battle.playerBench.splice(i-1,1);}));
+    }
     on('#bag',()=>bag(party));
-    on('#enter',()=>void update(next=>enter(next.run!)));
+    on('#enter',()=>void update(next=>{const r=next.run!;r.starter=r.battle.player.speciesId;enter(r);}));
   }
 
   function recruitment() {
     const r=save.run!, f=r.candidate!, size=members(r.battle).length;
-    show(`<header><span>${r.floor}층</span><h1>스캔 성공</h1><span>파티 ${size} / 4</span></header>
+    show(`<header><span>${floorLabel(r)}층</span><h1>스캔 성공</h1><span>파티 ${size} / 4</span></header>
       <div class="party box"><div class="party-head"><b>${f.name}　Lv.${f.level}　HP ${f.hp}/${f.maxHp}</b>
       <span>교체할 동료 선택</span></div>
       ${cards('영입')}
@@ -519,7 +578,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   }
 
   function result() {
-    show(`<div class="box confirm"><h2>${save.run!.floor}층 · 도전 종료</h2>
+    show(`<div class="box confirm"><h2>${floorLabel(save.run!)}층 · 도전 종료</h2>
       <button class="go" id="home">처음으로</button></div>`);
     on('#home',()=>void update(next=>{delete next.run;},start));
   }
@@ -574,6 +633,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   async function choose(input:Input) {
     await guard(async()=>{
       const protectedScan=scannerProtected(save.run!);
+      const lastPhase=save.run!.phaseNumber??1;
       const previous=save.run!.battle;
       const next=structuredClone(save);
       const actions=takeTurn(next,input);
@@ -599,9 +659,29 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         paint(incoming,previous.enemy);
         await new Promise<void>(resolve=>window.setTimeout(resolve,220/(r.rate ?? 1)));
       }
+      let before=previous;
       for (const a of actions) {
         if (controller.signal.aborted) return;
-        await animate(a,r.rate ?? 1,()=>paint(a.player,a.enemy));
+        await animate(a,r.rate ?? 1,()=>{
+          paint(a.player,a.enemy);
+          for(const side of ['player','enemy'] as const){
+            const delta=a[side].hp-before[side].hp;
+            if(!delta||a[side].instance!==before[side].instance)continue;
+            const label=document.createElement('span');
+            label.className='accuracy-miss over-'+side;
+            label.style.color=delta>0?'#92ffa6':a.critical?'#ffd766':'#fff';
+            label.textContent=(delta>0?'+':a.critical?'급소! ':'')+delta;
+            parent.append(label);
+            label.animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,-110%)',opacity:0}],{duration:Math.max(360,750/(r.rate??1))}).finished.then(()=>label.remove());
+          }
+        });
+        before={...before,player:a.player,enemy:a.enemy};
+      }
+      if(r.phase==='전투'&&r.battle.enemy.boss&&(r.phaseNumber??1)>lastPhase){
+        const label=document.createElement('div');
+        label.className='accuracy-miss over-enemy';
+        label.textContent=r.phaseNumber===2?'2단계 · 속도 ↑':'3단계 · 공격 ↑ 방어 ↓';
+        parent.append(label);await new Promise(resolve=>setTimeout(resolve,700));label.remove();
       }
       await render();
     });
@@ -609,6 +689,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   function growthScreen(done:()=>void|Promise<void>=render){
     const r=save.run!,growth=r.growth!;
     const party=members(r.battle);
+    if(!growth.reviewed&&r.settings?.quick){
+      if(growth.pending.length)growth.reviewed=true;
+      else {delete r.growth;return done();}
+    }
     if(!growth.reviewed){
       const rows=growth.rows.map(row=>{
         const unit=party.find(f=>f.instance===row.instance);
@@ -623,7 +707,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
           <div>${unit.name}<small>Lv.${row.from} → ${unit.level}</small></div></div>${stats}</div>
           ${added?'<p>새 기술　'+added+'</p>':''}`;
       }).join('');
-      show(`<div class="box growth"><div class="party-head"><h2>${r.floor}층　레벨 업!</h2>
+      show(`<div class="box growth"><div class="party-head"><h2>${floorLabel(r)}층　레벨 업!</h2>
         <button id="growth-next" class="go" autofocus>${growth.pending.length?'기술 확인 · '+growth.pending.length:'계속'} ▶</button></div>
         <div class="gain-row headings"><b>파티</b>${axes.map(k=>'<b>'+labels[k]+'</b>').join('')}</div>
         <div class="growth-list">${rows}</div></div>`,'dialog');
@@ -683,8 +767,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if(r.phase==='거점')return station();
     if(r.phase==='클리어'){
       const first=species(r.starter??r.battle.player.history?.[0]??r.battle.player.speciesId);
-      panelList('중앙 서버 복구 완료 · 100층',`<p>아마게몬 격파　·　출발 ${first.name}　·　${r.bits}비트　·　누적 ${save.clears?.length}회</p>
-        ${cards('정비')}`,undefined,eggButton()+'<button id="home" class="go">처음으로</button>');
+      panelList(floorLabel(r)+'층 클리어',`<p>아마게몬 격파　·　출발 ${first.name}　·　${r.bits}비트　·　누적 ${save.clears?.length??0}회</p>
+        ${r.newBadges?.length?`<b>첫 클리어 ★ ${r.newBadges.map(id=>species(id).name).join(' · ')}　뽑기권 +${r.newBadges.length}</b>`:''}
+        ${cards('정비')}`,undefined,eggButton()+'<button id="endless">무한 도전 ▶</button><button id="home" class="go">처음으로</button>');
+      on('#endless',()=>void update(next=>endless(next.run!)));
       on('#eggs',()=>nursery(()=>void render()));
       on('#home',()=>void update(next=>{delete next.run;},start));return;
     }

@@ -4,6 +4,8 @@ export interface Fighter {
   trait?:import('./traits').Trait;
   latent?:boolean;
   traitUses?:number;
+  shockUsed?:boolean;
+  transferUsed?:boolean;
   name: string;
   speciesId: string;
   instance: number;

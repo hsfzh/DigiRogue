@@ -1,3 +1,4 @@
+import {synergy} from './traits';
 import {guardFactor} from './traits';
 import { move, type Move } from '../content/catalog';
 import { affinity, damage, multiplier, scaled, type Fighter } from './rules';
@@ -173,6 +174,7 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
   if(a.plugins?.includes('버서크')&&a.hp<=a.maxHp*.3)mult*=1.25;
   if(a.sync&&reserve(s,a).some(f=>f.hp))mult*=1.15;
   if(a.plugins?.includes(type+' 코어'))mult*=1.2;
+  mult*=synergy(a,b,m,index,critical);
   const value=id===851 && a.stellar ? 100 : power(s,a,b,m,draw,index);
   if (value<=0) return 0;
   return damage(attacker,defender,{...m,power:value},roll,critical,mult*guard,weather,powerMod);
