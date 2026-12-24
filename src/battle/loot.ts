@@ -11,7 +11,7 @@ const money=[60,120,200,350,600];
 export const upgrades:Record<string,[number,number,string]>={
   '분석 렌즈':[1,3,'스캔 성공률 +5%p'],'데이터 압축':[1,2,'전투 보수 +15%'],'자동 복구':[1,2,'전투 후 회복 +4%p'],
   '할인 프로그램':[1,2,'상점 가격 −10%'],'재검색':[1,2,'첫 재추첨 비용 −25%'],'경험치 부적':[1,99,'경험치 +25%'],
-  '경험치 공유':[2,5,'파티 전원 경험치 +20%'],'협동 학습':[2,5,'복수 출전자 경험치 +20%'],'균형 모듈':[2,4,'저레벨 동료에게 경험치 20% 재분배'],
+  '경험치 증폭기':[2,5,'파티 전원 경험치 +20%'],'협동 학습':[2,5,'2마리 이상 출전 시 출전자 경험치 +20%'],'균형 모듈':[2,4,'생존 파티 평균 레벨 미만인 동료 경험치 +20%'],
   '데이터 분석기':[2,1,'스캔 시 개체치 표시'],'동기화':[2,1,'대기 동료 생존 시 피해 +15%'],
   '진화 가속':[3,1,'추가 진화 후보를 매 레벨 공개'],'고급 경험치 부적':[3,30,'경험치 +60%'],'행운의 디지타마':[3,2,'보상 등급 상승 확률 +10%p'],
   '황금 경험치 부적':[4,10,'경험치 +100%'],'추가 보급 슬롯':[4,2,'다음부터 보상 후보 +1장'],'백업 시스템':[4,1,'첫 전멸 시 출전자 HP 50% 복구']
@@ -61,8 +61,15 @@ export const info=describe;
 export const held=amount;
 
 // 구버전의 층별 패치 이름과 이미 공개된 보상을 새 등급에 맞춘다.
-export function migratePatches(r:Run) {
-  const rename=(k:string)=>k==='회복 패치'?'기본 패치':k.startsWith('회복 패치 ')?'좋은 패치':
+export function migrateItems(r:Run) {
+  // 경험치 강화는 획득 순서대로 내림 처리하므로 키 순서를 유지한다.
+  if(r.inventory && '경험치 공유' in r.inventory){
+    r.inventory=Object.fromEntries(Object.entries(r.inventory).map(([key,n])=>
+      [key==='경험치 공유'?'경험치 증폭기':key,n]));
+  }
+  if(r.claimedItem==='경험치 공유')r.claimedItem='경험치 증폭기';
+  if(r.summary)r.summary=r.summary.replaceAll('경험치 공유','경험치 증폭기');
+  const rename=(k:string)=>k==='경험치 공유'?'경험치 증폭기':k==='회복 패치'?'기본 패치':k.startsWith('회복 패치 ')?'좋은 패치':
     k.startsWith('대형 패치')?'고급 패치':k;
   for(const [k,n] of Object.entries(r.inventory??{})){
     if(rename(k)===k)continue;
@@ -181,7 +188,7 @@ export function equip(r:Run,k:string,index:number) {
   if(!['거점','정비'].includes(r.phase)||!f||!isGear(k)) throw new Error('장착 불가');
   const list=f.plugins??=[];
   if(list.includes(k)){list.splice(list.indexOf(k),1);grant(r,k,1);}
-  else if(count(r,k)&&list.length<3){list.push(k);grant(r,k,-1);}
+  else if(count(r,k)){list.push(k);grant(r,k,-1);}
   else throw new Error('장착 불가');
   const oldMax=f.maxHp,oldHP=f.hp;
   const next=rebuild(f);
@@ -192,14 +199,13 @@ export function items(r:Run) {
   return ['기본 패치',...Object.keys(r.inventory??{})].filter(k=>amount(r,k)>0&&supplies[k]&&!isScanner(k)&&k!=='비트');
 }
 export function usable(r:Run,k:string,f:Fighter,slot?:number) {
-  if(!amount(r,k)||!['전투','정비','준비','거점'].includes(r.phase)) return false;
-  if(r.phase==='전투'&&(r.battle.player.forced||r.battle.player.charge||r.battle.player.effects.recharge))return false;
+  if(!amount(r,k)||!['정비','준비','거점'].includes(r.phase)) return false;
   switch(k){
     case '기본 패치':case '좋은 패치':case '고급 패치':return f.hp>0&&f.hp<f.maxHp;
     case '복구 키트':return !f.hp;
     case '완전 복구 디스크':return f.hp<f.maxHp||!!f.status;
-    case '레벨업 데이터':return r.phase!=='전투'&&f.hp>0&&f.level<(r.floor>=91?100:99);
-    case 'PP 회복 셀':return !!f.hp&&(r.phase!=='전투'||r.battle.player===f)&&f.slots.some((t,i)=>(slot===undefined||slot===i)&&t.pp<move(t.id).pp);
+    case '레벨업 데이터':return f.hp>0&&f.level<(r.floor>=91?100:99);
+    case 'PP 회복 셀':return !!f.hp&&f.slots.some((t,i)=>(slot===undefined||slot===i)&&t.pp<move(t.id).pp);
     default:return false;
   }
 }

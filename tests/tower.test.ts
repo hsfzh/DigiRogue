@@ -31,7 +31,7 @@ describe('시작과 편성',()=>{
     expect(()=>begin('omegamon-alter-s',['omegamon-alter-s'],1)).toThrow();
   });
   it('상위 단계는 스캔한 종만 해금하며 현재 레벨로 합류하고 새 도전에서는 5레벨이 된다',()=>{
-    for (const [id,chance] of [['garurumon',20],['wargreymon',5]] as const) {
+    for (const [id,chance] of [['garurumon',40],['wargreymon',20]] as const) {
       const {run,save}=fresh();
       run.battle.enemy=fighter(id,60,run.battle.enemy.iv);
       expect(scanChance(run)).toBe(chance);
@@ -68,8 +68,15 @@ describe('시작과 편성',()=>{
   it('기본 스캔 성공률과 상태 및 실패 보정을 계산한다',()=>{
     const {run}=fresh();
     const enemy=run.battle.enemy;
-    enemy.maxHp=20; enemy.hp=6;
-    expect(scanChance(run)).toBe(72);
+    for(const [attempts,chance] of [50,60,70,80,80].entries()){
+      run.failures=attempts;
+      expect(scanChance(run)).toBe(chance);
+    }
+    run.failures=0;
+    enemy.maxHp=20; enemy.hp=10;
+    expect(scanChance(run)).toBe(75);
+    enemy.hp=6;
+    expect(scanChance(run)).toBe(85);
     enemy.status='독'; run.failures=6;
     expect(scanChance(run)).toBe(95);
   });

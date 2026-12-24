@@ -1,6 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { advance,begin,enter,refresh,escapeBattle,takeTurn,scanChance,type Save } from '../src/battle/tower';
-import { amount,migratePatches,buy,claim,drawCards,equip,goods,grant,market,rerollPrice,use } from '../src/battle/loot';
+import { amount,migrateItems,buy,claim,drawCards,equip,goods,grant,market,rerollPrice,use } from '../src/battle/loot';
 import { move } from '../src/content/catalog';
 
 function battle(){
@@ -95,8 +95,8 @@ describe('전투 보상 및 상점',()=>{
     }
     const {run,save}=battle();
     expect(()=>takeTurn(save,{scanner:'정밀 스캐너'})).toThrow();
-    expect(scanChance(run,'정밀 스캐너')).toBe(45);
-    expect(scanChance(run,'고성능 스캐너')).toBe(60);
+    expect(scanChance(run,'정밀 스캐너')).toBe(65);
+    expect(scanChance(run,'고성능 스캐너')).toBe(80);
     grant(run,'정밀 스캐너',1);run.battle.seed=1;
     takeTurn(save,{scanner:'정밀 스캐너'});
     expect(amount(run,'정밀 스캐너')).toBe(0);
@@ -108,7 +108,7 @@ describe('전투 보상 및 상점',()=>{
     r.market!.stock={'회복 패치 55%':2,'대형 패치 85%':1};
     r.market!.cards[0]={name:'회복 패치',qty:2,rank:0};
     r.inventory={'회복 패치 55%':1};
-    migratePatches(r);migratePatches(r);
+    migrateItems(r);migrateItems(r);
     expect(r.market!.stock).toEqual({'기본 패치':2});
     expect(amount(r,'좋은 패치')).toBe(1);
     claim(r,0);expect(r.patches).toBe(4);
@@ -163,12 +163,38 @@ describe('전투 보상 및 상점',()=>{
     equip(r,'생명',0);expect(p.maxHp).toBe(Math.floor(max*1.1));
     equip(r,'생명',0);expect(p.maxHp).toBe(max);
   });
-  it('전투 중 도구 사용은 한 턴을 소모하고 도망 시 보상은 없다',()=>{
+  it('장비를 네 개 이상 장착하고 개별 해제할 수 있다',()=>{
+    const r=clear(),p=r.battle.player;
+    const gear=['파워','터보','마인드','재생','불굴'];
+    for(const k of gear){grant(r,k,1);equip(r,k,0);}
+    expect(p.plugins).toEqual(gear);
+    equip(r,'재생',0);
+    expect(p.plugins).toEqual(['파워','터보','마인드','불굴']);
+    expect(amount(r,'재생')).toBe(1);
+  });
+  it('전투 중 수동 사용을 차단하고 턴과 소지품을 보존한다',()=>{
     const {run,save}=battle();
-    run.battle.player.hp=1;run.battle.enemy.slots=[{id:150,pp:5}];
-    takeTurn(save,{item:'기본 패치',index:0});
-    expect(run.battle.turn).toBe(2);
-    expect(run.patches).toBe(1);
+    run.battle.player.hp=1;
+    run.battle.player.slots[0]!.pp=0;
+    grant(run,'PP 회복 셀',1);
+    const before=structuredClone(run);
+    expect(()=>use(run,'기본 패치',0)).toThrow();
+    expect(()=>use(run,'PP 회복 셀',0,0)).toThrow();
+    // @ts-expect-error 이전 버전의 도구 사용 입력도 거부한다.
+    expect(()=>takeTurn(save,{item:'기본 패치',index:0})).toThrow('전투 중');
+    expect(run).toEqual(before);
+  });
+  it('전투 중 장착 열매는 자동으로 소모되고 HP를 회복한다',()=>{
+    const {run,save}=battle();
+    const p=run.battle.player;
+    p.hp=1;p.item='열매';
+    p.slots=[{id:150,pp:5}];run.battle.enemy.slots=[{id:150,pp:5}];
+    takeTurn(save,150);
+    expect(run.battle.player.item).toBeUndefined();
+    expect(run.battle.player.hp).toBeGreaterThan(1);
+  });
+  it('도망 시 보상은 없다',()=>{
+    const {run}=battle();
     run.battle.player.effects.trapped=1;
     expect(()=>escapeBattle(run)).toThrow();
     run.battle.player.effects.trapped=0;
@@ -200,9 +226,34 @@ describe('파티 경험치',()=>{
     expect(gains(state)).toEqual([27,27,27]);
     expect(state.run.battle.playerBench[2]!.experience).toBe(2**3);
   });
-  it('파티 공유 효과를 중첩하고 장비 효과는 소유자에게만 적용한다',()=>{
+  it('이전 공유 아이템의 수량과 적용 순서, 보상 이름을 유지한다',()=>{
+    const r=clear();
+    r.inventory={'경험치 공유':2,'경험치 부적':1};
+    r.market!.cards[0]!.name='경험치 공유';
+    migrateItems(r);
+    migrateItems(r);
+    expect(Object.keys(r.inventory)).toEqual(['경험치 증폭기','경험치 부적']);
+    expect(amount(r,'경험치 증폭기')).toBe(2);
+    expect(r.market!.cards[0]!.name).toBe('경험치 증폭기');
+  });
+  it('균형 모듈은 평균 미만에만 추가 지급하고 다른 동료의 몫은 보존한다',()=>{
+    for(const [qty,expected] of [[1,32],[4,48]] as const){
+      const state=party(),b=state.run.battle;
+      b.player.level=6;b.player.experience=216;
+      b.playerBench[1]!.level=4;b.playerBench[1]!.experience=64;
+      grant(state.run,'균형 모듈',qty);
+      expect(gains(state)).toEqual([27,27,expected]);
+    }
+  });
+  it('균형 모듈은 동레벨 파티의 개별 장비 보너스를 나누지 않는다',()=>{
     const state=party();
-    grant(state.run,'경험치 공유',2);
+    grant(state.run,'균형 모듈',1);
+    state.run.battle.player.plugins=['학습 플러그인'];
+    expect(gains(state)).toEqual([37,27,27]);
+  });
+  it('경험치 증폭기 효과를 중첩하고 장비 효과는 소유자에게만 적용한다',()=>{
+    const state=party();
+    grant(state.run,'경험치 증폭기',2);
     state.run.battle.playerBench[0]!.plugins=['학습 플러그인'];
     expect(gains(state)).toEqual([37,51,37]);
   });
@@ -220,6 +271,6 @@ describe('파티 경험치',()=>{
     b.playerBench[1]!.level=b.levelCap;
     b.playerBench[1]!.experience=b.levelCap**3;
     expect(gains(state)).toEqual([27,0,0]);
-    expect(amount(state.run,'경험치 공유')).toBe(1);
+    expect(amount(state.run,'경험치 증폭기')).toBe(1);
   });
 });

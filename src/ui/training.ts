@@ -1,11 +1,10 @@
-import {effectivePower,hasStab} from '../battle/rules';
 import { canEscape, canScan, type Run, type Input } from '../battle/tower';
 import { type Fighter } from '../battle/rules';
 import { choices, resolveTurn, training, type Action } from '../battle/turn';
 import { move } from '../content/catalog';
 import { customBattle } from './battleSetup';
 import { names, stages } from '../battle/stages';
-import { accuracy, currentMove, fixedDamage, previewFactor } from '../battle/power';
+import { accuracy, currentMove, previewFactor } from '../battle/power';
 
 import '../styles/training.css';
 import { battlePanel, moveTags } from './battleArt';
@@ -84,11 +83,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     if(toggle)toggle.textContent=help?'C 닫기':'C 설명';
     if(!tip.hidden){
       const m=currentMove(battle,battle.player,battle.enemy,selected);
-      const power=fixedDamage(m.id)?m.power:effectivePower(battle.player,m);
-      const description=power>m.power
-        ?m.description.replace('위력 '+m.power,'기본 위력 '+m.power+' → 적용 위력 '+power)
-        :m.description;
-      tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+(!fixedDamage(m.id)&&hasStab(battle.player,m)?'자속 ×1.5　':'')+description;
+      tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+m.description;
     }
   }
   function rootMenu(){
@@ -144,10 +139,9 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     const slot = battle.player.slots.find(s => s.id === id);
     const type = id === 165 ? '무타입' : skill.type;
     const tags = moveTags(type, skill.category);
-    const power=fixedDamage(id)?skill.power:effectivePower(battle.player,skill);
     details.innerHTML = `<div class="tags">${tags}</div>
       <div>PP <b>${id === 165 ? '—' : slot?.pp + '/' + skill.pp}</b></div>
-      <div>위력 <b class="${!fixedDamage(id)&&hasStab(battle.player,skill)?'stab':''}">${power>0?power:'—'}${battle.player.trait==='불씨'&&type==='불꽃'&&battle.player.hp*3<=battle.player.maxHp&&!fixedDamage(id)&&power>0?'↑':''}</b></div>
+      <div>위력 <b>${skill.power>0?skill.power:'—'}</b></div>
       <div>명중률 <b>${chance < 0 ? 100 : Math.min(100,Math.ceil(chance))}</b></div>`;
   }
 

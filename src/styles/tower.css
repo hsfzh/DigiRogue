@@ -63,7 +63,10 @@
 .tiles {height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#92c8e0 #0a192d;
   display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:7.1cqw;gap:.8cqw;padding:.45cqw .8cqw .45cqw .45cqw}
 .tower .tiles button {position:relative;padding:0;background-color:#88a3b4;overflow:hidden;box-shadow:inset 0 .28cqw #c6d5dc,inset 0 -.38cqw #607995}
-.tower .tiles button:disabled {opacity:1}
+.tower .tiles button:disabled {opacity:1;pointer-events:none}
+@media (orientation:portrait) {
+  .tower .tiles,.tower .tiles button {touch-action:none}
+}
 .tower .tiles button[aria-pressed=true] {background:#285e72;outline:.33cqw solid #ffd678;z-index:1}
 .tower img {image-rendering:pixelated;pointer-events:none}
 .tiles img,.portrait img {position:absolute;width:127%;left:-13.5%;bottom:1%}

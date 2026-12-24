@@ -4,7 +4,7 @@ import {incubate} from './eggs';
 import {enterTrait,traitFor} from './traits';
 import {cap,foeLevel,guardian,wild,zone} from './encounters';
 import {prepareRoutes} from './evolution';
-import { gearPool,amount,count,grant,market,rebuild,scanners,use,reroll,type Scanner,type Market } from './loot';
+import { gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
 import data from '../../data/game.json';
 import { move, species } from '../content/catalog';
 import { calculate } from '../battle/power';
@@ -197,35 +197,36 @@ export function canScan(run:Run) {
 
 export function scanChance(run:Run,key:Scanner='기본 스캐너') {
   const f=run.battle.enemy;
-  return Math.max(5,Math.min(95,Math.floor(30+15*scanners.indexOf(key)+5*count(run,'분석 렌즈')-10*species(f.speciesId).stage+60*(1-f.hp/f.maxHp)+(f.status ? 10 : 0)+Math.min(15,run.failures*5))));
+  const base=50-10*species(f.speciesId).stage;
+  const damageBonus=Math.floor(50*(f.maxHp-f.hp)/f.maxHp);
+  const equipment=15*scanners.indexOf(key)+5*count(run,'분석 렌즈');
+  const retry=Math.min(30,run.failures*10);
+  return Math.max(5,Math.min(95,base+damageBonus+equipment+retry+(f.status?10:0)));
 }
 
 const partyXpBonuses:Record<string,number>={
-  '경험치 공유':20,'경험치 부적':25,'고급 경험치 부적':60,'황금 경험치 부적':100
+  '경험치 증폭기':20,'경험치 부적':25,'고급 경험치 부적':60,'황금 경험치 부적':100
 };
 
 function settle(save:Save) {
   const run=save.run!;
   const s=run.battle;
-  const eligible=members(s).filter(f=>f.hp&&f.level<s.levelCap);
+  const living=members(s).filter(f=>f.hp);
+  const avg=living.reduce((sum,f)=>sum+f.level,0)/Math.max(1,living.length);
+  const balance=count(run,'균형 모듈');
   const cooperation=run.active.length>1?count(run,'협동 학습'):0;
   const base=run.floor===100?450:[65,150,230,300][species(s.enemy.speciesId).stage]!;
   const source=base*s.enemy.level/5+1;
-  const shares=eligible.map(f=>{
+  const report:string[]=[];
+  function finish(f:Fighter) {
     const bonus=run.active.includes(f.instance)?cooperation:0;
-    let xp=source*(100+20*bonus)/100;
+    let xp=f.hp&&f.level<s.levelCap?source*(100+20*bonus)/100:0;
     for(const k of f.plugins??[]) {
       if(k==='학습 플러그인') xp=Math.floor(xp*140/100);
       if(k==='황금 학습 플러그인') xp=Math.floor(xp*2);
     }
-    return Math.floor(xp);
-  });
-  const avg=eligible.reduce((sum,f)=>sum+f.level,0)/eligible.length;
-  const split=Math.floor(shares.reduce((a,b)=>a+b,0)/Math.max(1,eligible.filter(f=>f.level<=avg).length));
-  const report:string[]=[];
-  function finish(f:Fighter) {
-    let xp=shares[eligible.indexOf(f)]??0;
-    if(eligible.includes(f))xp+=((f.level<=avg?split:0)-xp)*.2*count(run,'균형 모듈');
+    xp=Math.floor(xp);
+    if(f.level<avg)xp=Math.floor(xp*(100+20*balance)/100);
     for(const [key,num] of Object.entries(run.inventory??{})){
       const bonus=partyXpBonuses[key];
       if(bonus)xp=Math.floor(xp*(100+bonus*num)/100);
@@ -248,7 +249,7 @@ function settle(save:Save) {
   const z=zone(run.floor);
   const fixed=s.enemy.boss?100+15*z:run.elite?50+10*z:25+5*z;
   run.reward=Math.floor(fixed*(100+15*count(run,'데이터 압축'))/100)+Math.floor(fixed*s.bonus);
-  if([8,25].includes(run.floor)&&count(run,'경험치 공유')<5){grant(run,'경험치 공유',1);report.push('경험치 공유 +1');}
+  if([8,25].includes(run.floor)&&count(run,'경험치 증폭기')<5){grant(run,'경험치 증폭기',1);report.push('경험치 증폭기 +1');}
   run.bits+=run.reward;
   incubate(save,report);
   if(s.enemy.boss){
@@ -307,7 +308,7 @@ export function escapeBattle(run:Run){
   run.reward=0;run.escaped=true;run.phase='정비';
 }
 
-export type Input = number | 'scan' | {scanner:Scanner} | {item:string;index:number;slot?:number} | {switchTo:number};
+export type Input = number | 'scan' | {scanner:Scanner} | {switchTo:number};
 export function takeTurn(save:Save,input:Input):Action[] {
   const run=save.run!;
   const b=run.battle;
@@ -321,7 +322,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
   }
   const scanner=input==='scan'?scanners[0]:typeof input==='object'&&'scanner' in input?input.scanner:null;
   if (scanner && (!canScan(run)||!scanners.includes(scanner)||!amount(run,scanner))) throw new Error('스캔 불가');
-  if (typeof input==='object'&&'item' in input) use(run,input.item,input.index,input.slot);
+  if (typeof input==='object'&&'item' in input) throw new Error('전투 중에는 도구를 직접 사용할 수 없습니다');
   const enemy=chooseEnemy(b);
   if (scanner) {
     grant(run,scanner,-1);
