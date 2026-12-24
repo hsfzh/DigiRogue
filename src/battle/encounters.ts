@@ -17,9 +17,9 @@ export function foeLevel(floor:number,random:()=>number,elite=false){
   if(floor%10===0){
     // 레벨을 고정해도 후속 개체값 추첨 순서는 유지한다.
     const variation=random()*2-1;
-    if(floor===10)return 5;
-    if(floor===20)return 12+Math.round(variation);
-    return Math.round(floor*Math.min(.97,.6+(floor-20)*.014)+variation*2);
+    if(floor===10)return 6;
+    if(floor===20)return 14+Math.round(variation);
+    return Math.min(floor,Math.round(floor*Math.min(1,.7+(floor-20)*.01)+variation));
   }
   const d=10/floor;
   let noise=0;
@@ -27,8 +27,9 @@ export function foeLevel(floor:number,random:()=>number,elite=false){
   const natural=Math.max(1,Math.round(base+noise/d));
   // 21층부터 단계적으로 구역 상한에 접근하고 후반의 레벨 편차를 제한한다.
   const ramp=Math.min(1,Math.max(0,(floor-20)/16));
-  const target=.89*floor+(noise-.5)*6;
-  return Math.round(natural*(1-ramp)+target*ramp)+(elite?2:0);
+  const late=Math.min(1,Math.max(0,(floor-36)/16));
+  const target=.96*floor*(1-late)+Math.max(floor-1,cap(floor)-3)*late+(noise-.5)*3;
+  return Math.round((natural+(floor>15?1:0))*(1-ramp)+target*ramp)+(elite?2:0);
 }
 export function wildStage(floor:number,u:number){
   if(floor<=20)return 0;

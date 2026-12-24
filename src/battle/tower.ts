@@ -36,7 +36,6 @@ export interface Run {
   loop?:number;
   rival?:string[];
   phaseNumber?:number;
-  reverted?:number[];
   recruitedAt?:number;
   research?:Record<string,number>;
   floor:number;
@@ -268,7 +267,7 @@ export function enter(run:Run) {
   run.rival=rivals.length?rivals:undefined;
   run.phaseNumber=1;
   b.enemyBench=[];
-  const rivalScale=.8;
+  const rivalScale=Math.min(.87,.8+Math.max(0,floor-10)*.0015);
   const instance=floor+100*(run.loop??0);
   if(rivals.length){
     history=[rivals[0]!];

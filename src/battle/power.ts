@@ -52,7 +52,7 @@ export function accuracy(s:Battle, a:Fighter, b:Fighter, m:Move) {
   const base = [87,542].includes(id) && s.weather === '쾌청' ? 50 : m.accuracy;
   const evasion = b.effects.exposed || b.effects.eye ? Math.min(0,b.evasionStage) : b.evasionStage;
   const step = Math.max(-6,Math.min(6,a.accuracyStage-evasion));
-  return base * (3+Math.max(0,step))/(3+Math.max(0,-step)) * (s.field.gravity ? 5/3 : 1);
+  return (base+(a.plugins?.includes('광각렌즈')?5:0)) * (3+Math.max(0,step))/(3+Math.max(0,-step)) * (s.field.gravity ? 5/3 : 1);
 }
 
 function power(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,index:number) {
@@ -159,9 +159,9 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
       [707,915].includes(id) && a.failed || [754,755].includes(id) && !b.effects.acted ||
       id===804 && targetGround && s.terrain==='전기' || id===805 && s.terrain && onGround ||
       id===808 && a.effects.lowered || id===907 && draw(100)<30) mult*=2;
-  if (id===788 && s.field.gravity || id===282 && b.item || onGround &&
+  if (id===788 && s.field.gravity || id===282 && (b.item||b.plugins?.some(k=>k.endsWith('열매'))) || onGround &&
       (id===797 && s.terrain==='정신' || id===802 && s.terrain==='안개' || id===875 && s.terrain==='전기')) mult*=1.5;
-  if (id===512) mult*=a.item ? 1.8 : 2;
+  if (id===512) mult*=a.item||a.plugins?.some(k=>k.endsWith('열매')) ? 1.8 : 2;
   if (id===744 && b.level>s.levelCap) mult*=Math.min(2,1+20*(b.level-s.levelCap)/s.levelCap);
   const powerMod=mult;
   mult=1;
@@ -174,6 +174,15 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
   if(a.plugins?.includes('버서크')&&a.hp<=a.maxHp*.3)mult*=1.25;
   if(a.sync&&reserve(s,a).some(f=>f.hp))mult*=1.15;
   if(a.plugins?.includes(type+' 코어'))mult*=1.2;
+  if(a.plugins?.includes('달인띠')&&(previewFactor(s,a,b,m)??0)>1)mult*=1.15;
+  if(a.plugins?.includes('연격밴드')&&a.last===id&&!a.failed)mult*=1.1;
+  if(a.plugins?.includes('반격장갑')&&b.effects.acted)mult*=1.1;
+  if(a.plugins?.includes('돌격부츠')&&!a.effects.turns)mult*=1.12;
+  if(a.plugins?.includes('결전장치')&&!reserve(s,a).some(f=>f.hp))mult*=1.2;
+  if(a.plugins?.includes('기상증폭기')&&s.field.weather)mult*=1.1;
+  if(a.plugins?.includes('대타분쇄기')&&b.substitute)mult*=1.5;
+  if(b.plugins?.includes('방탄조끼')&&m.category==='특수')mult*=.9;
+  if(b.plugins?.includes('방진망토')&&index>0)mult*=.7;
   mult*=synergy(a,b,m,index,critical);
   const value=id===851 && a.stellar ? 100 : power(s,a,b,m,draw,index);
   if (value<=0) return 0;

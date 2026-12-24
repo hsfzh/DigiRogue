@@ -5,7 +5,7 @@ import {dispenser,eggArt,reveal} from './eggDraw';
 import {spriteUrl} from '../content/sprites';
 import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,weights} from '../battle/eggs';
 import {descriptions,traitFor} from '../battle/traits';
-import {revert,previousForm,partners,callPartner,options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
+import {partners,callPartner,options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,guardian} from '../battle/encounters';
 import {partyLimit,gear,gearPool,learnedMoves} from '../battle/loot';
 import {prepare,roll,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
@@ -49,9 +49,9 @@ function art(id:string, locked=false) {
 function card(f:Fighter,index:number,caption:string,disabled=false) {
   return `<button class="party-card" data-slot="${index}" ${disabled ? 'disabled':''}>
     <small>${caption}</small><div class="portrait">${art(f.speciesId)}</div>
-    <b>${f.name}</b><span>Lv.${f.level} · ${f.status ?? f.attribute}</span>
+    <b>${f.name}</b><span>Lv.${f.level} · ${f.attribute} · ${f.type}</span>
     <meter min="0" max="${f.maxHp}" value="${f.hp}"></meter>
-    <span>HP ${f.hp}/${f.maxHp}</span>${f.trait?'<small>'+f.trait+'</small>':''}</button>`;
+    <span>HP ${f.hp}/${f.maxHp}${f.status?" · "+f.status:""}</span>${f.trait?'<small>'+f.trait+'</small>':''}</button>`;
 }
 
 export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>,
@@ -269,7 +269,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   function dex(){
     const f=species(selected),n=points(save,selected);
     panelList(f.name+' · 연구 '+n+'/6'+(save.badges?.includes(selected)?' ★':''),`
-      <p>스캔 ${save.scannedCount?.[selected]??0}회 · 부화 ${save.hatched?.[selected]??0}회 · 클리어 문장 ${save.badges?.length??0}개</p>
+      <p>${f.attribute} · ${f.type}　스캔 ${save.scannedCount?.[selected]??0}회 · 부화 ${save.hatched?.[selected]??0}회 · 클리어 문장 ${save.badges?.length??0}개</p>
       <p>최고 돌파 ${save.best??0}층 · 성장기 도전 ${save.challengeBest??0}층</p>
       <b>${traitFor(selected)} · ${descriptions[traitFor(selected)]}</b>
       <b>잠재 · ${traitFor(selected,true)} · ${descriptions[traitFor(selected,true)]}</b>
@@ -337,7 +337,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const bio=one('.bio');
     bio.classList.toggle('show-iv',showChart);
     bio.innerHTML=showChart?`
-      <div class="iv-heading"><b>${row.name}</b><span>${showBase?'종족값 합계 '+axes.reduce((sum,k)=>sum+row.base[k],0):trait}</span></div>
+      <div class="iv-heading"><b>${row.name}</b><span>${row.attribute} · ${row.type}　${showBase?'종족값 합계 '+axes.reduce((sum,k)=>sum+row.base[k],0):trait}</span></div>
       ${showBase?baseChart(row.base):ivChart(save.starterIV![selected]!)}
       <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`:`<div class="summary"><div class="portrait">${art(row.id)}</div>
       <div><h2>${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
@@ -465,7 +465,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   function evolution(back:()=>void,index=0){
     const r=save.run!,party=members(r.battle),f=party[index]!;
     const rows=options(r,f),core=f.hp&&r.cores&&rows.some(o=>o.locked);
-    const again=()=>evolution(back,index);
+    const again=()=>evolution(back,members(save.run!.battle).findIndex(p=>p.instance===f.instance));
     const tabs=party.map((p,i)=>`<button class="member ${i===index?'go':''}">${p.name} · Lv.${p.level}</button>`).join('');
     const choices=rows.map(o=>`<button class="route" ${o.reason?'disabled':''}>
       <div class="portrait">${art(o.id,!!o.reason&&o.kind==='일반 진화')}</div>
@@ -473,7 +473,6 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <b>${species(o.id).name}</b><span>${o.reason||'진화 가능 ▶'}</span></div></button>`).join('');
     panelList('진화 · 조그레스',`<div class="tabs">${tabs}</div>
       <div class="party-head"><span>${f.attribute} · ${f.type}　HP ${f.hp}/${f.maxHp}</span>
-      ${previousForm(r,f)?`<button id="revert" ${!f.hp||!r.cores?'disabled':''}>퇴화 · 코어 1</button>`:''}
       <button id="edit">기술 교체</button><button id="core" ${core?'':'disabled'}>코어 사용 ×${r.cores}</button>
       <span>조그레스 칩 ×${r.chips}</span></div>
       ${rows.some(o=>o.partner&&!o.partners.length)&&!r.rookie?'<small>조그레스 파트너 · 안전 거점에서 300비트로 호출</small>':''}
@@ -481,7 +480,6 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     when('.member',i=>evolution(back,i));
     on('#core',()=>confirmChoice('일반 진화 후보 전체 개방 · 코어 1개','개방',
       ()=>void update(next=>unlockRoutes(next.run!,index),again),again));
-    if(previousForm(r,f))on('#revert',()=>confirmChoice(species(previousForm(r,f)!).name+' · 개체당 1회','퇴화',()=>void update(next=>revert(next.run!,index),again),again));
     on('#edit',()=>editMoves(index,again));
     when('.route',i=>{
       const o=rows[i]!,unit=preview(f,o.id);
@@ -496,8 +494,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         ${unit.trait?'<p>특성　'+f.trait+' → '+unit.trait+' · '+descriptions[unit.trait]+'</p>':''}
         <div class="stats">${stats}</div><p>추가 습득　${skills.join(' · ')||'없음'}</p>
         <p>다음 경로　${links.join(' · ')||'없음'}</p>
-        ${o.partner?'<p>조그레스 칩 1개 소모 · 파트너 유지</p>':''}
-        <div class="tabs">${partners.map(p=>`<button class="go transform-ok">${p?p.name+' #'+p.instance+' Lv.'+p.level+' · ':''}${o.kind} 확정</button>`).join('')}</div>`,again);
+        ${o.partner?'<p>칩 1개 소모 · 선택한 파트너는 합체 후 사라지고 장비는 가방으로 돌아갑니다.</p>':''}
+        <div class="tabs">${partners.map(p=>`<button class="go transform-ok">${p?p.name+' Lv.'+p.level+' ('+(party.indexOf(p)?'대기 '+party.indexOf(p):'선발')+') · ':''}${o.kind} 확정</button>`).join('')}</div>`,again);
       when('.transform-ok',n=>void update(next=>evolve(next,index,o.id,partners[n]?.instance),again));
     });
   }

@@ -119,8 +119,8 @@ describe('100층 타워',()=>{
     expect([20,21,41,71,91].map(n=>wildStage(n,.5))).toEqual([0,1,2,2,3]);
     expect(guardian(10,()=>0)).not.toBe(guardian(10,()=>.99));
     expect(foeLevel(100,()=>0)).toBe(100);
-    expect(foeLevel(10,()=>.5)).toBe(5);
-    expect(foeLevel(20,()=>.5)).toBe(12);
+    expect(foeLevel(10,()=>.5)).toBe(6);
+    expect(foeLevel(20,()=>.5)).toBe(14);
     expect(foeLevel(35,()=>.5,true)).toBe(foeLevel(35,()=>.5)+2);
   });
   it('사건, 보물, 특별 상점, 연구소와 침식된 방',()=>{
@@ -184,10 +184,25 @@ describe('진화 및 조그레스',()=>{
       evolve(save,0,l.id,2);
       expect(r.chips).toBe(0);
       expect(b.player.speciesId).toBe(l.id);
-      expect(team(r)[1]).toEqual(partner);
+      expect(team(r)).toEqual([b.player]);
       expect(r.jogress![0]).toMatchObject({partner:2,mate:l.partner});
     }
     expect(results.size).toBe(17);expect(total).toBe(31);
+  });
+  it('선발을 파트너로 합체하면 선택한 개체만 소모하고 같은 종의 동료와 장비는 보존한다',()=>{
+    const {save,r,b}=setup('aquilamon');
+    b.player.instance=5;b.player.plugins=['터보'];
+    const base={...fighter('tailmon',30,b.player.iv),instance:7};
+    const other={...b.player,instance:8,plugins:['파워']};
+    b.playerBench=[other,base];r.chips=1;
+    const link=options(r,base).find(o=>o.partner==='aquilamon')!;
+    evolve(save,2,link.id,5);
+    expect(team(r).map(f=>f.instance)).toEqual([7,8]);
+    expect(r.inventory?.['터보']).toBe(1);
+    expect(other.plugins).toEqual(['파워']);
+  });
+  it('어느 진화 경로로도 이전 단계로 돌아갈 수 없다',()=>{
+    for(const f of data.species)for(const l of f.links)expect(species(l.id).stage).toBeGreaterThanOrEqual(f.stage);
   });
   it('황제드라몬 모드 체인지는 단방향이고 칩이 필요 없다',()=>{
     const {save,b,r}=setup('imperialdramon-dragon-mode');
@@ -278,10 +293,10 @@ describe('전투 후 성장 정산',()=>{
     expect(r.growth!.pending.every(t=>!known.some(old=>t.id===old.id))).toBe(true);
   });
   it('초반 레벨과 최종전은 유지하고 중반 이후 야생 레벨 편차를 제한한다',()=>{
-    expect(foeLevel(20,()=>.5)).toBe(12);
+    expect(foeLevel(20,()=>.5)).toBe(14);
     for(const floor of [39,55,78,99]){
-      expect(foeLevel(floor,()=>0)).toBeGreaterThanOrEqual(Math.round(.89*floor-3));
-      expect(foeLevel(floor,()=>.999)).toBeLessThanOrEqual(Math.round(.89*floor+3));
+      expect(foeLevel(floor,()=>0)).toBeGreaterThanOrEqual(Math.round(.96*floor-2));
+      expect(foeLevel(floor,()=>.999)).toBeLessThanOrEqual(cap(floor)+1);
     }
     expect(foeLevel(100,()=>0)).toBe(100);
   });

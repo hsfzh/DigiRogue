@@ -59,6 +59,11 @@ export function evolve(save:Save,index:number,id:string,partner?:number){
   if(link.partner&&!link.partners.some(p=>p.instance===partner))throw new Error('파트너 불일치');
   const unit=preview(f,id);
   if(link.partner){
+    const mate=link.partners.find(p=>p.instance===partner)!;
+    for(const item of mate.plugins??[])grant(r,item,1);
+    const b=r.battle;
+    if(b.player===mate)b.player=f;
+    b.playerBench=b.playerBench.filter(p=>p!==mate&&p!==b.player);
     r.chips--;
     (r.jogress??=[]).push({instance:f.instance,partner:partner!,from:f.speciesId,to:id,mate:link.partner});
   }
@@ -67,17 +72,6 @@ export function evolve(save:Save,index:number,id:string,partner?:number){
   Object.assign(f,unit);
   const owned=save.owned??=[];
   if(!owned.includes(id))owned.push(id);
-}
-export function previousForm(r:Run,f:Fighter){
-  const id=f.history?.at(-2);
-  if(!id||r.reverted?.includes(f.instance)||!regular(id).some(l=>l.id===f.speciesId))return;
-  return id;
-}
-export function revert(r:Run,index:number){
-  const f=target(r,index),id=previousForm(r,f);
-  if(!id||!r.cores)throw new Error('퇴화 불가');
-  const unit=rebuild({...f,speciesId:id,history:f.history!.slice(0,-1),learned:learnedMoves(f)});
-  Object.assign(f,unit);r.cores--;(r.reverted??=[]).push(f.instance);
 }
 export function partners(r:Run){
   const group=team(r);

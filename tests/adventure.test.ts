@@ -4,7 +4,7 @@ import {species} from '../src/content/catalog';
 import {addStarter,begin,canEscape,canScan,cost,endless,enter,members,prepare,rivalFloors,rivalTeam,startingCost,takeTurn,type Save} from '../src/battle/tower';
 import {descriptions,synergy,traitFor} from '../src/battle/traits';
 import {resolveTurn} from '../src/battle/turn';
-import {callPartner,evolve,options,partners,previousForm,revert,setMove} from '../src/battle/evolution';
+import {callPartner,evolve,options,partners,setMove} from '../src/battle/evolution';
 import {chooseEvent,events} from '../src/battle/rooms';
 import {learnedMoves,rebuild} from '../src/battle/loot';
 
@@ -76,7 +76,7 @@ describe('도전과 수집',()=>{
     takeTurn(s,129);expect(r.phase).toBe('클리어');expect(s.badges).toEqual(['agumon']);
     endless(r);expect(r.loop).toBe(1);expect(r.floor).toBe(91);expect(r.phase).toBe('전투');
   });
-  it('연구 2단계는 레벨 충족 시 후보 전체를 열고 퇴화는 한 번만 허용한다',()=>{
+  it('연구 2단계는 레벨 충족 시 후보 전체를 열고 퇴화는 허용하지 않는다',()=>{
     const r=start();r.phase='정비';r.research={agumon:2};
     const f=r.battle.player=rebuild(r.battle.player,15);
     prepare(r);
@@ -84,9 +84,9 @@ describe('도전과 수집',()=>{
     const s:Save={version:1,unlocked:['agumon'],run:r};
     evolve(s,0,'greymon');expect(s.routes).toContain('agumon>greymon');
     const skills=learnedMoves(f).map(t=>t.id);
-    revert(r,0);expect(f.speciesId).toBe('agumon');
+    expect(()=>evolve(s,0,'agumon')).toThrow();
     expect(learnedMoves(f).map(t=>t.id)).toEqual(expect.arrayContaining(skills));
-    evolve(s,0,'greymon');expect(previousForm(r,f)).toBeUndefined();
+    expect(f.speciesId).toBe('greymon');
   });
   it('거점 호출로 조그레스 조건을 만족한다',()=>{
     const r=begin('tailmon',['tailmon'],42);r.phase='거점';r.room='안전 거점';r.bits=600;r.chips=1;

@@ -74,8 +74,36 @@ export function removeWalls(f:Fighter) {
 function clearTraps(f:Fighter) {
   for (const key of ['rock','spikes','toxic','web']) delete f.team[key];
 }
-function eat(f:Fighter) {
-  if (f.item==='열매') { delete f.item; f.effects.ate=-1; heal(f,f.maxHp/4); }
+const boosts={'힘의열매':'attackStage','지혜열매':'spAttackStage','방패열매':'defenseStage','수호열매':'spDefenseStage','질풍열매':'speedStage'} as const;
+const berry=(f:Fighter)=>f.plugins?.find(k=>k.endsWith('열매'));
+export const hasBerry=(f:Fighter)=>f.item==='열매'||!!berry(f);
+function discardBerry(f:Fighter,key=berry(f)){
+  if(key)f.plugins=f.plugins?.filter(k=>k!==key);
+  else if(f.item==='열매')delete f.item;
+}
+export function eat(owner:Fighter,f=owner,key=berry(owner)){
+  if(!key&&owner.item!=='열매')return;
+  discardBerry(owner,key);
+  f.effects.ate=-1;
+  if(key&&Object.hasOwn(boosts,key))change(f,boosts[key as keyof typeof boosts],1);
+  else if(key==='정화열매')cure(f);
+  else if(key==='충전열매'){
+    const slot=f.slots.find(t=>!t.pp&&t.id!==165)??f.slots.find(t=>t.pp<move(t.id).pp);
+    if(slot)slot.pp=Math.min(slot.pp+10,move(slot.id).pp);
+  }else heal(f,f.maxHp/4);
+}
+export function triggerItems(f:Fighter){
+  if(!f.hp||!f.plugins?.length)return;
+  if(f.hp*3<=f.maxHp&&!f.effects.suppress){
+    for(const [key,stat] of Object.entries(boosts))if(f.plugins.includes(key)&&f[stat]<6)eat(f,f,key);
+  }
+  if(f.status&&f.plugins.includes('정화열매'))eat(f,f,'정화열매');
+  if(f.plugins.includes('복원허브')&&stages.some(k=>f[k]<0)){
+    for(const k of stages)if(f[k]<0)f[k]=0;
+    f.plugins=f.plugins.filter(k=>k!=='복원허브');
+  }
+  if(f.hp*2<=f.maxHp&&!f.effects.healBlock&&f.plugins.includes('회복열매'))eat(f,f,'회복열매');
+  if(f.plugins.includes('충전열매')&&f.slots.some(t=>!t.pp&&t.id!==165))eat(f,f,'충전열매');
 }
 export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
   const x=a.effects,y=b.effects,team=a.team;
@@ -132,7 +160,12 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
     case 160: if (a.slots[0]) a.type=move(a.slots[0].id).type; break;
     case 164: case 880:
       a.substitute=Math.max(1,Math.floor(a.maxHp/4)); lose(a,a.maxHp/(id===164 ? 4 : 2)); break;
-    case 168: case 343: if (b.item && !a.item && draw(100)<30) { a.item=b.item; delete b.item; } break;
+    case 168: case 343:
+      if((b.item||hasBerry(b))&&!a.item&&!hasBerry(a)&&draw(100)<30){
+        if(b.item){a.item=b.item;delete b.item;}
+        else{(a.plugins??=[]).push(berry(b)!);discardBerry(b);}
+      }
+      break;
     case 170: case 199: x.lock=2; break;
     case 171: if (b.status==='잠듦') y.nightmare=-1; break;
     case 174:
@@ -163,7 +196,7 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
     case 275: x.root=-1; break;
     case 277: x.coat=1; break;
     case 281: if (!b.status) y.drowsy ??=2; break;
-    case 282: delete b.item; break;
+    case 282: if(b.item)delete b.item;else discardBerry(b); break;
     case 286: x.imprison=-1; break;
     case 287: case 850: if (a.status!=='얼음' && (id===850 || a.status!=='잠듦')) cure(a); break;
     case 288: x.grudge=-1; break;
@@ -175,7 +208,7 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
     case 357: y.eye=-1; break;
     case 358: if (b.status==='잠듦') cure(b); break;
     case 361: case 461: a.hp=0; break;
-    case 365: case 450: if (b.item==='열매') { delete b.item; heal(a,a.maxHp/4); x.ate=-1; } break;
+    case 365: case 450: eat(b,a); break;
     case 375: if (a.status && condition(s,b,a.status,draw)) cure(a); break;
     case 377: y.healBlock=5; break;
     case 379: case 829: [a.attack,a.defense]=[a.defense,a.attack]; break;
@@ -191,8 +224,8 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
     case 479: case 614: y.grounded=-1; if ([19,340,507].includes(b.charge)) b.charge=0; break;
     case 487: delete b.extraType; b.type='물'; break;
     case 493: y.simple=3; break;
-    case 505: heal(b,b.maxHp/2); break;
-    case 510: if (b.item==='열매') delete b.item; break;
+    case 505: heal(a,a.maxHp/2); break;
+    case 510: discardBerry(b); break;
     case 513: a.type=b.type; a.extraType=b.extraType; break;
     case 565: if (!b.hp) change(a,'attackStage',3); break;
     case 567: b.extraType='고스트'; break;
@@ -203,7 +236,7 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
     case 600: y.powder=1; break;
     case 659: heal(a,a.maxHp*(s.weather==='모래바람' ? 2/3 : .5)); break;
     case 664: if (b.status==='화상') cure(b); break;
-    case 666: heal(b,b.maxHp*(s.terrain==='풀' ? 2/3 : .5)); break;
+    case 666: heal(a,a.maxHp*(s.terrain==='풀' ? 2/3 : .5)); break;
     case 673: x.laser=2; break;
     case 675: y.silent=2; break;
     case 682: case 892: a.type=''; break;

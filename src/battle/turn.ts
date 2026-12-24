@@ -4,7 +4,7 @@ import { baseDamage, firstSide, hits, scaled, type Fighter } from './rules';
 import { canAct, speed } from './status';
 import { change, grounded, neutral, stages } from './stages';
 import { accuracy, calculate, currentMove, fixedDamage, has, hitCount, previewFactor, priority, reserve } from './power';
-import { after, condition, confuse, cure, endTurn, frostCure, heal, lose, removeWalls, secondary, swap } from './effects';
+import { triggerItems, hasBerry, eat, after, condition, confuse, cure, endTurn, frostCure, heal, lose, removeWalls, secondary, swap } from './effects';
 import data from '../../data/game.json';
 
 export interface Action {
@@ -74,7 +74,7 @@ function allowed(a:Fighter,id:number,s?:Battle) {
   if (x.disabled && x.sealed===id || x.taunt && move(id).category==='변화' ||
       x.silent && has(id,'소리') || x.healBlock && has(id,'회복기') ||
       (x.torment || [893,901].includes(id)) && a.last===id || x.encore && x.encored!==id ||
-      firstOnly.includes(id) && x.turns || id===747 && a.item!=='열매' || id===562 && !x.ate) return false;
+      firstOnly.includes(id) && x.turns || id===747 && !hasBerry(a) || id===562 && !x.ate) return false;
   if (!s) return true;
   const b=a===s.player ? s.enemy : s.player;
   if (b.boss && has(id,'OneHitKO')) return false;
@@ -82,7 +82,7 @@ function allowed(a:Fighter,id:number,s?:Battle) {
   if (selfSwitch.includes(id) && (!reserve(s,a).some(f=>f.hp) ||
       (id!==361 && id!==461 && (s.field.lock || x.root || (x.trapped || x.bind) && a.type!=='고스트')))) return false;
   if ([18,46].includes(id) && !reserve(s,b).some(f=>f.hp)) return false;
-  if (id===809 && !b.item || id===863 && !reserve(s,a).some(f=>!f.hp) ||
+  if (id===809 && !b.item && !hasBerry(b) || id===863 && !reserve(s,a).some(f=>!f.hp) ||
       id===274 && !reserve(s,a).length) return false;
   return true;
 }
@@ -297,7 +297,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
     if ([280,706,873].includes(id)) removeWalls(b);
     if (id===712) for (const k of stages) if (b[k]>0) { change(a,k,b[k]); b[k]=0; }
     const count=hitCount(id,draw,1+reserve(s,a).filter(f=>f.hp).length);
-    const critStep=Number(has(id,'HighCrit'))+(x.focus ? 2 : 0);
+    const critStep=Number(has(id,'HighCrit'))+(x.focus ? 2 : 0)+Number(!!a.plugins?.includes('급소렌즈'));
     let total=0, actual=0;
     const reduction=fixedDamage(id)?1:guardFactor(b);
     for (let i=0;i<count && b.hp && a.hp;i++) {
@@ -347,6 +347,10 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
       if(a.trait==='응급'&&!a.traitUses&&a.hp*2<=a.maxHp){heal(a,a.maxHp/4);a.traitUses=1;}
     }
     if(actual && reduction<1)b.traitUses=1;
+    if(actual&&contact&&b.plugins?.includes('가시갑옷'))lose(a,a.maxHp/8);
+    if(actual&&b.hp&&!b.effects.healBlock&&b.plugins?.includes('신비열매')&&(previewFactor(s,a,b,m)??0)>1){
+      eat(b,b,'신비열매');
+    }
     if(actual && b.hp && b.trait==='축전' && m.type==='전기')change(b,'speedStage',1);
     if (actual || !total) after(s,a,b,id,draw);
     if (has(id,'HitHeal') && total) heal(a,total*(id===733 ? 1 : [577,613].includes(id) ? .75 : .5));
@@ -402,6 +406,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
       x.turns=(x.turns ?? 0)+1;
       x.acted=1;
     }
+    triggerItems(a);triggerItems(b);
     s.last=selected ?? id;
     actions.push(structuredClone(action));
   }
@@ -421,6 +426,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
   }
   if (s.player.hp && s.enemy.hp) {
     endTurn(s,draw);
+    triggerItems(s.player);triggerItems(s.enemy);
     for(const f of s.playerBench)if(f.hp&&f.plugins?.includes('예비 전원'))heal(f,f.maxHp*.08);
     endTrait(s.player);endTrait(s.enemy);
     if(s.player.hp && s.player.plugins?.includes('재생')) heal(s.player,s.player.maxHp*.05);

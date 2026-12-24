@@ -225,7 +225,7 @@ it('824개 기술별 발동 조건을 갖추고 명중과 공격 피해를 확�
     if ([171,138,358].includes(id)) { b.status='잠듦'; b.counter=3; }
     if ([287,375].includes(id)) a.status='독';
     if ([563,579].includes(id)) a.type='풀';
-    if ([505,666].includes(id)) b.hp=250;
+    if ([505,666].includes(id)) a.hp=250;
     if ([599,685].includes(id)) b.status='독';
     if ([255,256].includes(id)) a.stock=2;
     if ([272,867,712].includes(id)) b.attackStage=1;
@@ -249,4 +249,39 @@ it('824개 기술별 발동 조건을 갖추고 명중과 공격 피해를 확�
     if (!success) failures.push(id+' '+name);
   }
   expect(failures).toEqual([]);
+});
+
+it('플레이용 설명에 개발 지침이나 기술 번호를 노출하지 않는다',()=>{
+  expect(move(349).name).toBe('용의 춤');
+  expect(move(53).name).toBe('메가파이어');
+  expect(new Set(data.moves.map(m=>m.name)).size).toBe(824);
+  for(const m of data.moves){
+    expect(m.description.trim(),m.name).toBeTruthy();
+    expect(m.description,m.name).not.toMatch(/원래의|기존 예약|원본|습득표|태그|구현|코드에|호출 후보|선택을 막고|자동 기술|기술 [0-9]{2}|생략|조정안/);
+  }
+});
+it('치유파동과 플라워힐은 자신을 회복하고 풀 지형은 플라워힐만 강화한다',()=>{
+  for(const id of [505,666]){
+    const s=battle(id,150);
+    s.player.maxHp=120;s.player.hp=10;s.enemy.hp=5;
+    s.terrain='풀';s.field.terrain=3;
+    const {player,enemy}=resolveTurn(s,id,150).actions.find(a=>a.command===id)!;
+    expect(player.hp).toBe(id===505?70:90);
+    expect(enemy.hp).toBe(5);
+  }
+});
+it('장착한 열매와 허브는 조건이 맞을 때 한 번씩 소모한다',()=>{
+  const s=battle(150,150),p=s.player;
+  p.hp=20;p.maxHp=120;p.defenseStage=-2;p.slots[0]!.pp=1;
+  p.plugins=['힘의열매','회복열매','충전열매','복원허브','광각렌즈'];
+  const f=resolveTurn(s,150,150).next.player;
+  expect([f.attackStage,f.defenseStage,f.hp,f.slots[0]!.pp]).toEqual([1,0,50,10]);
+  expect(f.plugins).toEqual(['광각렌즈']);
+});
+it('장착한 열매를 기술로 먹으면 그 효과와 방어 상승이 함께 발동한다',()=>{
+  const s=battle(747,150);
+  s.player.plugins=['질풍열매'];
+  expect(choices(s.player,s)).toContain(747);
+  const f=resolveTurn(s,747,150).next.player;
+  expect([f.speedStage,f.defenseStage,f.plugins]).toEqual([1,2,[]]);
 });
