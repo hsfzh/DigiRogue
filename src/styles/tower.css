@@ -120,11 +120,25 @@
 .actions>span {margin-right:auto;color:#aeeefa}
 .tower .confirm {width:54cqw;padding:4cqw;text-align:center;display:grid;gap:3cqw}
 .confirm .actions {justify-content:center}
-.tower-controls {position:absolute;top:1cqw;left:20cqw;display:flex;gap:1cqw;pointer-events:auto;font-size:1.9cqw}
-.tower-controls button {padding:1cqw 1.65cqw}
-.adventure #turn {top:1.8cqw;max-width:17cqw;white-space:nowrap}
+.tower-controls {display:grid;gap:.7cqw;pointer-events:auto;font-size:1.6cqw;margin-top:.45cqw}
+.run-info .tower-controls button {min-height:4.3cqw;padding:.4cqw 1cqw;min-width:9.5cqw}
+.run-info #explain {grid-row:1}
+.adventure #speed {min-height:4.5cqw}
+.adventure #speed::after {display:none}
+.adventure #turn {top:1.5cqw;left:72cqw;white-space:nowrap;font-size:1.85cqw;padding:.15cqw .55cqw;background:#10192dc9}
 .adventure #turn:has(.conditions) {display:flex;align-items:center}
-.adventure .conditions {position:absolute;left:1cqw;top:15.5cqw;font-size:1.55cqw;color:#ffe47e;background:#172339;line-height:1.45}
+.battle-items {position:absolute;left:1.2cqw;top:.4cqw;max-width:70cqw;height:6.7cqw;display:flex;align-items:center;gap:1cqw;pointer-events:auto}
+.battle-items>span {display:grid;grid-auto-flow:column;grid-auto-columns:4.8cqw;align-items:center}
+.battle-items>span>span {position:relative;display:block;width:100%;height:4.8cqw}
+.battle-items .worn-items {background:#14192d88;box-shadow:inset .32cqw 0 #ffdc7c;padding-left:.5cqw}
+.battle-items img {height:100%;width:100%;object-fit:contain;image-rendering:pixelated}
+.battle-items b {position:absolute;bottom:-.22cqw;right:0;font-size:1.65cqw;line-height:1.15;text-shadow:.16cqw .16cqw #101221;background:#101221cc}
+.battle-items.dense>span {grid-template-rows:repeat(2,3.3cqw);grid-auto-columns:var(--item-width)}
+.battle-items.dense>span>span {height:3.1cqw}
+.battle-items.dense b {font-size:1.28cqw;right:-.3cqw}
+.item-list>div {background:#253857;padding:.7cqw}
+.item-list img {float:left;width:5cqw;margin-right:.8cqw}
+.adventure .conditions {position:absolute;left:-69cqw;top:16cqw;font-size:1.55cqw;color:#ffe47e;background:#172339;line-height:1.45}
 .tower .tiles button:disabled img {opacity:.8}
 
 .summary h2 {font-size:2.2cqw;overflow-wrap:anywhere}
@@ -194,3 +208,42 @@
 .station .stats {display:grid;grid-template-columns:repeat(3,1fr);background:#0a1930;color:#b5eaff;padding:1cqw}
 .market #ev.ready {color:#95ff99}
 .market .actions button {padding:.9cqw 1cqw;font-size:2cqw}
+
+.growth {width:92cqw;max-height:51cqw;display:flex;flex-direction:column;gap:1cqw}
+.growth h2,.growth .headings,.learn-info b {color:#ffdf86}
+.growth-list,.learn-info {min-height:0;overflow:auto;overscroll-behavior:contain}
+.gain-row {display:grid;grid-template-columns:26cqw repeat(6,1fr);align-items:center;text-align:center}
+.gain-row.headings {font-size:1.68cqw;padding:1cqw 0;background:#283954}
+.gain-row:not(.headings) {padding:.55cqw 0;border-bottom:.22cqw solid #385273}
+.gain-row em,.gain-row small,.learn-pick small {display:block;font-style:normal;font-size:1.7cqw;margin-top:.42cqw;color:#94f7b0}
+.gain-name {display:flex;align-items:center;text-align:left;gap:.75cqw;overflow-wrap:anywhere;font-size:1.78cqw}
+.gain-name .portrait {width:6cqw;height:6cqw}
+.gain-name small,.learn-pick small {color:#b7def8}
+.growth-list p,.learn-box>p {padding:.6cqw 1cqw;color:#ffe399;font-size:1.76cqw}
+.learn-pick {display:grid;grid-template-columns:31cqw 1fr;gap:1.2cqw}
+.learn-info {background:#223854;padding:1.4cqw;max-height:30cqw;border-left:.55cqw solid #f7cb61}
+.learn-info p {font-size:1.85cqw;line-height:1.5;margin-top:1.3cqw;word-break:keep-all}
+.learn-slots {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw}
+.learn-slots button {min-height:13cqw;padding:.85cqw;text-align:left;overflow-wrap:anywhere}
+.learn-pick b {font-size:2.13cqw}
+.growth .party-head {gap:1cqw}
+.growth #skip-move {flex-shrink:0}
+@media (orientation:portrait) {
+  .tower :is(.station-body,.bag-grid,.routes,.growth-list,.learn-info,.market-head span) {touch-action:none}
+}
+@media (pointer:coarse), (max-height:500px) {
+  .tower button,.tower-controls button {min-height:5.8cqw}
+  .tower .tiles button {min-height:0}
+  .market .actions button {min-height:6.3cqw}
+  .tower .station .tabs button {min-height:6cqw}
+  .tower .station .room {min-height:14cqw}
+  .tower .station .product {font-size:1.75cqw}
+  .tower .station small {font-size:1.67cqw}
+  .tower .offer {font-size:1.75cqw}
+  .tower .offer em {font-size:1.58cqw}
+  .tower .bag-grid button {min-height:7cqw}
+  .tower .bag-grid small {font-size:1.75cqw}
+  .tower .bag-grid button {overflow-wrap:anywhere;white-space:normal}
+  .tower .bag-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tower .learn-slots button {min-height:13cqw}
+}

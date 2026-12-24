@@ -8,7 +8,7 @@ import {descriptions,traitFor} from '../battle/traits';
 import {options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,guardian} from '../battle/encounters';
 import {gear,gearPool,learnedMoves} from '../battle/loot';
-import {prepare,roll} from '../battle/tower';
+import {prepare,roll,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
 import {rooms,loss,events,eventEnabled,chooseEvent,visit,rest,research,leave,specialPrice,specialBuy} from '../battle/rooms';
 import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,isScanner,items,rerollPrice,scanners,upgrades,usable,use} from '../battle/loot';
 import {advance,refresh,escapeBattle} from '../battle/tower';
@@ -21,7 +21,7 @@ import { mountTraining, panel } from './training';
 import { progress, resetProfile } from './runStore';
 import '../styles/tower.css';
 
-async function scanEffect(parent:HTMLElement,success:boolean,rate:number) {
+async function scanEffect(parent:HTMLElement,success:boolean,rate:number,refunded:boolean) {
   const frame=document.createElement('div');
   frame.className='scan-fx';
   frame.innerHTML='<i></i><b role="status">스캔 중</b>';
@@ -31,7 +31,7 @@ async function scanEffect(parent:HTMLElement,success:boolean,rate:number) {
     await beam.animate([{top:'0%'},{top:'100%'},{top:'0%'}],{duration:850/rate,easing:'ease-in-out'}).finished;
     beam.remove();
     frame.classList.add(success?'hit':'miss');
-    frame.querySelector('b')!.textContent=success?'스캔 성공':'스캔 실패';
+    frame.querySelector('b')!.textContent=success?'스캔 성공':refunded?'스캔 실패 · 스캐너 반환':'스캔 실패';
     await frame.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:650/rate}).finished;
   } finally { frame.remove(); }
 }
@@ -68,11 +68,32 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   let selected='agumon';
   const one=(q:string)=>sheet.querySelector<HTMLElement>(q)!;
   const on=(q:string,fn:()=>void)=>{one(q).onclick=fn;};
+  function mobileScroll(tiles:HTMLElement){
+    // 세로 기기에서 게임은 시계 방향으로 90도 회전한다.
+    const horizontal=tiles.matches('.market-head span');
+    let drag:{x:number;y:number;start:number;axis?:'x'|'y'}|undefined;
+    tiles.addEventListener('touchstart',e=>{
+      const t=e.touches[0];
+      drag=t && e.touches.length===1 && matchMedia('(orientation: portrait)').matches
+        ? {x:t.clientX,y:t.clientY,start:horizontal?tiles.scrollLeft:tiles.scrollTop}:undefined;
+    },{passive:true});
+    tiles.addEventListener('touchmove',e=>{
+      const t=e.touches[0];
+      if(!drag || !t || e.touches.length!==1)return;
+      const dx=t.clientX-drag.x,dy=drag.y-t.clientY;
+      if(!drag.axis && Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+      drag.axis??=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      if(e.cancelable)e.preventDefault();
+      if(horizontal)tiles.scrollLeft=drag.start+dy;
+      else tiles.scrollTop=drag.start+(drag.axis==='x'?dx:dy);
+    },{passive:false});
+  }
   function show(html:string,kind='screen') {
     modal=kind==='dialog';
     sheet.className='tower '+kind;
     sheet.hidden=false;
     sheet.innerHTML=html;
+    sheet.querySelectorAll<HTMLElement>('.tiles,.station-body,.bag-grid,.routes,.growth-list,.learn-info,.market-head span').forEach(mobileScroll);
     queueMicrotask(focusMenu);
   }
   function close() { sheet.hidden=true; sheet.replaceChildren(); modal=false; }
@@ -143,7 +164,15 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         if(r.phase==='정비'||r.phase==='거점')prepare(r);
         next.owned=[...new Set([...(next.owned??[]),...members(r.battle).map(f=>f.speciesId)])];
       }
+      if(r && save.run && !save.run.growth && (r.phase==='정비'||r.phase==='거점') && save.run.phase===r.phase){
+        const previous=members(save.run.battle);
+        for(const f of members(r.battle)){
+          const before=previous.find(p=>p.instance===f.instance);
+          if(before)recordGrowth(r,before,f);
+        }
+      }
       save=await progress(next);
+      if(r?.growth&&then!==render)return growthScreen(then);
       await then();
     });
   }
@@ -225,22 +254,6 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     on('#back',start);
     on('#eggs',()=>nursery(pick));
     const tiles=one('.tiles');
-    // 세로 기기에서 게임은 시계 방향으로 90도 회전한다.
-    let drag:{x:number;y:number;top:number;axis?:'x'|'y'}|undefined;
-    tiles.addEventListener('touchstart',e=>{
-      const t=e.touches[0];
-      drag=t && e.touches.length===1 && matchMedia('(orientation: portrait)').matches
-        ? {x:t.clientX,y:t.clientY,top:tiles.scrollTop}:undefined;
-    },{passive:true});
-    tiles.addEventListener('touchmove',e=>{
-      const t=e.touches[0];
-      if(!drag || !t || e.touches.length!==1)return;
-      const dx=t.clientX-drag.x,dy=drag.y-t.clientY;
-      if(!drag.axis && Math.max(Math.abs(dx),Math.abs(dy))<6)return;
-      drag.axis??=Math.abs(dx)>Math.abs(dy)?'x':'y';
-      if(e.cancelable)e.preventDefault();
-      tiles.scrollTop=drag.top+(drag.axis==='x'?dx:dy);
-    },{passive:false});
     tiles.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>b.onclick=()=>{
       if(selected===b.dataset.id)return;
       one('.tiles [aria-pressed=true]').setAttribute('aria-pressed','false');
@@ -511,6 +524,31 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     on('#home',()=>void update(next=>{delete next.run;},start));
   }
 
+  function battleItems(r:NonNullable<Save['run']>,player:Fighter){
+    const buffs=Object.entries(r.inventory??{}).filter(([k,n])=>upgrades[k]&&n>0&&!(k==='백업 시스템'&&r.backupUsed));
+    const worn=(player.plugins??[]).map(k=>[k,1] as [string,number]);
+    let bar=parent.querySelector<HTMLButtonElement>('.battle-items');
+    if(!bar){
+      bar=document.createElement('button');
+      bar.className='battle-items';
+      bar.setAttribute('aria-label','파티 강화와 출전 장비');
+      oneHud().append(bar);
+    }
+    bar.hidden=!buffs.length&&!worn.length;
+    const strip=(items:[string,number][],kind:string)=>items.length?
+      '<span class="'+kind+'">'+items.map(([k,n])=>'<span title="'+k+'">'+icon(k)+(n>1?'<b>'+n+'</b>':'')+'</span>').join('')+'</span>':'';
+    bar.innerHTML=strip(buffs,'party-items')+strip(worn,'worn-items');
+    bar.classList.toggle('dense',buffs.length+worn.length>13);
+    const columns=Math.ceil(buffs.length/2)+Math.ceil(worn.length/2);
+    bar.style.setProperty('--item-width',Math.min(3.5,67/Math.max(columns,1))+'cqw');
+    bar.onclick=()=>{
+      if(busy||modal)return;
+      const list=(rows:[string,number][])=>'<div class="station-grid item-list">'+rows.map(([k,n])=>
+        '<div>'+icon(k)+k+(n>1?' ×'+n:'')+'<small>'+info(k)+'</small></div>').join('')+'</div>';
+      panelList('파티 강화',list(buffs)+'<h2>'+player.name+' · 장착 장비</h2>'+list(worn),close);
+    };
+  }
+  function oneHud(){return parent.querySelector<HTMLElement>('.hud')!;}
   function menu(kind:'교체'|'스캔'|'도망') {
     const r=save.run!, b=r.battle;
     if(kind==='도망'){
@@ -519,8 +557,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     }
     if (kind==='스캔') {
       const available=scanners.filter(k=>amount(r,k));
-      const iv=count(r,'데이터 분석기')?' · 개체치 (HP/공/방/특공/특방/속) '+Object.values(b.enemy.iv).join('/'):'';
-      show(`<div class="box confirm"><h2>${b.enemy.name} 스캔${iv}</h2>${available.map((k,i)=>`<button id="scanner${i}">${k} ×${amount(r,k)}</button>`).join('')}<button id="cancel">취소</button></div>`,'dialog');
+      const protection=scannerProtected(r)?' · 실패 시 반환':'';
+      show(`<div class="box confirm"><h2>${b.enemy.name} 스캔${protection}</h2>${available.map((k,i)=>`<button id="scanner${i}">${k} ×${amount(r,k)}</button>`).join('')}<button id="cancel">취소</button></div>`,'dialog');
       available.forEach((k,i)=>on('#scanner'+i,()=>void choose({scanner:k})));
       on('#cancel',close);return;
     }
@@ -535,22 +573,24 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
 
   async function choose(input:Input) {
     await guard(async()=>{
+      const protectedScan=scannerProtected(save.run!);
       const previous=save.run!.battle;
       const next=structuredClone(save);
       const actions=takeTurn(next,input);
       const r=next.run!;
       save=await progress(next);
       close();
-      const hud=parent.querySelector<HTMLElement>('.hud')!;
+      const hud=oneHud();
       hud.inert=true;
       parent.querySelector<HTMLElement>('.commands')!.inert=true;
       const paint=(player:Fighter,enemy:Fighter)=>{
+        battleItems(r,player);
         hud.querySelector('.player')!.innerHTML=panel(player,true);
         hud.querySelector('.enemy')!.innerHTML=panel(enemy,false);
         hud.querySelector<HTMLElement>('#factor')!.hidden=true;
       };
       if (input==='scan'||typeof input==='object'&&'scanner' in input) {
-        await scanEffect(parent,r.scanned,r.rate ?? 1);
+        await scanEffect(parent,r.scanned,r.rate ?? 1,protectedScan&&!r.scanned);
         if (controller.signal.aborted) return;
       }
       if (typeof input==='object'&&'switchTo' in input) {
@@ -566,6 +606,53 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       await render();
     });
   }
+  function growthScreen(done:()=>void|Promise<void>=render){
+    const r=save.run!,growth=r.growth!;
+    const party=members(r.battle);
+    if(!growth.reviewed){
+      const rows=growth.rows.map(row=>{
+        const unit=party.find(f=>f.instance===row.instance);
+        if(!unit)return '';
+        const now=levelStats(unit);
+        const stats=axes.map(k=>{
+          const gain=now[k]-row.before[k];
+          return `<div><strong>${now[k]}</strong><em>${gain>0?'+'+gain:'—'}</em></div>`;
+        }).join('');
+        const added=row.added.map(id=>move(id).name).join(' · ');
+        return `<div class="gain-row"><div class="gain-name"><div class="portrait">${art(unit.speciesId)}</div>
+          <div>${unit.name}<small>Lv.${row.from} → ${unit.level}</small></div></div>${stats}</div>
+          ${added?'<p>새 기술　'+added+'</p>':''}`;
+      }).join('');
+      show(`<div class="box growth"><div class="party-head"><h2>${r.floor}층　레벨 업!</h2>
+        <button id="growth-next" class="go" autofocus>${growth.pending.length?'기술 확인 · '+growth.pending.length:'계속'} ▶</button></div>
+        <div class="gain-row headings"><b>파티</b>${axes.map(k=>'<b>'+labels[k]+'</b>').join('')}</div>
+        <div class="growth-list">${rows}</div></div>`,'dialog');
+      on('#growth-next',()=>void update(next=>{
+        const run=next.run!;
+        if(run.growth!.pending.length)run.growth!.reviewed=true;
+        else delete run.growth;
+      },done));
+      return;
+    }
+    const entry=growth.pending[0]!;
+    const f=party.find(unit=>unit.instance===entry.instance)!;
+    const skill=move(entry.id);
+    const summary=(id:number,pp:number)=>{
+      const m=move(id);
+      return `<b>${m.name}</b><small>${m.type} · ${m.category}　PP ${pp}/${m.pp}</small>
+        <small>위력 ${m.power>0?m.power:'—'}　명중 ${m.accuracy<0?100:m.accuracy}</small>`;
+    };
+    show(`<div class="box growth learn-box"><div class="party-head"><h2>${f.name}　Lv.${f.level} · 새 기술</h2>
+      <div class="actions">${growth.pending.length>1?'<button id="skip-all">모두 유지</button>':''}<button id="skip-move" autofocus>기존 기술 유지</button></div></div>
+      <div class="learn-pick"><div class="learn-info">${summary(entry.id,skill.pp)}<p>${skill.description}</p></div>
+      <div class="learn-slots">${f.slots.map(t=>'<button class="swap-move">'+summary(t.id,t.pp)+'</button>').join('')}</div></div>
+      <p>교체할 기술 선택　·　남은 기술 ${growth.pending.length}개</p></div>`,'dialog');
+    if(growth.pending.length>1)on('#skip-all',()=>confirmChoice('남은 '+growth.pending.length+'개 기술 모두 보류','유지',()=>void update(next=>{delete next.run!.growth;},done),()=>growthScreen(done)));
+    on('#skip-move',()=>void update(next=>decideSkill(next.run!),done));
+    when('.swap-move',slot=>confirmChoice(move(f.slots[slot]!.id).name+' → '+skill.name,'교체',
+      ()=>void update(next=>decideSkill(next.run!,slot),done),()=>growthScreen(done)));
+  }
+
   async function render() {
     cleanup();
     const r=save.run!;
@@ -591,6 +678,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       save=await progress(next);
       return render();
     }
+    if(r.growth)return growthScreen();
     if(r.phase==='선택')return chooseRoom();
     if(r.phase==='거점')return station();
     if(r.phase==='클리어'){
@@ -611,6 +699,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if (controller.signal.aborted) return;
     close();
     clearBattle=mountTraining(parent,()=>{},animate,{run:r,menu,choose,blocked:()=>busy||modal});
+    battleItems(r,r.battle.player);
     if (!r.battle.player.hp) menu('교체');
     const label=parent.querySelector<HTMLElement>('#turn')!;
     const [turn,...statuses]=(label.textContent ?? '').split(' · ');
@@ -635,7 +724,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if(key==='Escape'){
       e.preventDefault();
       if(e.repeat)return;
-      const cancel=sheet.querySelector<HTMLButtonElement>('#cancel,#back');
+      const cancel=sheet.querySelector<HTMLButtonElement>('#cancel,#back,#skip-move,#growth-next');
       if(cancel)cancel.click();
       else sheet.querySelector<HTMLButtonElement>('.free .offer')?.focus();
       return;
@@ -705,7 +794,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       one('#iv').click();
       return;
     }
-    if (e.key==='Escape' && !sheet.hidden) sheet.querySelector<HTMLButtonElement>('#cancel,#back')?.click();
+    if (e.key==='Escape' && !sheet.hidden) sheet.querySelector<HTMLButtonElement>('#cancel,#back,#skip-move,#growth-next')?.click();
   },{signal:controller.signal});
   start();
   return ()=>{ controller.abort(); cleanup(); sheet.remove(); };

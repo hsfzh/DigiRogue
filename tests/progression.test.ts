@@ -1,11 +1,11 @@
 import {describe,it,expect} from 'vitest';
 import data from '../data/game.json';
 import {species,move} from '../src/content/catalog';
-import {begin,enter,advance,canEscape,canScan,takeTurn,prepare,roll,type Save} from '../src/battle/tower';
+import {recordGrowth,decideSkill,levelStats,begin,enter,advance,canEscape,canScan,takeTurn,prepare,roll,type Save} from '../src/battle/tower';
 import {fighter,choices} from '../src/battle/turn';
 import {cap,guardian,wild,wildStage,foeLevel} from '../src/battle/encounters';
 import {evolve,options,unlockRoutes,setMove} from '../src/battle/evolution';
-import {claim,grant,learnedMoves,team} from '../src/battle/loot';
+import {rebuild,claim,grant,learnedMoves,team} from '../src/battle/loot';
 import {visit,leave,rest,chooseEvent,specialBuy,research} from '../src/battle/rooms';
 import {previewFactor,calculate} from '../src/battle/power';
 import {effectivePower} from '../src/battle/rules';
@@ -44,7 +44,7 @@ describe('100층 타워',()=>{
         expect(species(g.speciesId).stage).toBe(floor<=20?1:floor<=40?2:3);
         expect(canScan(r)||canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
-        expect(g.maxHp).toBe(Math.floor(normal.maxHp*(floor===10?100:floor===100?125:110)/100));
+        expect(g.maxHp).toBe(Math.floor(normal.maxHp*(floor===10?100:floor===20?110:floor===100?125:130)/100));
         for(const key of ['attack','defense','spAttack','spDefense','speed'] as const){
           expect(g[key]).toBe(floor===100?Math.floor(normal[key]*110/100):normal[key]);
         }
@@ -77,12 +77,34 @@ describe('100층 타워',()=>{
     }
     expect(bosses).toBe(10);
   });
+  it('빙결 호수의 모든 성장기는 구역과 선봉에 관계없이 동일한 추첨 구간을 갖는다',()=>{
+    const ids=data.species.filter(f=>f.stage===0&&!f.boss).map(f=>f.id);
+    for(const floor of [2,12,15,16,17,18]){
+      const draws=ids.map((_,i)=>wild(floor,()=>(i+.5)/ids.length).at(-1));
+      expect(draws.sort()).toEqual([...ids].sort());
+    }
+    const runs=['guilmon','gabumon'].map(id=>begin(id,[id],42));
+    for(const r of runs){r.phase='선택';r.floor=18;r.battle.seed=12581;enter(r);}
+    expect(runs[0]!.battle.enemy.speciesId).toBe(runs[1]!.battle.enemy.speciesId);
+  });
+  it('일반전의 단계별 확률과 엘리트의 최고 단계는 그대로 유지한다',()=>{
+    for(const [floor,rates] of [[18,[100,0,0,0]],[21,[40,60,0,0]],[41,[0,50,50,0]],[71,[0,0,65,35]],[91,[0,0,30,70]]] as const){
+      const counts=[0,0,0,0];
+      for(let i=0;i<100;i++){
+        const id=wild(floor,()=>(i+.5)/100).at(-1)!;
+        const stage=species(id).stage;
+        counts[stage]=counts[stage]!+1;
+      }
+      expect(counts).toEqual(rates);
+      expect(species(wild(floor,()=>0,true).at(-1)!).stage).toBe(wildStage(floor,1));
+    }
+  });
   it('야생 상한, 계열, 전용 종과 시드별 수호자 선택을 검증한다',()=>{
     const {b}=setup();
     const excluded=new Set(data.species.flatMap(s=>s.links.filter(l=>l.partner).map(l=>l.id)));
     for(let floor=1;floor<100;floor++){
       for(let i=0;i<30;i++){
-        const path=wild(floor,new Set(),()=>roll(b));
+        const path=wild(floor,()=>roll(b));
         const id=path.at(-1)!;
         expect(species(path[0]!).stage).toBe(0);
         expect(excluded.has(id)||id.startsWith('imperialdramon-')||species(id).boss).toBe(false);
@@ -195,5 +217,67 @@ describe('진화 및 조그레스',()=>{
     b.enemy.type='고스트';
     expect(previewFactor(b,b.player,b.enemy,move(49))).toBe(0);
     expect(calculate(b,b.player,b.enemy,move(49),()=>0,100)).toBe(0);
+  });
+});
+
+describe('전투 후 성장 정산',()=>{
+  it('다수의 레벨 상승, 능력치 변화, 기술 교체와 보류를 저장한다',()=>{
+    const r=begin('agumon',['agumon'],51);
+    enter(r);
+    const b=r.battle;
+    const ally=structuredClone(b.player);
+    ally.instance=12;
+    b.playerBench=[ally];
+    b.enemy.level=40;
+    b.seed=1;
+    const save:Save={version:1,unlocked:['agumon'],run:r};
+    const before=levelStats(b.player);
+    b.player.slots[0]!.pp=1;
+    takeTurn(save,'scan');
+    const copy=structuredClone(r);
+    const growth=copy.growth!;
+    expect(growth.rows.map(row=>row.instance)).toEqual([0,12]);
+    expect(growth.rows[0]).toMatchObject({before,from:5,added:[172]});
+    expect(copy.battle.player.level).toBe(8);
+    expect(levelStats(copy.battle.player).hp).toBeGreaterThan(before.hp);
+    expect(growth.pending.map(x=>x.id)).toEqual([172,172]);
+    const previous=copy.battle.player.slots[0]!.id;
+    decideSkill(copy,0);
+    expect(copy.battle.player.slots[0]!.id).toBe(172);
+    expect(learnedMoves(copy.battle.player).find(t=>t.id===previous)?.pp).toBe(1);
+    decideSkill(copy);
+    expect(copy.growth).toBeUndefined();
+    expect(copy.battle.playerBench[0]!.slots[0]!.id).toBe(previous);
+    expect(learnedMoves(copy.battle.playerBench[0]!).some(t=>t.id===172)).toBe(true);
+  });
+  it('빈 기술 칸을 자동으로 채우고 최종전은 교체 없이 정산한다',()=>{
+    const r=begin('agumon',['agumon'],51);
+    const f=fighter('agumon',2,r.battle.player.iv);
+    recordGrowth(r,f,rebuild(f,5));
+    expect(r.growth!.rows[0]!.added).toEqual([43,33]);
+    expect(r.growth!.pending).toEqual([]);
+    delete r.growth;
+    r.floor=100;
+    recordGrowth(r,r.battle.player,rebuild(r.battle.player,11));
+    expect(r.growth!.rows[0]!.added).toEqual([172,116]);
+    expect(r.growth!.pending).toEqual([]);
+  });
+  it('진화 시 이미 아는 기술은 다시 묻지 않는다',()=>{
+    const r=begin('agumon',['agumon'],52);
+    const f=fighter('agumon',15,r.battle.player.iv);
+    const known=learnedMoves(f);
+    const unit=rebuild({...f,speciesId:'greymon',learned:known});
+    recordGrowth(r,f,unit);
+    expect(r.growth?.reviewed).toBe(true);
+    expect(r.growth!.pending.length).toBeGreaterThan(0);
+    expect(r.growth!.pending.every(t=>!known.some(old=>t.id===old.id))).toBe(true);
+  });
+  it('초반 레벨과 최종전은 유지하고 중반 이후 야생 레벨 편차를 제한한다',()=>{
+    expect(foeLevel(20,()=>.5)).toBe(12);
+    for(const floor of [39,55,78,99]){
+      expect(foeLevel(floor,()=>0)).toBeGreaterThanOrEqual(Math.round(.89*floor-3));
+      expect(foeLevel(floor,()=>.999)).toBeLessThanOrEqual(Math.round(.89*floor+3));
+    }
+    expect(foeLevel(100,()=>0)).toBe(100);
   });
 });

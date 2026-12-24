@@ -141,10 +141,27 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
+  private async showMiss(action:Action,rate:number){
+    if(!action.accuracyMiss)return;
+    const text=document.createElement('div');
+    text.className='accuracy-miss '+(action.side==='player'?'over-enemy':'over-player');
+    text.setAttribute('role','status');
+    text.textContent=action.hit?'후속타 빗나감!':'빗나감!';
+    document.getElementById('game')!.append(text);
+    try {
+      await text.animate([
+        {transform:'translate(-50%,40%)',opacity:0},
+        {transform:'translate(-50%,0)',opacity:1,offset:.14},
+        {transform:'translate(-50%,0)',opacity:1,offset:.82},
+        {transform:'translate(-50%,-30%)',opacity:0}
+      ],{duration:Math.max(520,850/rate),easing:'ease-out'}).finished;
+    } finally {text.remove();}
+  }
+
   private async animate(action: Action, rate: number, impact: () => void) {
     if (!rate) return;
     await this.resumeAudio();
-    if (await playEffect(this, action, rate, this.units.get('player')!, this.units.get('enemy')!, impact, action.charging ? 1 : 0)) return;
+    if (await playEffect(this, action, rate, this.units.get('player')!, this.units.get('enemy')!, impact, action.charging ? 1 : 0)) return this.showMiss(action,rate);
     const left = action.side === 'player';
     const actor = this.units.get(action.side)!;
     const target = this.units.get(left ? 'enemy' : 'player')!;
@@ -153,6 +170,7 @@ export class BootScene extends Phaser.Scene {
     await tween(actor.list, 100, { x: left ? 10 : -10 });
     impact();
     await Promise.all([
+      this.showMiss(action,rate),
       tween(actor.list, 120, { x: 0 }),
       action.hit && tween([target], 75, { alpha: .22, yoyo: true }),
     ]);

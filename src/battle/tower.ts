@@ -3,8 +3,8 @@ import type {Stats} from '../content/catalog';
 import {incubate} from './eggs';
 import {enterTrait,traitFor} from './traits';
 import {cap,foeLevel,guardian,wild,zone} from './encounters';
-import {prepareRoutes} from './evolution';
-import { gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
+import {prepareRoutes,setMove} from './evolution';
+import { partyXpBonuses,gearXpBonuses,cooperationXp,balanceXp,learnedMoves,gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
 import data from '../../data/game.json';
 import { move, species } from '../content/catalog';
 import { calculate } from '../battle/power';
@@ -42,6 +42,7 @@ export interface Run {
   reward:number;
   claimedItem?:string;
   scanned:boolean;
+  growth?:{rows:LevelGain[];pending:{instance:number;id:number}[];reviewed?:boolean};
   scanReport?:{before?:Stats};
   escaped?:boolean;
   market?:Market;
@@ -49,6 +50,41 @@ export interface Run {
   summary?:string;
   backupUsed?:boolean;
 }
+interface LevelGain {
+  instance:number;
+  from:number;
+  before:Stats;
+  added:number[];
+}
+export function levelStats(f:Fighter):Stats {
+  return {hp:f.maxHp,...f.initial};
+}
+
+export function recordGrowth(run:Run,previous:Fighter,unit:Fighter){
+  const levelUp=unit.level>previous.level;
+  if(!levelUp&&unit.speciesId===previous.speciesId)return;
+  const known=new Set(learnedMoves(previous).map(t=>t.id));
+  const added=learnedMoves(unit).filter(t=>!known.has(t.id)).map(t=>t.id);
+  const pending=added.filter(id=>!unit.slots.some(t=>t.id===id));
+  if(!levelUp&&!pending.length)return;
+  const growth:NonNullable<Run['growth']>=run.growth??={rows:[],pending:[]};
+  if(levelUp)growth.rows.push({instance:unit.instance,from:previous.level,before:levelStats(previous),added});
+  if(run.floor<lastFloor)for(const id of pending)growth.pending.push({instance:unit.instance,id});
+  growth.reviewed=!growth.rows.length;
+}
+
+export function decideSkill(run:Run,slot?:number){
+  const pending=run.growth?.pending;
+  const entry=pending?.[0];
+  if(!pending||!entry)throw new Error('교체할 기술이 없습니다');
+  if(slot!==undefined){
+    const index=members(run.battle).findIndex(f=>f.instance===entry.instance);
+    setMove(run,index,slot,entry.id);
+  }
+  pending.shift();
+  if(!pending.length)delete run.growth;
+}
+
 export interface Save {
   version:1;
   unlocked:string[];
@@ -108,6 +144,7 @@ export function advance(run:Run) {
   if(run.floor===lastFloor) return;
   if(!run.battle.player.hp) lead(run,run.battle.playerBench.findIndex(f=>f.hp>0));
   delete run.claimedItem;
+  delete run.growth;
   const next=run.floor+1;
   if([3,5,7,9].includes(next%10)){
     run.floor=next;
@@ -160,13 +197,13 @@ export function enter(run:Run) {
     if(!pool.length)throw new Error('첫 조우에 유효한 공격 기술이 없습니다.');
     history=[pool[Math.floor(roll(b,pool.length))]!.id];
   } else if(boss)history=[run.guardians[end]!];
-  else history=wild(floor,new Set(members(b).map(f=>f.history?.[0]??f.speciesId)),random,run.elite);
+  else history=wild(floor,random,run.elite);
   const enemy=create(b,history.at(-1)!,level,floor);
   enemy.history=history;
   enemy.boss=boss;
   if(boss){
     // 첫 수호자는 기본 능력치, 중간 수호자는 HP만 강화한다.
-    const hpBonus=floor===10?100:floor===lastFloor?125:110;
+    const hpBonus=floor===10?100:floor===20?110:floor===lastFloor?125:130;
     enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*hpBonus/100);
   }else if(run.elite){
     enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*140/100);
@@ -204,9 +241,9 @@ export function scanChance(run:Run,key:Scanner='기본 스캐너') {
   return Math.max(5,Math.min(95,base+damageBonus+equipment+retry+(f.status?10:0)));
 }
 
-const partyXpBonuses:Record<string,number>={
-  '경험치 증폭기':20,'경험치 부적':25,'고급 경험치 부적':60,'황금 경험치 부적':100
-};
+export function scannerProtected(run:Run){
+  return run.failures===0 && count(run,'데이터 분석기')>0;
+}
 
 function settle(save:Save) {
   const run=save.run!;
@@ -218,15 +255,16 @@ function settle(save:Save) {
   const base=run.floor===100?450:[65,150,230,300][species(s.enemy.speciesId).stage]!;
   const source=base*s.enemy.level/5+1;
   const report:string[]=[];
+  delete run.growth;
   function finish(f:Fighter) {
     const bonus=run.active.includes(f.instance)?cooperation:0;
-    let xp=f.hp&&f.level<s.levelCap?source*(100+20*bonus)/100:0;
+    let xp=f.hp&&f.level<s.levelCap?source*(100+cooperationXp*bonus)/100:0;
     for(const k of f.plugins??[]) {
-      if(k==='학습 플러그인') xp=Math.floor(xp*140/100);
-      if(k==='황금 학습 플러그인') xp=Math.floor(xp*2);
+      const rate=gearXpBonuses[k];
+      if(rate)xp=Math.floor(xp*(100+rate)/100);
     }
     xp=Math.floor(xp);
-    if(f.level<avg)xp=Math.floor(xp*(100+20*balance)/100);
+    if(f.level<avg)xp=Math.floor(xp*(100+balanceXp*balance)/100);
     for(const [key,num] of Object.entries(run.inventory??{})){
       const bonus=partyXpBonuses[key];
       if(bonus)xp=Math.floor(xp*(100+bonus*num)/100);
@@ -237,11 +275,12 @@ function settle(save:Save) {
     if(exp>f.experience)report.push(f.name+' +'+(exp-f.experience)+(level!==f.level?' Lv.'+level:''));
     const unit=rebuild(f,level);
     unit.experience=exp;
+    recordGrowth(run,f,unit);
     if(f.status==='맹독')unit.counter=0;
     if(s.enemy.boss){
       unit.hp=unit.maxHp;unit.status=null;unit.counter=0;
       for(const t of [...unit.slots,...unit.learned??[]])t.pp=move(t.id).pp;
-    }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*(10+4*count(run,'자동 복구'))/100)));
+    }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*((run.floor<20?15:10)+4*count(run,'자동 복구'))/100)));
     return unit;
   }
   s.player=finish(s.player);
@@ -287,6 +326,12 @@ export function recruit(run:Run,slot:number|null) {
     for(const key of members(b)[slot]?.plugins??[]) grant(run,key,1);
     if (slot===0) b.player=run.candidate;
     else b.playerBench[slot-1]=run.candidate;
+  }
+  if(run.growth){
+    const retained=new Set(members(b).map(f=>f.instance));
+    run.growth.rows=run.growth.rows.filter(row=>retained.has(row.instance));
+    run.growth.pending=run.growth.pending.filter(entry=>retained.has(entry.instance));
+    if(!run.growth.rows.length)delete run.growth;
   }
   delete run.candidate;
   prepare(run);
@@ -341,6 +386,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
       settle(save);
       return [];
     }
+    if(scannerProtected(run))grant(run,scanner,1);
     run.failures++;
   }
   if (typeof input==='object'&&'switchTo' in input) {

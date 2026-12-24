@@ -85,3 +85,12 @@ aside {
   position:absolute;bottom:1cqw;left:2cqw;background:#171827ec;color:#ffdf81;
   padding:.5cqw 1cqw;font-size:1.8cqw;pointer-events:none;
 }
+
+.accuracy-miss {
+  position:absolute;z-index:4;pointer-events:none;white-space:nowrap;
+  color:#ffec95;font-size:2.75cqw;line-height:1.3;padding:.3cqw .9cqw;
+  background:#19192dea;box-shadow:0 0 0 .23cqw #f8df83,0 0 0 .46cqw #241e33;
+  text-shadow:.18cqw .18cqw #853c31;
+}
+.accuracy-miss.over-enemy {left:71%;top:11%}
+.accuracy-miss.over-player {left:29%;top:53%}

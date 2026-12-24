@@ -117,9 +117,22 @@ it('순풍, 스피드 감소와 단계 초기화가 독립적으로 적용된다
   expect(second.next.player.team.tailwind).toBe(2);
 });
 
+it('명중 판정에 실패한 공격에만 빗나감 표시를 남긴다',()=>{
+  const s=battle(33,150);
+  s.player.accuracyStage=-6;
+  s.seed=15000;
+  const miss=resolveTurn(s,33).actions[0]!;
+  expect(miss).toMatchObject({side:'player',accuracyMiss:true,hit:false});
+  s.player.accuracyStage=0;
+  expect(resolveTurn(s,33).actions[0]!.accuracyMiss).toBeFalsy();
+  s.enemy.type='고스트';
+  expect(resolveTurn(s,33).actions[0]!.accuracyMiss).toBeFalsy();
+});
+
 it('방어와 빗나감은 PP를 소비하고 피격 효과는 발동하지 않는다',()=>{
   const s=battle(52,182);
-  const next=resolveTurn(s,52).next;
+  const {next,actions}=resolveTurn(s,52);
+  expect(actions.find(a=>a.side==='player')?.accuracyMiss).toBeFalsy();
   expect(next.enemy.hp).toBe(s.enemy.hp);
   expect(next.enemy.status).toBeNull();
   expect(next.player.slots[0]!.pp).toBe(s.player.slots[0]!.pp-1);

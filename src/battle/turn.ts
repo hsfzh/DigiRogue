@@ -13,6 +13,7 @@ export interface Action {
   moveId: number;
   command: number;
   missed: boolean;
+  accuracyMiss?: boolean;
   charging?: boolean;
   player: Fighter;
   enemy: Fighter;
@@ -272,7 +273,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
     if (targeted && unreachable(a,b,id)) return false;
     if (id===86 && (b.type==='땅' || b.extraType==='땅')) return false;
     const acc=accuracy(s,a,b,m);
-    if (acc>=0 && !hits(acc,draw(100))) return false;
+    if (acc>=0 && !hits(acc,draw(100))) { action.accuracyMiss=true; return false; }
     if (x.lock && attack) delete x.lock;
     const bypass=has(id,'소리') || has(id,'분신 무시');
     if (!attack) {
@@ -299,7 +300,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
     let total=0, actual=0;
     const reduction=fixedDamage(id)?1:guardFactor(b);
     for (let i=0;i<count && b.hp && a.hp;i++) {
-      if (i && has(id,'타격별 명중 판정') && acc>=0 && !hits(acc,draw(100))) break;
+      if (i && has(id,'타격별 명중 판정') && acc>=0 && !hits(acc,draw(100))) { action.accuracyMiss=true; break; }
       const critical=!fixedDamage(id) && !b.team.lucky && (!!x.laser || has(id,'CritOnly') || critStep>=3 || draw([24,8,2][critStep]!)===0);
       const value=calculate(s,a,b,m,draw,fixedDamage(id) ? 100 : 85+draw(16),critical,i,b.substitute&&!bypass?1:reduction);
       if (!value) {

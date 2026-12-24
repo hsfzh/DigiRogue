@@ -1,6 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { advance,begin,enter,refresh,escapeBattle,takeTurn,scanChance,type Save } from '../src/battle/tower';
-import { amount,migrateItems,buy,claim,drawCards,equip,goods,grant,market,rerollPrice,use } from '../src/battle/loot';
+import { upgrades,gear,info,amount,migrateItems,buy,claim,drawCards,equip,goods,grant,market,rerollPrice,use } from '../src/battle/loot';
 import { move } from '../src/content/catalog';
 
 function battle(){
@@ -16,6 +16,30 @@ function clear(){
   return run;
 }
 describe('전투 보상 및 상점',()=>{
+  it('데이터 분석기는 첫 실패에만 사용한 스캐너를 반환하고 턴과 실패 보정은 유지한다',()=>{
+    const {run,save}=battle();
+    grant(run,'데이터 분석기',1);
+    grant(run,'정밀 스캐너',1);
+    run.battle.enemy.slots=[{id:150,pp:10}];
+    run.battle.seed=15000;
+    takeTurn(save,{scanner:'정밀 스캐너'});
+    expect(amount(run,'정밀 스캐너')).toBe(1);
+    expect(run.failures).toBe(1);
+    expect(run.battle.turn).toBe(2);
+    run.battle.seed=15000;
+    takeTurn(save,'scan');
+    expect(run.scans).toBe(2);
+    expect(run.failures).toBe(2);
+  });
+  it('분석기가 있어도 첫 성공은 소모되며 실제 개체값을 기록한다',()=>{
+    const {run,save}=battle();
+    grant(run,'데이터 분석기',1);
+    run.battle.seed=1;
+    takeTurn(save,'scan');
+    expect(run.scans).toBe(2);
+    expect(run.scanReport).toBeDefined();
+    expect(save.starterIV?.[run.battle.enemy.speciesId]).toEqual(run.battle.enemy.iv);
+  });
   it('일반 승리와 스캔에 모두 보상을 지급하고 한 번만 수령한다',()=>{
     const {run,save}=battle();
     run.battle.enemy.hp=1;
@@ -221,6 +245,25 @@ describe('파티 경험치',()=>{
     takeTurn(save,'scan');
     return [b.player,...b.playerBench.slice(0,2)].map((f,i)=>f.experience-before[i]!);
   }
+  it('등급별 전원 강화 수치와 실제 지급량이 일치한다',()=>{
+    for(const [name,rank,pct,xp] of [['경험치 부적',1,20,32],['경험치 증폭기',2,30,35],['고급 경험치 부적',3,60,43],['황금 경험치 부적',4,100,54]] as const){
+      const state=party();
+      expect(upgrades[name]![0]).toBe(rank);
+      expect(info(name)).toContain('+'+pct+'%');
+      grant(state.run,name,1);
+      expect(gains(state)).toEqual([xp,xp,xp]);
+    }
+  });
+  it('장착자 전용 플러그인은 등급별로 50%, 150%를 추가한다',()=>{
+    const state=party();
+    const b=state.run.battle;
+    expect(gear['학습 플러그인']![0]).toBe(2);
+    expect(gear['황금 학습 플러그인']![0]).toBe(4);
+    b.player.plugins=['학습 플러그인'];
+    b.playerBench[0]!.plugins=['황금 학습 플러그인'];
+    b.playerBench[1]!.plugins=['학습 플러그인','황금 학습 플러그인'];
+    expect(gains(state)).toEqual([40,67,100]);
+  });
   it('장비 없이도 전원에게 같은 경험치를 지급하고 새 영입은 제외한다',()=>{
     const state=party();
     expect(gains(state)).toEqual([27,27,27]);
@@ -237,7 +280,7 @@ describe('파티 경험치',()=>{
     expect(r.market!.cards[0]!.name).toBe('경험치 증폭기');
   });
   it('균형 모듈은 평균 미만에만 추가 지급하고 다른 동료의 몫은 보존한다',()=>{
-    for(const [qty,expected] of [[1,32],[4,48]] as const){
+    for(const [qty,expected] of [[1,37],[4,70]] as const){
       const state=party(),b=state.run.battle;
       b.player.level=6;b.player.experience=216;
       b.playerBench[1]!.level=4;b.playerBench[1]!.experience=64;
@@ -249,19 +292,19 @@ describe('파티 경험치',()=>{
     const state=party();
     grant(state.run,'균형 모듈',1);
     state.run.battle.player.plugins=['학습 플러그인'];
-    expect(gains(state)).toEqual([37,27,27]);
+    expect(gains(state)).toEqual([40,27,27]);
   });
   it('경험치 증폭기 효과를 중첩하고 장비 효과는 소유자에게만 적용한다',()=>{
     const state=party();
     grant(state.run,'경험치 증폭기',2);
     state.run.battle.playerBench[0]!.plugins=['학습 플러그인'];
-    expect(gains(state)).toEqual([37,51,37]);
+    expect(gains(state)).toEqual([43,64,43]);
   });
   it('교체해도 기본량이 줄지 않으며 협동 학습은 출전자만 적용한다',()=>{
     const state=party();
     state.run.active.push(1);
     grant(state.run,'협동 학습',1);
-    expect(gains(state)).toEqual([32,32,27]);
+    expect(gains(state)).toEqual([37,37,27]);
   });
   it('기절과 레벨 상한을 유지하고 승리 보상은 다음 전투부터 적용한다',()=>{
     const state=party();
