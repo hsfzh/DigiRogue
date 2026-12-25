@@ -28,7 +28,17 @@ export async function resetProfile():Promise<void> {
   });
 }
 
-export async function progress(save?:Save):Promise<Save> {
+export async function readGuest():Promise<Save|undefined>{
+  const db=await open();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('progress','readonly');
+    const request=tx.objectStore('progress').get('profile');
+    tx.oncomplete=()=>resolve(request.result);
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+
+export async function localProgress(save?:Save):Promise<Save> {
   const db=await open();
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('progress','readwrite');

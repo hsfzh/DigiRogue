@@ -1,0 +1,72 @@
+import {expect,it,vi} from 'vitest';
+import {GameSaves,SaveError,type Row} from '../src/ui/cloudSaves';
+import {initialProfile} from '../src/ui/runStore';
+import type {Save} from '../src/battle/tower';
+
+const profile=(tickets:number)=>({...initialProfile(),tickets});
+function fixture(local?:Save,server?:Save){
+  let row:Row|null=server?{profile:server,revision:3,updated_at:''}:null;
+  const read=vi.fn(async()=>row);
+  const write=vi.fn(async(p:Save,rev?:number)=>{
+    if(rev!==row?.revision)throw new SaveError('충돌');
+    row={profile:p,revision:(rev??0)+1,updated_at:''};
+    return row.revision;
+  });
+  const store=new GameSaves({read,write},async()=>local);
+  return {store,read,write};
+}
+
+it('서버가 비어 있으면 기기 기록을 한 번만 등록한다',async()=>{
+  const {store,write}=fixture(profile(7));
+  await store.connect();
+  expect((await store.progress()).tickets).toBe(7);
+  await store.connect();
+  expect(write).toHaveBeenCalledTimes(1);
+});
+it('양쪽에 기록이 없으면 시작 보상을 한 번만 지급한다',async()=>{
+  const {store,write}=fixture();
+  await store.connect();
+  await store.connect();
+  expect((await store.progress()).tickets).toBe(20);
+  expect(write).toHaveBeenCalledTimes(1);
+});
+it('기기 기록이 없으면 서버를 읽고 이후 변경만 저장한다',async()=>{
+  const {store,write}=fixture(undefined,profile(9));
+  expect(await store.connect()).toBeUndefined();
+  expect((await store.progress()).tickets).toBe(9);
+  expect(write).not.toHaveBeenCalled();
+  await store.progress(profile(8));
+  await store.progress(profile(7));
+  expect(write).toHaveBeenLastCalledWith(profile(7),4);
+});
+it('JSON 키 순서만 다르면 선택을 건너뛴다',async()=>{
+  const a=profile(5);
+  const {store,write}=fixture(a,{...{starterTicketsGranted:true},...a});
+  expect(await store.connect()).toBeUndefined();
+  expect(write).not.toHaveBeenCalled();
+});
+it.each(['local','server'] as const)('%s 선택 전에는 저장하지 않고 선택본으로 이어간다',async choice=>{
+  const a=profile(5),b=profile(18);
+  const {store,write}=fixture(a,b);
+  expect(await store.connect()).toBeDefined();
+  await expect(store.progress(a)).rejects.toThrow(SaveError);
+  expect(write).not.toHaveBeenCalled();
+  await store.select(choice);
+  expect(write).toHaveBeenCalledWith(choice==='local'?a:b,3);
+  expect(await store.progress()).toEqual(choice==='local'?a:b);
+  expect(a.tickets).toBe(5);
+});
+it('다른 기기에서 변경한 기록은 이전 버전으로 덮지 않는다',async()=>{
+  const {store,write,read}=fixture(undefined,profile(9));
+  await store.connect();
+  await write(profile(4),3);
+  await expect(store.progress(profile(6))).rejects.toThrow(SaveError);
+  expect((await read())?.profile.tickets).toBe(4);
+});
+it('조회 오류를 빈 서버로 간주하지 않는다',async()=>{
+  const {store,read,write}=fixture(profile(7));
+  read.mockRejectedValueOnce(new Error('network'));
+  await expect(store.connect()).rejects.toThrow();
+  await expect(store.progress(profile(2))).rejects.toThrow();
+  expect(write).not.toHaveBeenCalled();
+});

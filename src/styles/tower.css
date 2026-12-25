@@ -13,6 +13,12 @@
   filter:drop-shadow(0 .55cqw #122847);
 }
 .game-logo svg {display:block;width:100%}
+.title-actions {display:flex;align-items:center;justify-content:center;gap:1.5cqw}
+.title-account {position:relative}
+.tower .title-account button {font-size:1.9cqw;padding:1.2cqw 2cqw;background:#fee500;color:#191600;text-shadow:none;box-shadow:0 0 0 .22cqw #251d02}
+.tower .title-account button:is(:hover:enabled,:focus-visible) {background:#fff072;color:#191600;outline:.26cqw solid #fff4a0}
+.title-account p {position:absolute;top:calc(100% + 1cqw);left:0;width:max-content;max-width:60cqw;background:#08182eee;color:#f7f8ff;padding:.6cqw 1cqw;font-size:1.55cqw}
+.title-account p:empty {display:none}
 .tower #reset {font-size:1.9cqw;padding:1.2cqw 2cqw;background:#0b1c38e8;color:#d7eaff;box-shadow:0 0 0 .22cqw #7495b6}
 .tower #reset:is(:hover,:focus-visible) {color:#ffc2a2;outline:.26cqw solid #ffa589}
 #reset-status {position:absolute;bottom:2cqw;background:#08182eee;color:#98f3e0;padding:.6cqw 1cqw}
@@ -275,3 +281,11 @@
 .battle-items .luck-star {display:block;font-size:2.5cqw;color:#ffe284}
 .battle-items .enemy-gear {display:flex;align-items:center;gap:.25cqw;color:#ffb29e;font-size:1.5cqw;white-space:nowrap}
 .battle-items .enemy-gear img {width:3cqw;height:3cqw}
+
+.tower .save-choice{width:82cqw;text-align:center;max-height:51cqw;overflow:auto}
+.tower .save-choice :is(h2,p){margin:.35em 0}
+.tower .save-options{display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.7em 0}
+.tower .save-options button{display:flex;flex-direction:column;align-items:center;gap:.45em;padding:.75em;font-size:1em}
+.tower .save-options b{color:#ffd569;font-size:1.25em}
+.tower .save-options span,.tower .save-options small{font-size:.88em;color:#c1e4f5}
+.tower .save-choice .title-account{margin:auto}

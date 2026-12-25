@@ -18,7 +18,9 @@ import {addStarter,cost,startingCost,endless,rivalTeam,enter, lastFloor, lead, m
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
-import { progress, resetProfile } from './runStore';
+import {resetProfile} from './runStore';
+import {GameSaves,SaveError,type Conflict} from './cloudSaves';
+import { mountAccount } from './account';
 import '../styles/tower.css';
 
 async function scanEffect(parent:HTMLElement,success:boolean,rate:number,refunded:boolean) {
@@ -61,6 +63,70 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   sheet.style.setProperty('--night',`url("${import.meta.env.BASE_URL}assets/backgrounds/night.png")`);
   parent.append(sheet);
   const controller=new AbortController();
+  let storage:GameSaves|undefined;
+  let signedIn=false;
+  let connected=false;
+  const progress=(profile?:Save)=>storage!.progress(profile);
+  const account=mountAccount(controller.signal,(store,online)=>{
+    storage=store;
+    signedIn=online;
+    void synchronize();
+  });
+  function titleState(){
+    if(!sheet.classList.contains('title'))return;
+    const button=sheet.querySelector<HTMLButtonElement>('#start')!;
+    button.disabled=!connected;
+    const reset=sheet.querySelector<HTMLButtonElement>('#reset')!;
+    reset.hidden=signedIn;
+    reset.disabled=!connected;
+    one('#reset-status').textContent=connected?(signedIn?'카카오 로그인 · 서버 저장':'비로그인 · 기기 저장'):signedIn?'서버 기록 확인 중':'';
+    if(connected)focusMenu();
+  }
+  async function synchronize(){
+    connected=false;
+    titleState();
+    try{
+      const conflict=await storage!.connect();
+      if(controller.signal.aborted)return;
+      if(conflict)return compareSaves(conflict);
+      connected=true;
+      if(!sheet.classList.contains('title'))start();
+      titleState();
+    }catch(err){saveFailure(err);}
+  }
+  function saveFailure(err:unknown){
+    connected=false;
+    cleanup();
+    show('<div class="box confirm"><h2>저장 연결 오류</h2><p role="alert"></p><div class="actions"><button id="retry">다시 불러오기</button></div></div>','dialog');
+    one('[role=alert]').textContent=err instanceof SaveError?err.message:'기록을 저장하거나 불러오지 못했어. 연결을 확인해 줘.';
+    one('.actions').append(account);
+    on('#retry',()=>{start();void synchronize();});
+  }
+  function compareSaves({local,server}:Conflict){
+    function summary(s:Save){
+      const r=s.run;
+      const stage=r?Number(floorLabel(r))+'층':'진행 중인 도전 없음';
+      return `<strong>${stage}</strong><span>최고 ${Number(s.best??0)}층 · 해금 ${s.unlocked.length}종</span>
+        <span>클리어 ${s.clears?.length??0}회 · 뽑기권 ${Number(s.tickets??0)}장</span>
+        <span>${r?'선봉 Lv.'+Number(r.battle.player.level)+' · '+Number(r.bits)+'비트':'파티 미편성'}</span>`;
+    }
+    show(`<div class="box save-choice"><h2>어느 기록으로 이어갈까?</h2>
+      <p>선택한 기록을 서버에 저장해. 이 기기의 비로그인 기록은 그대로 남아.</p>
+      <div class="save-options"><button id="device-save"><b>기기 기록</b>${summary(local)}</button>
+      <button id="server-save"><b>서버 기록</b>${summary(server.profile)}<small>${new Date(server.updated_at).toLocaleString('ko-KR')}</small></button></div>
+      <div class="actions"></div></div>`,'dialog');
+    one('.actions').append(account);
+    const chooseSave=(source:'local'|'server')=>void guard(async()=>{
+      try{
+        await storage!.select(source);
+        connected=true;
+        start();
+        one('#reset-status').textContent=(source==='local'?'기기':'서버')+' 기록 선택 완료 · 서버 저장';
+      }catch(err){saveFailure(err);}
+    });
+    on('#device-save',()=>confirmChoice('서버 기록을 기기 기록으로 덮어쓸까?','덮어쓰기',()=>chooseSave('local'),()=>compareSaves({local,server})));
+    on('#server-save',()=>chooseSave('server'));
+  }
   let save:Save;
   let clearBattle:(()=>void)|undefined;
   let busy=false;
@@ -116,6 +182,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     sheet.inert=true;
     try { await work(); }
     catch (err) {
+      if(signedIn){saveFailure(err);return;}
       console.error(err);
       cleanup();
       show('<div class="box confirm"><h2>저장 데이터 오류</h2><button id="retry">다시 시도</button></div>');
@@ -135,9 +202,12 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       </svg>
     </h1>
       <button id="start" class="go" autofocus>시작하기</button>
-      <button id="reset">데이터 초기화</button>
+      <div class="title-actions"><button id="reset">데이터 초기화</button></div>
       <p id="reset-status" role="status"></p>`,'title');
+    one('.title-actions').prepend(account);
+    titleState();
     on('#reset',()=>{
+      if(signedIn||!connected)return;
       show(`<div class="box confirm reset-confirm" role="alertdialog" aria-labelledby="reset-title" aria-describedby="reset-info">
         <h2 id="reset-title">데이터 초기화</h2>
         <p id="reset-info">이 브라우저의 모든 디지로그 기록이 삭제됩니다.<br>삭제 후 복구할 수 없습니다.</p>
@@ -151,6 +221,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       }));
     });
     on('#start',()=>void guard(async()=>{
+      if(!connected)return;
       save=await progress();
       if(save.run){
         const r=save.run;
