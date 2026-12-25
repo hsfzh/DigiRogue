@@ -1,5 +1,6 @@
 import {expect,it} from 'vitest';
 import data from '../data/game.json';
+import origins from '../data/디지로그_종별_기술_습득표.json';
 import {move} from '../src/content/catalog';
 import {fighter} from '../src/battle/turn';
 import {firstAgumon} from '../src/battle/individual';
@@ -39,4 +40,43 @@ it('플레이 가능한 모든 종은 주력 자속기를 5레벨에 장착하�
     }
   }
   expect(used.size).toBe(data.moves.length);
+});
+
+it('진화 단계별로 물리·특수 내구형을 모두 제공하고 특화형과 균형형을 유지한다',()=>{
+  const rows=data.species;
+  for(const stage of [0,1,2,3]){
+    const group=rows.filter(f=>f.stage===stage);
+    for(const stat of ['defense','spDefense'] as const){
+      const count=group.filter(f=>Object.entries(f.base).every(([k,v])=>k===stat||v<f.base[stat])).length;
+      expect(count).toBeGreaterThanOrEqual(group.length*.1);
+    }
+  }
+  const spread=rows.map(f=>{
+    const values=Object.values(f.base);
+    const mean=values.reduce((a,b)=>a+b)/6;
+    return Math.sqrt(values.reduce((sum,v)=>sum+(v-mean)**2,0)/6)/mean;
+  });
+  expect(spread.filter(v=>v>=.3).length).toBeGreaterThan(rows.length*.25);
+  expect(spread.filter(v=>v<.15).length).toBeGreaterThan(rows.length*.08);
+});
+
+it('각 계열의 방패와 결계, 필살기 성향을 반영한다',()=>{
+  for(const name of ['루도몬','티아루도몬','라이지루도몬','브리웨루드라몬','세라피몬','샤크라몬','마린엔젤몬']){
+    const base=data.species.find(f=>f.name===name)!.base;
+    const stat=['세라피몬','샤크라몬','마린엔젤몬'].includes(name)?base.spDefense:base.defense;
+    expect(stat,name).toBe(Math.max(...Object.values(base)));
+  }
+});
+
+it('원전 필살기 습득과 단일 공격 분류의 종족값 성향을 보존한다',()=>{
+  const tables=new Map(origins.map(row=>[row.종ID,row.습득표]));
+  for(const f of data.species){
+    const signatures=tables.get(f.id)!.filter(t=>t.선정근거==='필살기');
+    const categories=new Set(signatures.map(t=>move(t.번호).category));
+    for(const entry of signatures)expect(f.learn.some(t=>t.id===entry.번호),f.name).toBe(true);
+    categories.delete('변화');
+    if(categories.size!==1)continue;
+    const diff=f.base.attack-f.base.spAttack;
+    expect(categories.has('물리')?diff:-diff,f.name).toBeGreaterThanOrEqual(0);
+  }
 });

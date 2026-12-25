@@ -12,7 +12,7 @@ describe('파트너 개체값',()=>{
   it('종족값은 개체값과 분리해 6개 축에 원본 값으로 표시한다',()=>{
     const stats=species('agumon').base;
     const chart=baseChart(stats);
-    expect(chart).toContain('종족값 HP 55, 공격 65, 방어 45, 스피드 50, 특수방어 40, 특수공격 55');
+    expect(chart).toContain('종족값 HP 57, 공격 46, 방어 43, 스피드 50, 특수방어 37, 특수공격 77');
     expect(baseChart({...stats,hp:180})).toContain('cx="165" cy="49"');
     expect(ivChart(firstAgumon)).toContain('개체값 HP 20');
   });

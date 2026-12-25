@@ -13,10 +13,10 @@ describe('기획서 3장과 종별 데이터', () => {
 
   it('개체치 20인 아구몬의 두 레벨을 검산한다', () => {
     const { player } = training();
-    expect(player).toMatchObject({ hp: 21, attack: 12 });
+    expect(player).toMatchObject({ hp: 21, attack: 10, spAttack: 13 });
     expect(player.slots.map(s => s.id)).toEqual([52, 10, 43, 172]);
     const iv = { hp: 20, attack: 20, defense: 20, spAttack: 20, spDefense: 20, speed: 20 };
-    expect(statsAt(species('agumon').base, iv, 50)).toMatchObject({ hp: 125, attack: 80 });
+    expect(statsAt(species('agumon').base, iv, 50)).toMatchObject({ hp: 127, attack: 61, spAttack: 92 });
   });
 });
 
@@ -126,12 +126,12 @@ describe('단식 전투', () => {
     expect(() => resolveTurn(next, 165)).toThrow();
   });
 
-  it.each([[52, 3], [10, 14]] as const)('연습전에서 %i 반복 사용 시 상대 잔여 HP %i', (id, remaining) => {
+  it.each([[52, 0, '승리'], [10, 14, '패배']] as const)('연습전에서 %i 반복 사용 시 상대 잔여 HP %i', (id, remaining, result) => {
     let state = training();
     for (let turn = 0; turn < 10 && state.result === '진행'; turn++) {
       state = resolveTurn(state, id).next;
     }
-    expect(state.result).toBe('패배');
+    expect(state.result).toBe(result);
     expect(state.enemy.hp).toBe(remaining);
   });
 });

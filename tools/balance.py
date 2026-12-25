@@ -173,7 +173,133 @@ def tune_learn(f, moves):
     table.sort(key=lambda x: x["level"])
 
 
-def balance(species, skills):
+# PokeAPI 전국도감 1~1025 기본형의 총합 구간별 변동계수 10~90 백분위.
+# 양 끝은 극단적인 수치를 피하도록 제한한다.
+SPREAD = [
+    [.09,.135,.177,.206,.229,.260,.288,.337,.394,.467,.49],
+    [.09,.137,.176,.201,.225,.248,.270,.300,.351,.424,.47],
+    [.09,.153,.195,.216,.236,.253,.281,.300,.338,.407,.46],
+    [.09,.139,.157,.168,.184,.211,.225,.244,.308,.417,.44],
+]
+
+
+# 원자료의 유형과 도감 설정을 바탕으로 지정한 내구형. 같은 계열이라도 무장과 역할이 다르면 구분한다.
+# 방패 계열, 갑각·등껍질, 암석·중장갑
+ARMOR = set("""
+루도몬 티아루도몬 라이지루도몬 브리웨루드라몬 아르마몬 황금아르마몬 쉘몬
+모노크로몬 토타몬 쥬드몬 디지타몬 고그마몬 록몬 메탈에테몬 블래스트몬
+헤비레오몬 매그너몬 타이런트캅테리몬 트리케라몬
+""".split())
+# 성광·치유, 주술·결계, 영체·환상, 반사와 봉인
+WARD = set("""
+럭스몬 쿠다몬 모르포몬 플롯트몬 파닥몬 루나몬 팅커몬
+가트몬 엔젤몬 피드몬 네페르티몬 페가수스몬 시사몬 구미호몬 요우코몬
+위자몬 후디에몬 고스몬 머큐레몬 레파몬 라나몬 아이스데블몬 페어리몬
+레키스몬 데블몬 도베르몬 진바앙고라몬 웬디몬 시드라몬
+세피로트몬 와이즈몬 홀리엔젤몬 엔젤우몬 아르케엔젤몬 도사몬 도우몬
+테티스몬 릴리몬 라일라몬 세이렌몬 인어몬 크레세몬 오보로몬 팬텀몬
+안티라몬 안티라몬(데바) 미이라몬 묘티스몬 에오스몬(완전체) 메피스몬
+토우몬 마쿠라몬 비가라몬 네오데블몬 치린몬 피콜몬 펠레스몬
+세라피몬 마린엔젤몬 케루비몬(선) 케루비몬(악) 에이션트와이즈몬 샤카몬
+쿠즈하몬 쿠즈하몬:무녀모드 샤크라몬 샤크라몬:무녀모드 아누비스몬 파라오몬
+홀리드라몬 페닉스몬 에이션트머메이몬 안피몬 로터스몬 디아나몬 로제몬
+라플레시몬 에이션트스핑크스몬 헥세블라우몬 미타마몬 플레시오몬
+""".split())
+
+
+def guard_shape(shape, name):
+    name = name.replace(" ", "")
+    if name not in ARMOR and name not in WARD:
+        return
+    axis = 2 if name in ARMOR else 4
+    # 지키는 능력과 HP에 투자하고 기동력에 비용을 둔다. 주력 공격의 분류는 보존한다.
+    shape[5] = min(shape[5]-.12, .10)
+    shape[0] = max(.04, min(.22,shape[0]+.09))
+    shape[axis] = max(.36,shape[axis]+.16,max(shape)+.09)
+
+def specialize(species, moves, source):
+    from statistics import pstdev
+    from collections import defaultdict
+    groups = defaultdict(list)
+    unknown = (ARMOR | WARD) - {f["name"].replace(" ", "") for f in species}
+    if unknown or ARMOR & WARD:
+        raise ValueError(("내구형 지정 오류", unknown, ARMOR & WARD))
+    for f in species:
+        if f["boss"]:
+            continue
+        base = f["base"]
+        total = sum(base.values())
+        mean = total / 6
+        # 원전 필살기의 실제 게임 분류를 우선하고 자속, 위력, 초반 습득기를 반영한다.
+        weight = [0., 0.]
+        signature = [0., 0.]
+        for entry in source[f["id"]]["습득표"]:
+            m = moves[entry["번호"]]
+            if m["category"] == "변화":
+                continue
+            i = int(m["category"] == SPECIAL)
+            value = min(130, max(40, m["power"])) / 80
+            if m["type"] == f["type"]:
+                value *= 1.5
+            weight[i] += value * (1.2 if entry["레벨"] <= 5 else 1)
+            if entry["선정근거"] == "필살기":
+                signature[i] += value
+        def bias(pair):
+            return (pair[0]-pair[1]) / max(.01, sum(pair))
+        style = (base["attack"]-base["spAttack"]) / mean
+        lean = .48 * style + .52 * bias(weight)
+        if any(signature):
+            lean = .72 * bias(signature) + .28 * lean
+        # 양쪽에 필살기가 있으면 부공격도 실용적인 범위에 남긴다.
+        if all(signature):
+            lean *= .55
+        if abs(lean) < .14:
+            lean = 0
+        shape = [v/mean-1 for v in base.values()]
+        center = (shape[1]+shape[3])/2
+        gap = 0 if not lean else (.08 + .24 * abs(lean)) * (1 if lean > 0 else -1)
+        shape[1], shape[3] = center+gap, center-gap
+        # 기존의 기동형과 체력형이 공격력 분화에 묻히지 않게 한다.
+        kit = [moves[t["id"]] for t in f["learn"]]
+        sustain = any("회복" in m["description"] and m["category"]=="변화" for m in kit)
+        quick = any(m["priority"]>0 and m["category"]!="변화" for m in kit)
+        if shape[0] >= 0:
+            shape[0] *= 1.3
+            if sustain:
+                shape[0] += .075
+        if shape[5] >= 0:
+            shape[5] *= 1.45
+            if quick:
+                shape[5] += .075
+        guard_shape(shape, f["name"])
+        offset = sum(shape)/6
+        shape = [x-offset for x in shape]
+        bucket = sum(total >= n for n in (370,480,570))
+        groups[bucket].append((pstdev(shape), f["id"], shape, base, total))
+    for bucket, rows in groups.items():
+        curve = SPREAD[bucket]
+        for rank, (spread, key, shape, base, total) in enumerate(sorted(rows)):
+            pos = (rank+.5)*10/len(rows)
+            k = int(pos)
+            target = curve[k]+(curve[k+1]-curve[k])*(pos-k)
+            mean = total / 6
+            # 도합을 보존하면서 상한과 하한을 벗어난 부분은 다른 능력치로 배분한다.
+            raw = [mean*(1+x*target/max(.001,spread)) for x in shape]
+            lo, hi = round(mean*.32), min(180,round(mean*2.05))
+            def clamp(x):
+                return max(lo,min(hi,x))
+            values = [clamp(round(x)) for x in raw]
+            while sum(values) != total:
+                step = 1 if sum(values)<total else -1
+                choices = [i for i in range(6) if (i not in (1,3) or shape[1]!=shape[3])
+                           and lo <= values[i]+step <= hi]
+                values[max(choices,key=lambda i: step*(raw[i]-values[i]))] += step
+            if sum(values) != total or not lo <= min(values) <= max(values) <= hi:
+                raise ValueError(("종족값 범위", key, values))
+            base.update(zip(base,values))
+
+
+def balance(species, skills, source):
     moves = {m["id"]: m for m in skills}
     for kind, ids in RETYPED.items():
         for mid in ids:
@@ -191,6 +317,11 @@ def balance(species, skills):
         f["starterCost"] = (2 + (peak >= 75), 4 + (peak >= 100), 6 + (peak >= 120),
                             8 + (peak >= 130) + (peak >= 155), 99)[f["stage"]]
     tune_stats(species)
+    # 기존 초반 자속기와 습득 순서를 먼저 확보한 뒤 새 공격 성향에서 부족한 기술을 보완한다.
+    for f in species:
+        if not f["boss"]:
+            tune_learn(f, moves)
+    specialize(species, moves, source)
     for f in species:
         if not f["boss"]:
             tune_learn(f, moves)

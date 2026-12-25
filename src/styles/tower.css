@@ -289,3 +289,18 @@
 .tower .save-options b{color:#ffd569;font-size:1.25em}
 .tower .save-options span,.tower .save-options small{font-size:.88em;color:#c1e4f5}
 .tower .save-choice .title-account{margin:auto}
+
+#account-summary:not([hidden]) {
+  position:absolute;top:1.5cqw;right:2cqw;display:flex;align-items:center;gap:1.25cqw;
+  padding:.65cqw 1.2cqw;background:#08182ee8;font-size:1.55cqw;color:#c6e9ff;
+}
+#nickname {max-width:26cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ffe296;font-size:1.8cqw}
+.pick-wrap .roster {display:grid;grid-template-rows:auto minmax(0,1fr);gap:.7cqw}
+.partner-filters {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65cqw}
+.partner-filters label {display:grid;gap:.4cqw;font-size:1.55cqw;color:#afe2fa}
+.partner-filters select {
+  width:100%;min-width:0;min-height:4.1cqw;border:.2cqw solid #6888aa;border-radius:0;
+  padding:0 .25cqw;background:#243d58;color:white;font:inherit;font-size:1.65cqw;
+}
+.partner-filters select:focus,.partner-filters select:has(option:checked:not([value=""])) {border-color:#ffcf64;color:#ffdf89}
+.empty-partner {grid-row:1/-1;display:grid;place-content:center;justify-items:center;gap:2cqw;color:#c1d9e4}

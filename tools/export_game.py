@@ -128,7 +128,7 @@ def export():
                   pp=m["PP"], chance=m["확률"], target=m["대상"], description=m["표시용설명안"])
              for m in dataset("data/디지로그_기술_효과.json", "번호").values()]
     display_moves(moves)
-    balance(species, moves)
+    balance(species, moves, source)
     chart = {}
     section = plan.split("#### 기술 타입 배율")[1].split("#### 피해 처리 순서")[0]
     for line in section.splitlines():

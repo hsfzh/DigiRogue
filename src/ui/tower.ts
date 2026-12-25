@@ -64,9 +64,11 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   const controller=new AbortController();
   let storage:GameSaves|undefined;
   let signedIn=false;
+  let nickname='';
   let connected=false;
   const progress=(profile?:Save)=>storage!.progress(profile);
-  const account=mountAccount(controller.signal,(store,online)=>{
+  const account=mountAccount(controller.signal,(store,online,name)=>{
+    nickname=name||'카카오 사용자';
     storage=store;
     signedIn=online;
     void synchronize();
@@ -75,10 +77,17 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if(!sheet.classList.contains('title'))return;
     const button=sheet.querySelector<HTMLButtonElement>('#start')!;
     button.disabled=!connected;
+    const summary=one('#account-summary');
+    summary.hidden=!signedIn;
+    if(signedIn){
+      one('#nickname').textContent=nickname;
+      const time=storage?.lastSaved;
+      one('#last-saved').textContent=connected&&time?'마지막 서버 저장 '+new Date(time).toLocaleString('ko-KR'):'서버 기록 확인 중';
+    }
     const reset=sheet.querySelector<HTMLButtonElement>('#reset')!;
     reset.textContent=signedIn?'서버 데이터 초기화':'데이터 초기화';
     reset.disabled=!connected;
-    one('#reset-status').textContent=connected?(signedIn?'카카오 로그인 · 서버 저장':'비로그인 · 기기 저장'):signedIn?'서버 기록 확인 중':'';
+    one('#reset-status').textContent=connected&&!signedIn?'비로그인 · 기기 저장':'';
     if(connected)focusMenu();
   }
   async function synchronize(){
@@ -191,6 +200,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   const floorLabel=(r:NonNullable<Save['run']>)=>r.floor+10*(r.loop??0);
   function start() {
     cleanup();
+    filters.fill('');
     clearUnits();
     show(`<h1 class="game-logo" aria-label="디지로그">
       <svg viewBox="0 0 72 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
@@ -201,6 +211,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       </svg>
     </h1>
       <button id="start" class="go" autofocus>시작하기</button>
+      <div id="account-summary" hidden><b id="nickname"></b><span id="last-saved"></span></div>
       <div class="title-actions"><button id="reset">데이터 초기화</button></div>
       <p id="reset-status" role="status"></p>`,'title');
     one('.title-actions').prepend(account);
@@ -348,12 +359,29 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <p>${f.links.map(l=>(save.routes?.includes(selected+'>'+l.id)?'★ ':'')+species(l.id).name+(l.partner?' + '+species(l.partner).name:'')).join(' · ')||'최종 형태'}</p>
       ${f.learn.map(t=>`<div>Lv.${t.level}　${move(t.id).name}　${move(t.id).type} · ${move(t.id).description}</div>`).join('')}`,pick);
   }
+  const stageLabels=['성장기','성숙기','완전체','궁극체'];
+  const fields=[
+    ['진화단계',stageLabels],
+    ['주 속성',[...new Set(starters.map(f=>f.attribute))].sort()],
+    ['부속성',[...new Set(starters.map(f=>f.type))].sort()],
+    ['해금 여부',['해금','잠금']],
+  ] as const;
+  const filters=fields.map(()=>'');
   function pick() {
+    const view=sheet.querySelector('#iv[aria-pressed=true],#base-stats[aria-pressed=true]')?.id;
     const unlocked=new Set(save.unlocked);
-    const list=[...starters].sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
+    const list=starters.filter(f=>{
+      const values=[stageLabels[f.stage],f.attribute,f.type,unlocked.has(f.id)?'해금':'잠금'];
+      return filters.every((filter,i)=>!filter||filter===values[i]);
+    }).sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
       || Number(b.id==='agumon')-Number(a.id==='agumon'));
+    const available=list.find(f=>unlocked.has(f.id));
+    if(available&&!list.some(f=>f.id===selected&&unlocked.has(f.id)))selected=available.id;
+    const controls=fields.map(([label,options],i)=>
+      `<label>${label}<select aria-label="${label}"><option value="">전부</option>${options.map(value=>
+        `<option ${filters[i]===value?'selected':''}>${value}</option>`).join('')}</select></label>`).join('');
     show(`<header class="partner-head"><button id="back">◀ 뒤로</button><h1>파트너 ${startingCost(save)}/10</h1><button id="dex">도감</button><button id="prefs">설정</button><button id="iv" aria-pressed="false" aria-controls="partner-info">C 개체값</button><button id="base-stats" aria-pressed="false" aria-controls="partner-info">V 종족값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
-      <div class="pick-wrap"><div class="roster box"><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
+      <div class="pick-wrap"><div class="roster box"><div class="partner-filters">${controls}</div><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
         const locked=!unlocked.has(f.id);
         return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}></button>`;
       }).join('')}</div></div><div id="partner-info" class="bio box"></div></div>`);
@@ -361,6 +389,19 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     on('#prefs',()=>settings(pick));
     on('#dex',dex);
     on('#eggs',()=>nursery(pick));
+    sheet.querySelectorAll<HTMLSelectElement>('.partner-filters select').forEach((field,i)=>{
+      field.onchange=()=>{
+        filters[i]=field.value;
+        pick();
+        sheet.querySelectorAll<HTMLSelectElement>('.partner-filters select')[i]?.focus({preventScroll:true});
+      };
+    });
+    if(!available){
+      one('#iv').setAttribute('disabled','');
+      one('#base-stats').setAttribute('disabled','');
+      one('.bio').innerHTML=`<div class="empty-partner">${list.length?'잠긴 디지몬만 있어':'조건에 맞는 디지몬이 없어'}<button id="clear-filters">필터 초기화</button></div>`;
+      on('#clear-filters',()=>{filters.fill('');pick();});
+    }else if(view)one('#'+view).setAttribute('aria-pressed','true');
     const tiles=one('.tiles');
     // 버튼은 유지해 방향키 이동과 스크롤 높이를 보존한다. 그림은 표시 영역 주변만 만든다.
     rosterObserver=new IntersectionObserver((entries,observer)=>{
@@ -382,6 +423,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       b.setAttribute('aria-pressed','true');
       details();
     });
+    if(!available)return;
     details();
     one('.tiles [aria-pressed=true]').scrollIntoView({block:'nearest'});
   }
@@ -1023,7 +1065,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     target.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   window.addEventListener('keydown',e=>{
-    if(busy||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(busy||e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLSelectElement)return;
     if(!sheet.hidden && (modal||sheet.classList.contains('market')||sheet.querySelector('.party'))){
       menuKey(e);
       return;

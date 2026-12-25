@@ -23,6 +23,7 @@ describe('연습전 행동별 연출', () => {
   it('쓰러진 상대의 반격은 재생하지 않는다', () => {
     const battle = training();
     battle.enemy.hp = 1;
+    battle.player.speed = battle.enemy.speed + 1;
     expect(resolveTurn(battle, 52, 129).actions.map(a => a.moveId)).toEqual([52]);
   });
 });

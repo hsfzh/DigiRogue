@@ -6,7 +6,7 @@ export type Row={profile:Save;revision:number;updated_at:string};
 export type Conflict={local:Save;server:Row};
 export interface Cloud {
   read():Promise<Row|null>;
-  write(profile:Save,revision?:number):Promise<number>;
+  write(profile:Save,revision?:number):Promise<Pick<Row,'revision'|'updated_at'>>;
 }
 
 export class SaveError extends Error {}
@@ -22,10 +22,10 @@ export function cloudFor(client:SupabaseClient,user:string):Cloud {
     async write(profile,revision){
       const query=revision===undefined?table().insert({user_id:user,profile}):
         table().update({profile}).eq('user_id',user).eq('revision',revision);
-      const {data,error}=await query.select('revision').maybeSingle();
+      const {data,error}=await query.select('revision,updated_at').maybeSingle();
       if(error&&error.code!=='23505')throw new SaveError('서버 저장 실패 · 연결과 로그인 상태를 확인해 줘.');
       if(!data)throw new SaveError('다른 기기에서 저장했어. 최신 기록을 다시 불러와 줘.');
-      return data.revision as number;
+      return data;
     }
   };
 }
@@ -44,6 +44,12 @@ function normalize(raw:Save):Save {
 
 export class GameSaves {
   private revision?:number;
+  private timestamp?:string;
+  get lastSaved(){return this.timestamp;}
+  private track(row:Pick<Row,'revision'|'updated_at'>){
+    this.revision=row.revision;
+    this.timestamp=row.updated_at;
+  }
   private ready=false;
   private conflict?:Conflict;
   private fingerprint='';
@@ -67,9 +73,9 @@ export class GameSaves {
       this.conflict={local,server:{...row,profile:server}};
       return this.conflict;
     }
-    this.revision=row?.revision;
-    if(!row)this.revision=await this.cloud.write(local??initialProfile());
-    else if(server&&canonical(row.profile)!==canonical(server))this.revision=await this.cloud.write(server,row.revision);
+    if(row)this.track(row);
+    if(!row)this.track(await this.cloud.write(local??initialProfile()));
+    else if(server&&canonical(row.profile)!==canonical(server))this.track(await this.cloud.write(server,row.revision));
     this.finish();
   }
   private finish(){
@@ -80,7 +86,7 @@ export class GameSaves {
   async select(choice:'local'|'server'){
     if(!this.cloud||!this.conflict)throw new SaveError('다시 로그인해 줘.');
     const {local,server}=this.conflict;
-    this.revision=await this.cloud.write(choice==='local'?local:server.profile,server.revision);
+    this.track(await this.cloud.write(choice==='local'?local:server.profile,server.revision));
     this.finish();
   }
   async reset():Promise<void>{
@@ -94,12 +100,12 @@ export class GameSaves {
     if(!this.cloud)return localProgress(save);
     if(save){
       if(this.revision===undefined)throw new SaveError('서버 기록을 다시 불러와 줘.');
-      this.revision=await this.cloud.write(save,this.revision);
+      this.track(await this.cloud.write(save,this.revision));
       return save;
     }
     const latest=await this.cloud.read();
     if(!latest)throw new SaveError('저장 기록을 다시 확인해 줘.');
-    this.revision=latest.revision;
+    this.track(latest);
     return normalize(latest.profile);
   }
 }

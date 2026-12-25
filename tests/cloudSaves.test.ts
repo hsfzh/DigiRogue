@@ -5,12 +5,12 @@ import type {Save} from '../src/battle/tower';
 
 const profile=(tickets:number)=>({...initialProfile(),tickets});
 function fixture(local?:Save,server?:Save){
-  let row:Row|null=server?{profile:server,revision:3,updated_at:''}:null;
+  let row:Row|null=server?{profile:server,revision:3,updated_at:'2026-01-01T00:00:00Z'}:null;
   const read=vi.fn(async()=>row);
   const write=vi.fn(async(p:Save,rev?:number)=>{
     if(rev!==row?.revision)throw new SaveError('충돌');
-    row={profile:p,revision:(rev??0)+1,updated_at:''};
-    return row.revision;
+    row={profile:p,revision:(rev??0)+1,updated_at:'2026-01-02T00:00:00Z'};
+    return row;
   });
   const store=new GameSaves({read,write},async()=>local);
   return {store,read,write};
@@ -34,8 +34,10 @@ it('기기 기록이 없으면 서버를 읽고 이후 변경만 저장한다',a
   const {store,write}=fixture(undefined,profile(9));
   expect(await store.connect()).toBeUndefined();
   expect((await store.progress()).tickets).toBe(9);
+  expect(store.lastSaved).toBe('2026-01-01T00:00:00Z');
   expect(write).not.toHaveBeenCalled();
   await store.progress(profile(8));
+  expect(store.lastSaved).toBe('2026-01-02T00:00:00Z');
   await store.progress(profile(7));
   expect(write).toHaveBeenLastCalledWith(profile(7),4);
 });

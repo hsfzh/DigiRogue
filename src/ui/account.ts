@@ -9,7 +9,7 @@ const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
 
 let client: SupabaseClient | undefined;
 
-export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online:boolean)=>void) {
+export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online:boolean,nickname?:string)=>void) {
   const panel=document.createElement('div');
   panel.className='title-account';
   const button=document.createElement('button');
@@ -54,7 +54,10 @@ export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online
         marker=localStorage;
         if(oauthReturn)marker.removeItem(markerKey(id));
       }catch{marker=undefined;}
-      connect(id?new GameSaves(cloudFor(supabase,id),readGuest,marker,markerKey(id)):new GameSaves(null),!!id);
+      const meta=session?.user.user_metadata;
+      const name=[meta?.full_name,meta?.name,meta?.preferred_username,meta?.nickname,meta?.user_name]
+        .find(v=>typeof v==='string'&&v.trim());
+      connect(id?new GameSaves(cloudFor(supabase,id),readGuest,marker,markerKey(id)):new GameSaves(null),!!id,name?.trim());
     },0);
   });
   signal.addEventListener('abort',()=>subscription.unsubscribe(),{once:true});

@@ -39,9 +39,9 @@ describe('기술별 연출과 우선도', () => {
     }
   });
 
-  it('기본 연습전은 동속이고 동일한 시드의 순서는 재현된다', () => {
+  it('동속인 연습전에서 동일한 시드의 순서는 재현된다', () => {
     const battle = training();
-    expect([battle.player.speed, battle.enemy.speed]).toEqual([11, 11]);
+    battle.player.speed = battle.enemy.speed;
     const first = () => resolveTurn(battle, 52, 129).actions[0]!.side;
     expect(first()).toBe(first());
     const initial = first();
