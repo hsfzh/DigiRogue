@@ -27,6 +27,10 @@ it.each(stories)('%s 전 층의 예고, 실제 출전, 이어하기와 진화 �
     expect(canScan(r)||canEscape(r)).toBe(false);
     for(const id of previous.slice(0,key==='zeroTwo'&&floor>=65?1:2)){
       if(preview.includes(id))continue;
+      if(key==='tamers'&&floor===95&&id==='dukemon'){
+        expect(preview[0]).toBe('dukemon-crimson-mode');
+        continue;
+      }
       const joint=previous.some(other=>species(other).links.some(l=>l.partner===id&&preview.includes(l.id)&&!preview.includes(other)));
       expect(joint||species(id).links.some(l=>preview.includes(l.id)&&(!l.partner||
         previous.includes(l.partner)&&!preview.includes(l.partner)))).toBe(true);
@@ -39,7 +43,12 @@ it('조그레스 시점과 대체 진화가 작품별로 다르다',()=>{
   expect([45,65,85,95].map(f=>rivalTeam(f,planRival(1))[0])).toEqual([
     'paildramon','imperialdramon-dragon-mode','imperialdramon-fighter-mode','imperialdramon-fighter-mode']);
   expect(rivalTeam(95,planRival(2))[0]).toBe('susanoomon');
-  expect(rivalTeam(95,planRival(3))).toEqual(rivalTeam(85,planRival(3)));
+  const tamers=planRival(3);
+  const before=rivalTeam(85,tamers);
+  expect(before[0]).toBe('dukemon');
+  expect(rivalTeam(95,tamers)).toEqual(['dukemon-crimson-mode',...before.slice(1)]);
+  tamers.allies[0]=['megalogrowmon','dukemon-crimson-mode'];
+  expect(new Set(rivalTeam(95,tamers)).size).toBe(6);
   const ghost=planRival(4);
   ghost.allies[0]=['regulusmon','arcturusmon'];
   expect(rivalTeam(95,ghost).slice(0,2)).toEqual(['proximamon','amphimon']);

@@ -36,6 +36,7 @@ const series={
     45:['megalogrowmon','baalmon'],
     65:['dukemon','baalmon'],
     85:['dukemon','beelzebumon'],
+    95:['dukemon-crimson-mode','beelzebumon'],
   },
   ghost:{
     name:'고스트 게임',
@@ -77,6 +78,7 @@ export function planRival(seed:number):RivalPlan{
 function fillPlan(key:RivalSeries,seed:number,previous:Ally[]):RivalPlan{
   const story=series[key];
   const taken=new Set<string>([...story[25],...story[45],...story[65],...story[85],'susanoomon']);
+  if(key==='tamers')taken.add(series.tamers[95][0]);
   let state=seed>>>0;
   function pick<T>(pool:T[]){
     state=(Math.imul(1664525,state)+1013904223)>>>0;
@@ -123,6 +125,12 @@ export function rivalTeam(floor:number,plan:RivalPlan):string[]{
     return [...core,...plan.allies.slice(0,size-core.length).map(pair=>pair[0])];
   }
   if(floor!==85&&floor!==95)return [];
+  if(floor===95&&plan.key==='tamers'){
+    // 이전 저장에 크림슨 모드가 동료로 포함된 경우 예비 동료가 그 자리를 채운다.
+    const core=series.tamers[95];
+    const reserves=plan.allies.map(pair=>pair[1]).filter(id=>id!==core[0]);
+    return [...core,...reserves.slice(0,4)];
+  }
   const ids:string[]=[...team[85]];
   const allies=plan.allies.map(pair=>pair[1]);
   ids.push(...allies.splice(0,6-ids.length));
