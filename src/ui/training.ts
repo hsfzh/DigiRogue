@@ -88,23 +88,6 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       tip.textContent=m.name+'　·　우선도 '+m.priority+'　'+m.description;
     }
   }
-  // 브라우저의 뒤로가기 한 단계만 기술 선택에 사용한다.
-  let moveHistory=false;
-  function releaseHistory(){
-    if(!moveHistory)return;
-    moveHistory=false;
-    if(history.state?.digilogMoves)history.back();
-  }
-  window.addEventListener('popstate',()=>{
-    if(!moveHistory)return;
-    moveHistory=false;
-    if(!main&&!busy){
-      if(live?.blocked()){
-        parent.querySelector('.item-list')?.closest('.station')?.querySelector<HTMLButtonElement>('#cancel')?.click();
-      }
-      if(!live?.blocked())get('#return').click();
-    }
-  },{signal:controller.signal});
   function rootMenu(){
     if(!live)return;
     resetTap();
@@ -129,14 +112,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       tools.className='tower-controls';
       tools.innerHTML='<button id="return">◀ 뒤로</button><button id="explain">C 설명</button>';
       get('.run-info').append(tools);
-      if(matchMedia('(pointer: coarse)').matches&&!matchMedia('(display-mode: standalone)').matches){
-        try{
-          if(!history.state?.digilogMoves)history.pushState({digilogMoves:true},'');
-          moveHistory=true;
-          get('#return').hidden=true;
-        }catch{ /* 방문 기록을 쓸 수 없는 웹뷰에서는 화면 버튼을 유지한다. */ }
-      }
-      get('#return').onclick=()=>{releaseHistory();tools.remove();rootMenu();};
+      get('#return').onclick=()=>{tools.remove();rootMenu();};
       get('#explain').onclick=toggleHelp;
     };
     get('#switch').onclick=()=>live.menu('교체');
@@ -230,7 +206,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     if(help)toggleHelp();
     resetTap();
     if (live) {
-      if (!live.blocked()){releaseHistory();await live.choose(selected);}
+      if (!live.blocked()){await live.choose(selected);}
       return;
     }
     const { next, actions } = resolveTurn(battle, selected);
@@ -311,7 +287,6 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
   render();
   if(live?.run.settings?.repeat&&battle.turn>1&&battle.player.hp)get('#fight').click();
   return () => {
-    releaseHistory();
     controller.abort();
     hud.remove();
     get('aside').remove();

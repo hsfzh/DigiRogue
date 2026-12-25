@@ -7,6 +7,28 @@ function installed(){
     (navigator as Navigator & {standalone?:boolean}).standalone===true;
 }
 
+// 게임 안에서는 같은 주소에 한 단계만 두고, 실제 이동은 현재 화면이 결정한다.
+export function installGameBack(signal:AbortSignal,back:()=>void){
+  if(!installed()&&!mobile())return ()=>{};
+  let active=false;
+  const marked=()=>history.state?.digilogBack===true;
+  function arm(){
+    if(!active||marked())return;
+    try{history.pushState({...history.state,digilogBack:true},'');}
+    catch{/* 방문 기록을 지원하지 않는 환경에서는 화면 버튼을 사용한다. */}
+  }
+  window.addEventListener('popstate',()=>{
+    if(!active||marked())return;
+    back();
+    arm();
+  },{signal});
+  return (inside:boolean)=>{
+    active=inside;
+    if(active)arm();
+    else if(marked())history.back();
+  };
+}
+
 async function landscape(){
   const orientation=screen.orientation as (ScreenOrientation & {lock?:(mode:'landscape')=>Promise<void>})|undefined;
   try{await orientation?.lock?.('landscape');}

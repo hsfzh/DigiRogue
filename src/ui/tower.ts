@@ -20,7 +20,7 @@ import {addStarter,cost,startingCost,starterDraft,starterBudget,endless,rivalTea
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
 import {GameSaves,SaveError,type Conflict} from './cloudSaves';
-import {enterMobileGame,gameUpdate,installDisplay} from './mobile';
+import {enterMobileGame,gameUpdate,installDisplay,installGameBack} from './mobile';
 import { mountAccount } from './account';
 import '../styles/tower.css';
 
@@ -172,9 +172,31 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     rosterObserver?.disconnect();
     rosterObserver=undefined;
   }
+  const trackBack=installGameBack(controller.signal,()=>{
+    if(busy)return;
+    if(!sheet.hidden){
+      const cancel=sheet.querySelector<HTMLButtonElement>('#cancel:enabled');
+      if(cancel){cancel.click();return;}
+      if(sheet.querySelector('#continue')){start();return;}
+      if(sheet.querySelector('#enter')){
+        // 파티의 '다시 선택'은 현재 편성을 삭제하므로 시스템 뒤로가기로 실행하지 않는다.
+        start();
+        return;
+      }
+      const chart=sheet.querySelector<HTMLButtonElement>('.partner-head [aria-pressed=true]');
+      if(chart){chart.click();return;}
+      sheet.querySelector<HTMLButtonElement>('#back:enabled')?.click();
+      return;
+    }
+    const moveBack=parent.querySelector('.move-tip:not([hidden])')?'#explain':'#return';
+    const button=parent.querySelector<HTMLButtonElement>(moveBack);
+    if(button){button.click();return;}
+    if(clearBattle)confirmChoice('시작 화면으로 돌아갈까?<br>이 전투는 처음부터 다시 시작해.','돌아가기',start,close);
+  });
   function show(html:string,kind='screen') {
     stopRoster();
     modal=kind==='dialog';
+    trackBack(kind!=='title'&&connected);
     sheet.className='tower '+kind;
     sheet.hidden=false;
     sheet.innerHTML=html;
