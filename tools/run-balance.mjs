@@ -120,7 +120,7 @@ function run(i,mode,stats){
       const p=b.playerBench[j]
       return Math.max(0,...p.slots.filter(t=>t.pp).map(t=>strength(p,move(t.id))*(previewFactor(b,p,e,move(t.id))??0)))*(p.hp/p.maxHp+.5)*p.level
     }
-    if(!f.hp){takeTurn(save,{switchTo:best(swaps,fit)});continue}
+    if(!f.hp||b.pivot){takeTurn(save,{switchTo:best(swaps,fit)});continue}
     if(b.turn>100){stats.stalls++;return n}
     const scanner=scanners.findLast(k=>amount(r,k))
     if(scanner&&members(b).length<partyLimit&&canScan(r)&&

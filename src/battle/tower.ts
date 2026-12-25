@@ -346,12 +346,12 @@ export function enter(run:Run) {
     foe.hp=foe.maxHp=Math.floor(foe.hp*scale);
     for(const k of ['attack','spAttack','defense','spDefense','speed'] as const)foe.initial[k]=foe[k]=Math.floor(foe[k]*scale);
   }
-  if(!run.rookie&&(boss||rivals.length)&&floor>=20){
+  if(boss||(!run.rookie&&rivals.length&&floor>=20)){
     for(const foe of [enemy,...b.enemyBench]){
-      prepareOpponent(foe);
-      if(!boss&&floor>=45)foe.hp=foe.maxHp=Math.floor(foe.maxHp*(floor>=65?1.45:1.12));
-      const scale=boss?guardianBonus(floor).offense:floor>=65?1.26:floor>=45?1.08:1;
-      if(scale>1)for(const key of ['attack','spAttack','speed'] as const)
+      if(!run.rookie&&floor>=20)prepareOpponent(foe);
+      if(!boss&&floor>=45)foe.hp=foe.maxHp=Math.floor(foe.maxHp*(floor>=65?1.22:1.08));
+      const scale=boss?guardianBonus(floor,run.rookie).offense:floor>=65?1.13:floor>=45?1.05:1;
+      if(scale!==1)for(const key of ['attack','spAttack','speed'] as const)
         foe.initial[key]=foe[key]=Math.floor(foe[key]*scale);
     }
   }
