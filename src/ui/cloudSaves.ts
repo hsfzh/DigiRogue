@@ -1,6 +1,6 @@
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Save} from '../battle/tower';
-import {initialProfile,readGuest,localProgress} from './runStore';
+import {initialProfile,readGuest,localProgress,resetProfile} from './runStore';
 
 export type Row={profile:Save;revision:number;updated_at:string};
 export type Conflict={local:Save;server:Row};
@@ -82,6 +82,12 @@ export class GameSaves {
     const {local,server}=this.conflict;
     this.revision=await this.cloud.write(choice==='local'?local:server.profile,server.revision);
     this.finish();
+  }
+  async reset():Promise<void>{
+    if(!this.ready)throw new SaveError('저장 기록을 먼저 선택해 줘.');
+    if(!this.cloud)return resetProfile();
+    // 서버 행을 유지해 다음 접속 때 비로그인 기록이 자동 업로드되지 않도록 한다.
+    await this.progress(initialProfile());
   }
   async progress(save?:Save):Promise<Save>{
     if(!this.ready)throw new SaveError('저장 기록을 먼저 선택해 줘.');

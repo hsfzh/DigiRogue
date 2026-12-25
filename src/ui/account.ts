@@ -22,7 +22,7 @@ export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online
   const oauthReturn=new URL(location.href).searchParams.has('code');
   const markerKey=(id:string)=>'digirogue.choice.'+id;
   try {
-    client ??=createClient(projectUrl,publishableKey,{auth:{flowType:'pkce'}});
+    client ??=createClient(projectUrl,publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true}});
   } catch {
     status.textContent='로그인 연결 실패 · 기기 저장만 가능';
     setTimeout(()=>connect(new GameSaves(null),false),0);
@@ -36,7 +36,7 @@ export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online
     const id=session?.user.id??null;
     if(current!==undefined){
       if(current!==id){
-        if(current)try{sessionStorage.removeItem(markerKey(current));}catch{}
+        if(current)try{localStorage.removeItem(markerKey(current));}catch{}
         // 계정이 바뀐 뒤에는 열려 있던 파티와 저장 대상이 섞이지 않게 한다.
         location.reload();
       }
@@ -51,7 +51,7 @@ export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online
       if(signal.aborted)return;
       let marker:Storage|undefined;
       if(id)try{
-        marker=sessionStorage;
+        marker=localStorage;
         if(oauthReturn)marker.removeItem(markerKey(id));
       }catch{marker=undefined;}
       connect(id?new GameSaves(cloudFor(supabase,id),readGuest,marker,markerKey(id)):new GameSaves(null),!!id);

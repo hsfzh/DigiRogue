@@ -70,3 +70,22 @@ it('조회 오류를 빈 서버로 간주하지 않는다',async()=>{
   await expect(store.progress(profile(2))).rejects.toThrow();
   expect(write).not.toHaveBeenCalled();
 });
+
+it('서버 초기화는 기기 기록을 남기고 계정만 신규 상태로 되돌린다',async()=>{
+  const guest=profile(7);
+  const {store,write}=fixture(guest,{...profile(49),best:80});
+  await store.connect();
+  await expect(store.reset()).rejects.toThrow(SaveError);
+  await store.select('server');
+  await store.reset();
+  expect(write).toHaveBeenLastCalledWith(initialProfile(),4);
+  expect(await store.progress()).toEqual(initialProfile());
+  expect(guest).toEqual(profile(7));
+});
+it('초기화 확인 중 다른 기기에서 저장하면 초기화를 중단한다',async()=>{
+  const {store,write,read}=fixture(undefined,profile(49));
+  await store.connect();
+  await write(profile(50),3);
+  await expect(store.reset()).rejects.toThrow(SaveError);
+  expect((await read())?.profile.tickets).toBe(50);
+});

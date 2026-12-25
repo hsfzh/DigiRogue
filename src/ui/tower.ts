@@ -18,7 +18,6 @@ import {addStarter,cost,startingCost,endless,rivalTeam,enter, lastFloor, lead, m
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
-import {resetProfile} from './runStore';
 import {GameSaves,SaveError,type Conflict} from './cloudSaves';
 import { mountAccount } from './account';
 import '../styles/tower.css';
@@ -77,7 +76,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const button=sheet.querySelector<HTMLButtonElement>('#start')!;
     button.disabled=!connected;
     const reset=sheet.querySelector<HTMLButtonElement>('#reset')!;
-    reset.hidden=signedIn;
+    reset.textContent=signedIn?'서버 데이터 초기화':'데이터 초기화';
     reset.disabled=!connected;
     one('#reset-status').textContent=connected?(signedIn?'카카오 로그인 · 서버 저장':'비로그인 · 기기 저장'):signedIn?'서버 기록 확인 중':'';
     if(connected)focusMenu();
@@ -207,17 +206,19 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     one('.title-actions').prepend(account);
     titleState();
     on('#reset',()=>{
-      if(signedIn||!connected)return;
+      if(!connected)return;
+      const target=signedIn?'서버':'기기';
+      const warning=signedIn?'이 계정의 게임 기록이 모든 기기에서 초기화돼.<br>비로그인 기록과 로그인 상태는 유지돼.':'이 브라우저의 비로그인 기록만 초기화돼.';
       show(`<div class="box confirm reset-confirm" role="alertdialog" aria-labelledby="reset-title" aria-describedby="reset-info">
-        <h2 id="reset-title">데이터 초기화</h2>
-        <p id="reset-info">이 브라우저의 모든 디지로그 기록이 삭제됩니다.<br>삭제 후 복구할 수 없습니다.</p>
-        <div class="actions"><button id="cancel" autofocus>취소</button><button id="erase" class="go">모두 삭제</button></div></div>`,'dialog');
+        <h2 id="reset-title">${target} 데이터 초기화</h2>
+        <p id="reset-info">${warning}<br>초기화한 기록은 복구할 수 없어.</p>
+        <div class="actions"><button id="cancel" autofocus>취소</button><button id="erase" class="go">${target} 기록 초기화</button></div></div>`,'dialog');
       on('#cancel',start);
       on('#erase',()=>void guard(async()=>{
-        await resetProfile();
+        await storage!.reset();
         selected='agumon';
         start();
-        one('#reset-status').textContent='데이터 초기화 완료';
+        one('#reset-status').textContent=target+' 데이터 초기화 완료';
       }));
     });
     on('#start',()=>void guard(async()=>{
