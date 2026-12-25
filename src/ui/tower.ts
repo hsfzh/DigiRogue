@@ -1,3 +1,4 @@
+import {version} from '../../package.json';
 import {axes,labels} from '../battle/individual';
 import {baseChart,ivChart} from './ivChart';
 import {icons,defaultGear,defaultItem} from '../content/items';
@@ -205,6 +206,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     cleanup();
     filters.fill('');
     clearUnits();
+    const build=/\/index-([\w-]+)\.js$/.exec(new URL(import.meta.url).pathname)?.[1];
     show(`<h1 class="game-logo" aria-label="디지로그">
       <svg viewBox="0 0 72 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
         <path d="M0 1H10V4H3V11H10V14H0Z M12 0H15V16H12Z"/>
@@ -216,6 +218,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <button id="start" class="go" autofocus>시작하기</button>
       <div id="account-summary" hidden><b id="nickname"></b><span id="last-saved"></span></div>
       <div class="title-actions"><button id="reset">데이터 초기화</button></div>
+      <small class="game-version">v${version}${build?' · '+build:''}</small>
       <p id="reset-status" role="status"></p>`,'title');
     one('.title-actions').prepend(account);
     sheet.append(updateButton);
