@@ -33,15 +33,36 @@ export function horizontalShift(width:number,height:number,screenWidth:number,sc
   return 0;
 }
 
+export const screenModes=['자동','왼쪽 여백','오른쪽 여백','보정 끄기'] as const;
+const displayKey='digirogue.displayOffset';
+function readMode(){
+  try{return screenModes.find(mode=>mode===localStorage.getItem(displayKey))??'자동';}
+  catch{return '자동';}
+}
+export let screenMode=readMode();
+export function selectScreenMode(mode:typeof screenMode){
+  screenMode=mode;
+  try{localStorage.setItem(displayKey,mode);}catch{/* 저장 불가 시 현재 창에만 적용 */}
+  window.dispatchEvent(new Event('digirogue-align'));
+}
+
+export function displayShift(mode:typeof screenMode,width:number,height:number,automatic:number){
+  if(width<=height)return 0;
+  // 1229px의 웹 영역 옆에 51px의 시스템 여백이 있는 화면 기준
+  const offset=width*51/(2*1229);
+  return mode==='자동'?automatic:mode==='왼쪽 여백'?-offset:mode==='오른쪽 여백'?offset:0;
+}
+
 function alignDisplay(signal:AbortSignal){
   const root=document.documentElement;
   function align(){
     const full=mobile()&&(installed()||!!document.fullscreenElement);
     const shift=full?horizontalShift(innerWidth,innerHeight,screen.width,screen.height,
       screen.orientation?.angle??window.orientation):0;
-    root.style.setProperty('--screen-shift',shift+'px');
+    root.style.setProperty('--screen-shift',displayShift(screenMode,innerWidth,innerHeight,shift)+'px');
   }
   align();
+  window.addEventListener('digirogue-align',align,{signal});
   window.addEventListener('resize',align,{signal});
   window.addEventListener('pageshow',align,{signal});
   window.visualViewport?.addEventListener('resize',align,{signal});

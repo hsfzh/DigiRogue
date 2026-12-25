@@ -309,3 +309,5 @@
   position:absolute;left:2cqw;top:1.5cqw;background:#163e53;color:#bdf9e9;
   box-shadow:0 0 0 .22cqw #69c8bd;padding:1.2cqw;font-size:1.65cqw;
 }
+
+.align-options {display:flex;align-items:center;justify-content:center;gap:1cqw}
