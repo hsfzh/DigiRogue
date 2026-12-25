@@ -189,6 +189,7 @@
 .offer[data-grade="2"] {color:#75b8ff}
 .offer[data-grade="3"] {color:#d69cff}
 .offer[data-grade="4"] {color:#ffda64}
+.market .divider span {min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;letter-spacing:0}
 .market .divider {text-align:center;letter-spacing:.18cqw;color:#ffe498;font-size:1.65cqw;display:flex;align-items:center;gap:2cqw}
 .divider::before,.divider::after {content:"";flex:1;height:.17cqw;background:#ffea9966}
 .market .actions {padding:0 3cqw}
@@ -257,7 +258,7 @@
 .growth .party-head {gap:1cqw}
 .growth #skip-move {flex-shrink:0}
 @media (orientation:portrait) {
-  .tower :is(.station-body,.bag-grid,.routes,.growth-list,.learn-info,.market-head span) {touch-action:none}
+  .tower :is(.station-body,.bag-grid,.routes,.growth-list,.learn-info,.market-head span,.divider span) {touch-action:none}
 }
 @media (pointer:coarse), (max-height:500px) {
   .tower button,.tower-controls button {min-height:5.8cqw}

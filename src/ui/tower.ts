@@ -1,3 +1,4 @@
+import {rivalOf,rivalName,rivalTeam} from '../battle/rivals';
 import {version} from '../../package.json';
 import {axes,labels} from '../battle/individual';
 import {baseChart,ivChart} from './ivChart';
@@ -15,7 +16,7 @@ import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,i
 import {advance,refresh,escapeBattle} from '../battle/tower';
 import { move, species } from '../content/catalog';
 import { canSwitch, type Action, type Battle } from '../battle/turn';
-import {addStarter,cost,startingCost,starterDraft,starterBudget,endless,rivalTeam,enter, lastFloor, lead, members, recruit, starters, takeTurn,
+import {addStarter,cost,startingCost,starterDraft,starterBudget,endless,enter, lastFloor, lead, members, recruit, starters, takeTurn,
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
@@ -149,7 +150,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   const on=(q:string,fn:()=>void)=>{one(q).onclick=fn;};
   function mobileScroll(tiles:HTMLElement){
     // 세로 기기에서 게임은 시계 방향으로 90도 회전한다.
-    const horizontal=tiles.matches('.market-head span');
+    const horizontal=tiles.matches('.market-head span,.divider span');
     let drag:{x:number;y:number;start:number;axis?:'x'|'y'}|undefined;
     tiles.addEventListener('touchstart',e=>{
       const t=e.touches[0];
@@ -200,7 +201,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     sheet.className='tower '+kind;
     sheet.hidden=false;
     sheet.innerHTML=html;
-    sheet.querySelectorAll<HTMLElement>('.tiles,.station-body,.bag-grid,.growth-list,.learn-info,.market-head span').forEach(mobileScroll);
+    sheet.querySelectorAll<HTMLElement>('.tiles,.station-body,.bag-grid,.growth-list,.learn-info,.market-head span,.divider span').forEach(mobileScroll);
     queueMicrotask(focusMenu);
   }
   function close() { stopRoster(); sheet.hidden=true; sheet.replaceChildren(); modal=false; }
@@ -568,11 +569,11 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const ready=members(r.battle).some(f=>options(r,f).some(o=>!o.reason));
     const end=zone(r.floor)*10;
     const nextBoss=r.guardians?.[end];
-    const rivals=rivalTeam(r.floor+1,r.starter??'');
+    const rivals=rivalTeam(r.floor+1,rivalOf(r));
     const destination=r.floor%10===0?'지역 선택':rivals.length?'라이벌 · '+rivals.map(id=>species(id).name).join(' / ')+' · '+tactic(r.floor+1):rooms[(r.floor+1)%10]?((r.floor+1)%10===9?'안전 거점':'방 선택'):'전투';
     show(`<div class="market-head"><b>${floorLabel(r)}층 승리　+${r.reward}비트</b><span>경험치　${r.summary||'—'}　·　상한 Lv.${r.battle.levelCap}</span><b>${r.bits}비트</b></div>
       <section class="shelf">${shop.map(g=>`<button class="offer">${icon(g.name)}<span>${g.name}</span><em>${m.stock[g.name]?g.price+'비트 · '+m.stock[g.name]+'개':'품절'}</em></button>`).join('')}</section>
-      <div class="divider">${nextBoss&&r.floor<end?end+10*(r.loop??0)+'층 '+species(nextBoss).name+'　·　':''}무료 보상 선택 · ${floorLabel(r)+1}층 ${destination}</div>
+      <div class="divider"><span>${nextBoss&&r.floor<end?end+10*(r.loop??0)+'층 '+species(nextBoss).name+'　·　':''}무료 보상 선택 · ${floorLabel(r)+1}층 ${destination}</span></div>
       <section class="shelf free">${m.cards.map(c=>`<button class="offer" data-grade="${c.rank}">${icon(c.name)}<span>${c.name==='비트'?c.qty+'비트':c.name+(c.qty>1?' ×'+c.qty:'')}</span><small>${grade[c.rank]}</small></button>`).join('')}</section>
       <div class="actions"><button id="roll" ${r.bits<price?'disabled':''}>재추첨　${price}비트</button>
       <button id="ev" class="${ready?'ready':''}">진화 · 기술${ready?' !':''}</button><button id="bag">도구 관리</button><button id="check">파티 확인</button>${eggButton()}</div>
@@ -813,7 +814,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     draft.clear();
     const r=save.run!;
     show(`<header><button id="back">◀ 다시 선택</button><h1>파티 ${startingCost(save)}/${starterBudget}</h1><button id="challenge" ${members(r.battle).some(f=>species(f.speciesId).stage)?'disabled':''}>${r.rookie?'성장기 도전 · 진화 제한':'일반 도전'} ↔</button><span>${r.bits}비트</span></header>
-      <div class="party box"><div class="party-head"><b>8층 라이벌　|　10층 ${species(r.guardians![10]!).name}</b><span>파티 ${members(r.battle).length} / ${partyLimit}</span></div>
+      <div class="party box"><div class="party-head"><b>8층 라이벌 · ${rivalName(rivalOf(r))}　|　10층 ${species(r.guardians![10]!).name}</b><span>파티 ${members(r.battle).length} / ${partyLimit}</span></div>
       ${cards('정비')}
       <div class="actions"><button id="add" ${members(r.battle).length>=partyLimit?'disabled':''}>+ 파트너</button>
       <button id="setup">편성 · 기술</button>

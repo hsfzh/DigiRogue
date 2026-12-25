@@ -1,7 +1,8 @@
+import {rivalFloors,rivalOf,rivalTeam} from '../src/battle/rivals';
 import {describe,it,expect} from 'vitest';
 import data from '../data/game.json';
 import {species} from '../src/content/catalog';
-import {addStarter,begin,canEscape,canScan,cost,endless,enter,members,prepare,rivalFloors,rivalTeam,starterDraft,startingCost,takeTurn,type Save} from '../src/battle/tower';
+import {addStarter,begin,canEscape,canScan,cost,endless,enter,members,prepare,starterDraft,startingCost,takeTurn,type Save} from '../src/battle/tower';
 import {descriptions,synergy,traitFor} from '../src/battle/traits';
 import {resolveTurn} from '../src/battle/turn';
 import {callPartner,evolve,options,partners,setMove} from '../src/battle/evolution';
@@ -78,8 +79,8 @@ describe('도전과 수집',()=>{
   it('라이벌 인원, 경로 및 스캔·도망 차단',()=>{
     for(const floor of rivalFloors){
       const r=start();r.phase='선택';r.floor=floor;enter(r);
-      const list=rivalTeam(floor,'agumon');
-      expect(list.length).toBe(floor<45?2:floor<85?3:4);
+      const list=rivalTeam(floor,rivalOf(r));
+      expect(list.length).toBe(floor<45?2:floor<65?3:floor<85?4:6);
       expect([r.battle.enemy,...r.battle.enemyBench].map(f=>f.speciesId)).toEqual(list);
       expect(canScan(r)||canEscape(r)).toBe(false);
     }

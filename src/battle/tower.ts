@@ -1,3 +1,4 @@
+import {planRival,rivalFloors,rivalOf,rivalTeam,type RivalPlan} from './rivals';
 import {guardianBonus,phaseLimits} from './guardian';
 import {firstAgumon,recordScan} from './individual';
 import type {Stats} from '../content/catalog';
@@ -38,6 +39,7 @@ export interface Run {
   rookie?:boolean;
   loop?:number;
   rival?:string[];
+  rivalPlan?:RivalPlan;
   phaseNumber?:number;
   recruitedAt?:number;
   research?:Record<string,number>;
@@ -151,7 +153,7 @@ export function begin(id:string,unlocked:string[],seed:number,latent=false,regis
   battle.player.latent=latent;
   battle.player.trait=traitFor(id,latent);
   battle.levelCap=12;
-  return {battle,starter:id,schedule:roll(battle)<.5,guardians:{10:guardian(10,()=>roll(battle))},phase:'준비',floor:1,bits:100,scans:3,failures:0,patches:2,cores:1,chips:0,
+  return {battle,starter:id,rivalPlan:planRival(seed),schedule:roll(battle)<.5,guardians:{10:guardian(10,()=>roll(battle))},phase:'준비',floor:1,bits:100,scans:3,failures:0,patches:2,cores:1,chips:0,
     active:[],reward:0,scanned:false};
 }
 
@@ -199,25 +201,11 @@ export function addStarter(save:Save,id:string,latent=false,seed=1){
     if(t&&!bank.some(x=>x.id===t.id))bank.push({id:t.id,pp:move(t.id).pp});
   }
 }
-export const rivalFloors=[8,25,45,65,85,95];
+
 export function tactic(floor:number){
   if(rivalFloors.includes(floor))return floor<45?'광각렌즈':floor<85?'반격장갑':'급소렌즈';
   if(floor%10||floor<30)return;
   return ['가시갑옷','방진망토','방탄조끼','연격밴드'][(floor/10-3)%4];
-}
-export function rivalTeam(floor:number,starter:string){
-  if(!rivalFloors.includes(floor))return [];
-  const roots=['gabumon','guilmon','renamon','terriermon','agumon'].filter(id=>id!==starter);
-  return roots.slice(0,floor<45?2:floor<85?3:4).map((root,i)=>{
-    let id=root;
-    const stage=floor<25?0:floor<45?1:floor<65?2:i&&floor<85?2:3;
-    while(species(id).stage<stage){
-      const link=species(id).links.find(l=>!l.partner&&!species(l.id).boss&&species(l.id).stage===species(id).stage+1);
-      if(!link)break;
-      id=link.id;
-    }
-    return id;
-  });
 }
 export function endless(run:Run){
   if(run.phase!=='클리어')throw new Error('클리어 필요');
@@ -313,7 +301,8 @@ export function enter(run:Run) {
     history=[pool[Math.floor(roll(b,pool.length))]!.id];
   } else if(boss)history=[run.guardians[end]!];
   else history=wild(floor,random,run.elite,run.region);
-  const rivals=rivalTeam(floor,run.starter??'');
+  run.rivalPlan??=rivalOf(run);
+  const rivals=rivalTeam(floor,run.rivalPlan);
   run.rival=rivals.length?rivals:undefined;
   run.phaseNumber=1;
   b.enemyBench=[];
@@ -324,7 +313,7 @@ export function enter(run:Run) {
   if(rivals.length){
     history=[rivals[0]!];
     b.enemyBench=rivals.slice(1).map((id,i)=>{
-      const unit=create(b,id,Math.max(2,Math.floor(level*rivalScale)),10000+instance*4+i);
+      const unit=create(b,id,Math.max(2,Math.floor(level*rivalScale)),10000+instance*6+i);
       unit.trait=traitFor(id);
       return unit;
     });

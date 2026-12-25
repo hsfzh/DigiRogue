@@ -37,7 +37,7 @@ describe('100층 타워',()=>{
       const b=r.battle,g=b.enemy;
       expect(b.levelCap).toBe(cap(floor));
       expect(g.boss).toBe(floor%10===0);
-      expect(species(g.speciesId).stage).toBeLessThan(4);
+      if(!r.rival)expect(species(g.speciesId).stage).toBeLessThan(4);
       if(g.boss){
         bosses++;
         expect(g.speciesId).toBe(r.guardians![floor]);
@@ -55,7 +55,7 @@ describe('100층 타워',()=>{
         if(floor===100)expect(g).toMatchObject({speciesId:'armagemon',level:100});
       }
       // 전투 난이도와 분리해 매 층 승리 및 정산 경로를 검증한다.
-      b.player.slots=[{id:129,pp:5}];g.type='노말';g.hp=1;g.slots=[{id:150,pp:1}];
+      b.player.slots=[{id:129,pp:move(129).pp}];g.type='노말';g.hp=1;g.slots=[{id:150,pp:1}];
       const before=r.chips;
       takeTurn(save,129);
       for(let n=1;n<(r.rival?.length??1);n++){
