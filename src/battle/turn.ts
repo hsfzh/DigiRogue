@@ -90,8 +90,14 @@ function allowed(a:Fighter,id:number,s?:Battle) {
   return true;
 }
 
+// 반동 턴은 공격 판정 없이 blocked에서 종료한다. 150은 비공격 행동의 기본값이다.
+export function fixedAction(actor:Fighter){
+  return actor.effects.recharge ? 150 : actor.charge || actor.forced;
+}
+
 export function choices(actor:Fighter,s?:Battle) {
-  if (actor.charge || actor.forced) return [actor.charge || actor.forced];
+  const fixed=fixedAction(actor);
+  if(fixed)return [fixed];
   const ids=actor.slots.filter(t=>t.id!==165 && t.pp>0 && allowed(actor,t.id,s)).map(t=>t.id);
   return ids.length ? ids : [165];
 }

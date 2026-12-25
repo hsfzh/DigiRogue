@@ -149,7 +149,7 @@ export class BootScene extends Phaser.Scene {
           if(this.textures.exists(key)||!this.textures.exists(source))continue;
           const image=this.textures.get(source).getSourceImage();
           if(image instanceof HTMLImageElement||image instanceof HTMLCanvasElement){
-            this.textures.addCanvas(key,rareFrame(image))?.setFilter(Phaser.Textures.FilterMode.NEAREST);
+            this.textures.addCanvas(key,rareFrame(image,f.speciesId))?.setFilter(Phaser.Textures.FilterMode.NEAREST);
             frames.add(key);
           }
         }

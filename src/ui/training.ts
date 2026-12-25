@@ -1,7 +1,7 @@
 import {regions} from '../battle/encounters';
 import { canEscape, canScan, type Run, type Input } from '../battle/tower';
 import { type Fighter } from '../battle/rules';
-import { choices, resolveTurn, training, type Action } from '../battle/turn';
+import { choices, fixedAction, resolveTurn, training, type Action } from '../battle/turn';
 import { move } from '../content/catalog';
 import { customBattle } from './battleSetup';
 import { names, stages } from '../battle/stages';
@@ -106,7 +106,16 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       if(!b.disabled)b.onfocus=b.onpointerenter=mark;
       if(!i)mark();
     });
+    const fixed=fixedAction(battle.player);
+    if(fixed)details.textContent=battle.player.effects.recharge?'반동으로 한 턴 휴식':move(fixed).name+' 계속';
     get('#fight').onclick=()=>{
+      if(fixed){
+        if(!battle.pivot&&battle.player.hp&&!live.blocked()){
+          selected=fixed;
+          void commit();
+        }
+        return;
+      }
       main=false;aside.classList.remove('main-menu');get('#factor').hidden=false;render();
       const tools=document.createElement('div');
       tools.className='tower-controls';
@@ -285,7 +294,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     }
   }, { signal: controller.signal });
   render();
-  if(live?.run.settings?.repeat&&!battle.pivot&&battle.turn>1&&battle.player.hp)get('#fight').click();
+  if(live?.run.settings?.repeat&&!fixedAction(battle.player)&&!battle.pivot&&battle.turn>1&&battle.player.hp)get('#fight').click();
   return () => {
     controller.abort();
     hud.remove();

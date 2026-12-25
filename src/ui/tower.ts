@@ -1,5 +1,6 @@
 import {rareFrame} from '../content/rarePalette';
 import {rivalOf,rivalName,rivalTeam} from '../battle/rivals';
+import patchNotes from '../../패치노트.txt?raw';
 import {version} from '../../package.json';
 import {axes,labels} from '../battle/individual';
 import {baseChart,ivChart} from './ivChart';
@@ -48,7 +49,7 @@ function icon(k:string){
 
 function art(id:string, locked=false,rare=false) {
   const url=spriteUrl(id,locked?'secret':'idle_01');
-  return '<img '+(rare&&!locked?'data-rare ':'')+'loading="lazy" alt="" draggable="false" src="'+url+'">';
+  return '<img '+(rare&&!locked?'data-rare="'+id+'" ':'')+'loading="lazy" alt="" draggable="false" src="'+url+'">';
 }
 
 function card(f:Fighter,index:number,caption:string,disabled=false) {
@@ -69,8 +70,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   sheet.addEventListener('load',event=>{
     const img=event.target;
     if(!(img instanceof HTMLImageElement)||!img.hasAttribute('data-rare'))return;
+    const id=img.dataset.rare!;
     img.removeAttribute('data-rare');
-    img.src=rareFrame(img).toDataURL();
+    img.src=rareFrame(img,id).toDataURL();
   },{capture:true,signal:controller.signal});
   installDisplay(controller.signal);
   const updateButton=gameUpdate(controller.signal);
@@ -251,11 +253,33 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <button id="start" class="go" autofocus>시작하기</button>
       <div id="account-summary" hidden><b id="nickname"></b><span id="last-saved"></span></div>
       <div class="title-actions"><button id="reset">데이터 초기화</button></div>
-      <small class="game-version">${version}</small>
+      <button class="game-version" aria-label="${version} 패치 노트" title="패치 노트">${version}</button>
       <p id="reset-status" role="status"></p>`,'title');
     one('.title-actions').prepend(account);
     sheet.append(updateButton);
     titleState();
+    on('.game-version',()=>{
+      panelList('패치 노트','',start);
+      const body=one('.station-body');
+      body.tabIndex=0;
+      for(const entry of patchNotes.split(/^\[/m).slice(1)){
+        const [heading,...lines]=entry.trim().split(/\r?\n/);
+        const section=document.createElement('section');
+        section.className='release';
+        const title=document.createElement('h3');
+        title.textContent=heading!.replace(']','')+(body.childElementCount?'':' · 최신');
+        const list=document.createElement('ul');
+        for(const line of lines){
+          if(!line.trim())continue;
+          const item=document.createElement('li');
+          item.textContent=line.replace(/^- /,'');
+          list.append(item);
+        }
+        section.append(title,list);
+        body.append(section);
+      }
+      body.focus();
+    });
     on('#reset',()=>{
       if(!connected)return;
       const target=signedIn?'서버':'기기';
