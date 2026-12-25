@@ -72,7 +72,9 @@ export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online
         status.textContent='카카오 로그인으로 이동 중';
         const redirectTo=new URL(import.meta.env.BASE_URL,location.href).href;
         const {data,error}=await auth.signInWithOAuth({
-          provider:'kakao',options:{redirectTo,skipBrowserRedirect:true},
+          provider:'kakao',
+          // scopes는 기본값에 추가된다. 카카오에 보낼 scope를 지정해 이메일 요청을 제외한다.
+          options:{redirectTo,skipBrowserRedirect:true,queryParams:{scope:'profile_nickname'}},
         });
         if(error||!data.url)throw error??new Error('카카오 로그인 주소 없음');
         location.assign(data.url);
