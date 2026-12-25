@@ -20,7 +20,7 @@ function setup(id='agumon',level=5) {
 describe('100층 타워',()=>{
   it('수호자 단계와 후보 수를 확인하고 이전 저장에서 잘못된 예고만 교체한다',()=>{
     const stages=[0,1,1,2,2,3,3,3,4,3];
-    const sizes=[39,152,152,199,199,163,163,163,9,1];
+    const sizes=[39,152,152,199,199,159,159,159,13,1];
     stages.forEach((stage,i)=>{
       const floor=(i+1)*10;
       const pool=new Set(Array.from({length:500},(_,n)=>guardian(floor,()=>n/500)));

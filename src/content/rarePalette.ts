@@ -17,9 +17,12 @@ export function applyPalette(rgba:Uint8ClampedArray,id:string){
     const key=r<<16|g<<8|b;
     let result=cache.get(key);
     if(result===undefined){
+      // 워그레이몬은 노란 갑옷만 재배색하고 금속과 피부는 원본을 유지한다.
+      if(id==='wargreymon'&&delta<=16)continue;
       let tone=metal!;
       if(delta>16){
         const hue=(360+60*(hi===r?(g-b)/delta:hi===g?2+(b-r)/delta:4+(r-g)/delta))%360;
+        if(id==='wargreymon'&&(hue<42||hue>66))continue;
         let nearest=Infinity;
         for(const candidate of tones){
           const distance=Math.abs((candidate.angle-hue+540)%360-180);

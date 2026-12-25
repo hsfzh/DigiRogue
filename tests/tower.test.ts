@@ -14,8 +14,18 @@ function fresh(seed=1) {
 }
 
 describe('시작과 편성',()=>{
-  it('초궁극체 제외 586종에 잠금 이미지가 있고 각각 출발 시 공격 가능한 다른 계열과 조우한다',()=>{
-    expect(starters).toHaveLength(586);
+  it.each([
+    ['blackwargreymon','metalgarurumon-black','omegamon-zwart'],
+    ['kaisergreymon','magnagarurumon','susanoomon'],
+    ['bryweludramon','durandamon','ragnalordmon'],
+    ['imperialdramon-fighter-mode','omegamon','imperialdramon-paladin-mode']
+  ])('%s 조그레스 결과는 초궁극체이며 시작할 수 없다',(base,partner,id)=>{
+    expect(species(base).links).toContainEqual({id,partner});
+    expect(species(id)).toMatchObject({stage:4,starter:false});
+    expect(()=>begin(id,[id],1)).toThrow();
+  });
+  it('초궁극체 제외 582종에 잠금 이미지가 있고 각각 출발 시 공격 가능한 다른 계열과 조우한다',()=>{
+    expect(starters).toHaveLength(582);
     for (const row of starters) {
       expect(existsSync('assets/digimon/'+row.id+'/secret.png')).toBe(true);
       const r=begin(row.id,[row.id],13);

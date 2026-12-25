@@ -22,3 +22,12 @@ it('외곽선과 투명도, 하이라이트와 그림자의 순서를 유지한�
   applyPalette(other,'guilmon');
   expect(other).not.toEqual(pixels);
 });
+
+it('워그레이몬은 노란 갑옷만 바꾸고 금속, 주황색 피부, 빨간 무늬는 유지한다',()=>{
+  const pixels=new Uint8ClampedArray([250,233,0,255,130,132,129,255,248,163,20,255,255,26,0,255]);
+  const original=pixels.slice();
+  applyPalette(pixels,'wargreymon');
+  expect(pixels[0]).toBeGreaterThan(pixels[1]!);
+  expect(pixels[1]).toBeLessThan(120);
+  expect(pixels.slice(3)).toEqual(original.slice(3));
+});

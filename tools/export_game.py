@@ -109,7 +109,9 @@ def export():
 
     sections = read("docs/digilog-route-analysis.md").split('<a id="stage-')[1:]
     stages = {key: int(section[0]) for section in sections for key in routes if f"`{key}`" in section}
-    stages["omegamon"] = 4  # 기획서 6.2의 별도 지정 초궁극체
+    # 원본 카드의 단계와 별개로 게임에서만 지정한 초궁극체
+    for key in ("omegamon", "omegamon-zwart", "susanoomon", "ragnalordmon", "imperialdramon-paladin-mode"):
+        stages[key] = 4
     species = []
     for key, row in routes.items():
         entry = source[key]
