@@ -1,7 +1,15 @@
 # 기획서, 개발용 문서와 로컬 미리보기
 *.md
-/previews/
+/previews/*
 /archive/
+
+# 데이터 검증 및 게임 데이터 생성에 필요한 원본
+!/docs/digilog-route-analysis.md
+!/docs/디지로그_종별_데이터.md
+!/docs/디지로그_기획서.md
+!/docs/디지로그_기술명_대응표.md
+!/docs/디지로그_기술_효과.md
+!/previews/디지로그_종별_기술_습득표.html
 
 # 애셋의 출처 및 라이선스 문서는 보존
 !LICENSE*.md
