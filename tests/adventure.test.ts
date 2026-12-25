@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import data from '../data/game.json';
 import {species} from '../src/content/catalog';
-import {addStarter,begin,canEscape,canScan,cost,endless,enter,members,prepare,rivalFloors,rivalTeam,startingCost,takeTurn,type Save} from '../src/battle/tower';
+import {addStarter,begin,canEscape,canScan,cost,endless,enter,members,prepare,rivalFloors,rivalTeam,starterDraft,startingCost,takeTurn,type Save} from '../src/battle/tower';
 import {descriptions,synergy,traitFor} from '../src/battle/traits';
 import {resolveTurn} from '../src/battle/turn';
 import {callPartner,evolve,options,partners,setMove} from '../src/battle/evolution';
@@ -10,6 +10,24 @@ import {learnedMoves,rebuild} from '../src/battle/loot';
 
 const start=()=>begin('agumon',['agumon'],123);
 describe('도전과 수집',()=>{
+  it('파트너 선택은 확정 전까지 저장에 영향을 주지 않고 해제하면 코스트를 돌려준다',()=>{
+    const unlocked=['agumon','gaomon','gazimon','gammamon','gumdramon','gizamon'];
+    const s:Save={version:1,unlocked};
+    const draft=new Map(unlocked.slice(0,5).map(id=>[id,false]));
+    const full=starterDraft(s,draft);
+    expect(full.used).toBe(10);
+    expect(full.remaining).toBe(0);
+    expect(full.blocked('gizamon')).toBe('코스트 부족');
+    expect(full.blocked('agumon')).toBe('');
+    expect(s.run).toBeUndefined();
+    draft.delete('agumon');
+    expect(starterDraft(s,draft).blocked('gizamon')).toBe('');
+    for(const [id,latent] of draft)addStarter(s,id,latent);
+    const more=starterDraft(s,new Map());
+    expect(more.remaining).toBe(2);
+    expect(more.blocked('gaomon')).toBe('편성 중');
+    expect(more.blocked('palmon')).toBe('잠김');
+  });
   it('6인 편성은 서로 다른 개체와 비용을 유지한다',()=>{
     const unlocked=['agumon','gabumon','guilmon','renamon','tentomon','patamon','palmon'];
     const s:Save={version:1,unlocked,research:Object.fromEntries(unlocked.map(id=>[id,6]))};
@@ -17,6 +35,7 @@ describe('도전과 수집',()=>{
     expect(()=>addStarter(s,'agumon')).toThrow();
     for(const id of unlocked.slice(1,6))addStarter(s,id);
     expect(startingCost(s)).toBe(6);
+    expect(starterDraft(s,new Map()).blocked('palmon')).toBe('인원 초과');
     const party=members(s.run!.battle);
     expect(new Set(party.map(f=>f.instance)).size).toBe(6);
     expect(party.every(f=>f.level===5)).toBe(true);

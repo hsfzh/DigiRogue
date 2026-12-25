@@ -163,11 +163,27 @@ export function cost(save:Save,id:string){
 export function startingCost(save:Save){
   return save.run?members(save.run.battle).reduce((n,f)=>n+cost(save,f.speciesId),0):0;
 }
+export const starterBudget=10;
+export function starterDraft(save:Save,draft:ReadonlyMap<string,boolean>){
+  const current=save.run?members(save.run.battle).map(f=>f.speciesId):[];
+  const ids=[...current,...draft.keys()];
+  const used=ids.reduce((sum,id)=>sum+cost(save,id),0);
+  const remaining=starterBudget-used;
+  function blocked(id:string){
+    if(current.includes(id))return '편성 중';
+    if(draft.has(id))return '';
+    if(!save.unlocked.includes(id)||!species(id).starter)return '잠김';
+    if(save.run?.rookie&&species(id).stage)return '성장기 전용';
+    if(ids.length>=partyLimit)return '인원 초과';
+    return cost(save,id)>remaining?'코스트 부족':'';
+  }
+  return {ids,used,remaining,blocked};
+}
 export function addStarter(save:Save,id:string,latent=false,seed=1){
   const r=save.run,group=r?members(r.battle):[];
   const n=save.research?.[id]??0;
   if((r&&r.phase!=='준비')||!save.unlocked.includes(id)||!species(id).starter||group.length>=partyLimit||
-    group.some(f=>f.speciesId===id)||startingCost(save)+cost(save,id)>10||latent&&n<3&&!save.rareScans?.includes(id)||r?.rookie&&species(id).stage)throw new Error('편성 불가');
+    group.some(f=>f.speciesId===id)||startingCost(save)+cost(save,id)>starterBudget||latent&&n<3&&!save.rareScans?.includes(id)||r?.rookie&&species(id).stage)throw new Error('편성 불가');
   const iv=save.starterIV?.[id];
   const run=save.run??=begin(id,save.unlocked,seed,latent,iv);
   run.settings=save.settings;

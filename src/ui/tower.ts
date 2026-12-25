@@ -15,7 +15,7 @@ import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,i
 import {advance,refresh,escapeBattle} from '../battle/tower';
 import { move, species } from '../content/catalog';
 import { canSwitch, type Action, type Battle } from '../battle/turn';
-import {addStarter,cost,startingCost,endless,rivalTeam,enter, lastFloor, lead, members, recruit, starters, takeTurn,
+import {addStarter,cost,startingCost,starterDraft,starterBudget,endless,rivalTeam,enter, lastFloor, lead, members, recruit, starters, takeTurn,
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
@@ -144,6 +144,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   let busy=false;
   let modal=false;
   let selected='agumon';
+  const draft=new Map<string,boolean>();
   const one=(q:string)=>sheet.querySelector<HTMLElement>(q)!;
   const on=(q:string,fn:()=>void)=>{one(q).onclick=fn;};
   function mobileScroll(tiles:HTMLElement){
@@ -203,6 +204,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   }
   const floorLabel=(r:NonNullable<Save['run']>)=>r.floor+10*(r.loop??0);
   function start() {
+    draft.clear();
     cleanup();
     filters.fill('');
     clearUnits();
@@ -388,11 +390,11 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const controls=fields.map(([label,options],i)=>
       `<label>${label}<select aria-label="${label}"><option value="">전부</option>${options.map(value=>
         `<option ${filters[i]===value?'selected':''}>${value}</option>`).join('')}</select></label>`).join('');
-    show(`<header class="partner-head"><button id="back">◀ 뒤로</button><h1>파트너 ${startingCost(save)}/10</h1><button id="dex">도감</button><button id="prefs">설정</button><button id="iv" aria-pressed="false" aria-controls="partner-info">C 개체값</button><button id="base-stats" aria-pressed="false" aria-controls="partner-info">V 종족값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
+    show(`<header class="partner-head"><button id="back">◀ 뒤로</button><h1><span id="budget" aria-live="polite"></span></h1><button id="dex">도감</button><button id="prefs">설정</button><button id="iv" aria-pressed="false" aria-controls="partner-info">C 개체값</button><button id="base-stats" aria-pressed="false" aria-controls="partner-info">V 종족값</button>${eggButton()}<span>해금 ${list.filter(f=>unlocked.has(f.id)).length} / ${list.length}</span></header>
       <div class="pick-wrap"><div class="roster box"><div class="partner-filters">${controls}</div><div class="tiles" tabindex="0" role="region" aria-label="시작 파트너 목록">${list.map(f=>{
         const locked=!unlocked.has(f.id);
-        return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-pressed="${f.id===selected}" ${locked?'disabled':''}></button>`;
-      }).join('')}</div></div><div id="partner-info" class="bio box"></div></div>`);
+        return `<button data-id="${f.id}" aria-label="${locked ? '잠김':f.name}" aria-current="${f.id===selected}" ${locked?'disabled':''}></button>`;
+      }).join('')}</div><div class="draft-row"><div id="draft-slots"></div><button id="confirm-party" class="go"></button></div></div><div id="partner-info" class="bio box"></div></div>`);
     on('#back',save.run?party:start);
     on('#prefs',()=>settings(pick));
     on('#dex',dex);
@@ -424,24 +426,63 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       }
     },{root:tiles,rootMargin:'40% 40%'});
     for(const tile of Array.from(tiles.children))rosterObserver.observe(tile);
-    tiles.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>b.onclick=()=>{
-      if(selected===b.dataset.id)return;
-      one('.tiles [aria-pressed=true]').setAttribute('aria-pressed','false');
-      selected=b.dataset.id!;
-      b.setAttribute('aria-pressed','true');
-      details();
+    tiles.querySelectorAll<HTMLButtonElement>('[data-id]:enabled').forEach(b=>{
+      b.onfocus=()=>previewPartner(b);
+      b.onclick=()=>{previewPartner(b);one('#pick').click();};
     });
+    on('#confirm-party',()=> {
+      if(!draft.size)return;
+      const choices=[...draft];
+      void update(next=>{
+        const seed=crypto.getRandomValues(new Uint32Array(1))[0]!;
+        for(const [id,latent] of choices)addStarter(next,id,latent,seed);
+      });
+    });
+    refreshDraft();
     if(!available)return;
     details();
-    one('.tiles [aria-pressed=true]').scrollIntoView({block:'nearest'});
+    one('.tiles [aria-current=true]').scrollIntoView({block:'nearest'});
   }
 
-  function details(latent=false) {
+  function previewPartner(button:HTMLButtonElement){
+    if(selected===button.dataset.id)return;
+    one('.tiles [aria-current=true]').setAttribute('aria-current','false');
+    selected=button.dataset.id!;
+    button.setAttribute('aria-current','true');
+    details();
+  }
+
+  function refreshDraft(){
+    const {ids,used,remaining,blocked}=starterDraft(save,draft);
+    one('#budget').innerHTML=`코스트 ${used}/${starterBudget}<small>남은 코스트 ${remaining}</small>`;
+    const confirm=one('#confirm-party') as HTMLButtonElement;
+    confirm.disabled=!draft.size;
+    confirm.textContent=`편성 완료 ${ids.length}/${partyLimit}`;
+    one('#draft-slots').innerHTML=Array.from({length:partyLimit},(_,i)=>{
+      const id=ids[i];
+      if(!id)return '<span></span>';
+      const removable=draft.has(id);
+      return `<button data-remove="${id}" aria-label="${species(id).name} ${removable?'선택 해제':'편성 중'}" ${removable?'':'disabled'}>${art(id)}${removable?'<b>×</b>':''}</button>`;
+    }).join('');
+    sheet.querySelectorAll<HTMLButtonElement>('[data-remove]:enabled').forEach(button=>button.onclick=()=>{
+      draft.delete(button.dataset.remove!);
+      refreshDraft();
+      if(one('#pick'))details();
+    });
+    sheet.querySelectorAll<HTMLButtonElement>('.tiles button:enabled').forEach(button=>{
+      const id=button.dataset.id!;
+      button.dataset.cost=String(cost(save,id));
+      button.setAttribute('aria-pressed',String(ids.includes(id)));
+      button.setAttribute('aria-disabled',String(!!blocked(id)));
+      button.setAttribute('aria-label',`${species(id).name} · 코스트 ${cost(save,id)} ${blocked(id)}`);
+    });
+  }
+
+  function details(latent=draft.get(selected)??false) {
     const row=species(selected);
-    const group=save.run?members(save.run.battle):[];
     const price=cost(save,selected);
-    const disabled=group.some(f=>f.speciesId===selected)?'편성 중':startingCost(save)+price>10?'비용 부족':save.run?.rookie&&row.stage?'성장기 전용':'';
-    const pickText=(disabled||'파트너 선택')+' · '+price+(save.badges?.includes(selected)?' ★ 회복열매':'');
+    const disabled=starterDraft(save,draft).blocked(selected);
+    const pickText=(disabled||(draft.has(selected)?'선택 해제':'파트너 추가'))+' · '+price+(save.badges?.includes(selected)?' ★ 회복열매':'');
     const trait=traitFor(selected,latent);
     const unlocked=points(save,selected)>=researchCost||save.rareScans?.includes(selected);
     const moves=row.learn.filter(m=>m.level<=5).slice(-4).map(m=>move(m.id));
@@ -474,13 +515,17 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       mobileScroll(routes);
       on('#trait',()=>{
         const offset=routes.scrollTop;
+        if(draft.has(selected))draft.set(selected,!latent);
         details(!latent);
         one('.routes').scrollTop=offset;
       });
     }
-    on('#pick',()=>void update(next=>{
-      addStarter(next,selected,latent,crypto.getRandomValues(new Uint32Array(1))[0]!);
-    }));
+    on('#pick',()=>{
+      if(disabled)return;
+      if(!draft.delete(selected))draft.set(selected,latent);
+      refreshDraft();
+      details(latent);
+    });
   }
 
   function cards(mode:'교체'|'정비'|'영입') {
@@ -743,8 +788,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   }
 
   function party() {
+    draft.clear();
     const r=save.run!;
-    show(`<header><button id="back">◀ 다시 선택</button><h1>파티 ${startingCost(save)}/10</h1><button id="challenge" ${members(r.battle).some(f=>species(f.speciesId).stage)?'disabled':''}>${r.rookie?'성장기 도전 · 진화 제한':'일반 도전'} ↔</button><span>${r.bits}비트</span></header>
+    show(`<header><button id="back">◀ 다시 선택</button><h1>파티 ${startingCost(save)}/${starterBudget}</h1><button id="challenge" ${members(r.battle).some(f=>species(f.speciesId).stage)?'disabled':''}>${r.rookie?'성장기 도전 · 진화 제한':'일반 도전'} ↔</button><span>${r.bits}비트</span></header>
       <div class="party box"><div class="party-head"><b>8층 라이벌　|　10층 ${species(r.guardians![10]!).name}</b><span>파티 ${members(r.battle).length} / ${partyLimit}</span></div>
       ${cards('정비')}
       <div class="actions"><button id="add" ${members(r.battle).length>=partyLimit?'disabled':''}>+ 파트너</button>
@@ -754,7 +800,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     on('#back',()=>void update(next=>{delete next.run;},pick));
     on('#challenge',()=>void update(next=>{next.run!.rookie=!r.rookie;}));
     on('#add',()=>{
-      selected=save.unlocked.find(id=>species(id).starter&&!members(r.battle).some(f=>f.speciesId===id)&&cost(save,id)+startingCost(save)<=10&&(!r.rookie||!species(id).stage))??selected;
+      selected=save.unlocked.find(id=>species(id).starter&&!members(r.battle).some(f=>f.speciesId===id)&&cost(save,id)+startingCost(save)<=starterBudget&&(!r.rookie||!species(id).stage))??selected;
       pick();
     });
     slots(i=>void update(next=>lead(next.run!,i-1)));
@@ -1088,7 +1134,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         :e.key==='ArrowUp'?index-cols:index+(e.key==='ArrowLeft'?-1:1);
       const target=buttons[next]??buttons[index];
       if(target){
-        target.click();
+        previewPartner(target);
         target.focus({preventScroll:true});
         target.scrollIntoView({block:'nearest',inline:'nearest'});
       }
