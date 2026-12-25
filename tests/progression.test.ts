@@ -44,9 +44,11 @@ describe('100층 타워',()=>{
         expect(species(g.speciesId).stage).toBe(floor<=20?1:floor<=40?2:3);
         expect(canScan(r)||canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
-        expect(g.maxHp).toBe(Math.floor(normal.maxHp*(floor===10?100:floor===20?110:floor===100?125:130)/100));
+        expect(g.maxHp).toBe(Math.floor(normal.maxHp*(floor===10?100:floor===20?110:floor===100?145:floor>=60?225:160)/100));
         for(const key of ['attack','defense','spAttack','spDefense','speed'] as const){
-          expect(g[key]).toBe(floor===100?Math.floor(normal[key]*110/100):normal[key]);
+          const base=floor===100?Math.floor(normal[key]*110/100):normal[key];
+          const scale=floor<30?1:floor===100?1.38:floor>=60?1.52:1+floor*.005;
+          expect(g[key]).toBe(key==='defense'||key==='spDefense'?base:Math.floor(base*scale));
         }
         b.player.slots=[{id:12,pp:1}];
         expect(choices(b.player,b)).not.toContain(12);

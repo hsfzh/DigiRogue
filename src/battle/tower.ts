@@ -1,3 +1,4 @@
+import {guardianBonus,phaseLimits} from './guardian';
 import {firstAgumon,recordScan} from './individual';
 import type {Stats} from '../content/catalog';
 import {incubate} from './eggs';
@@ -244,6 +245,21 @@ export function prepare(run:Run){
   prepareRoutes(run,()=>roll(run.battle));
 }
 
+// 수호자와 라이벌은 배운 기술 중 안정적으로 쓸 수 있는 공격기를 두 칸까지 확보한다.
+function prepareOpponent(f:Fighter){
+  const attacks=learnedMoves(f).map(t=>move(t.id)).filter(m=>
+    m.category!=='변화'&&m.power>0&&m.power<=130&&
+    ![138,173,206,252,255,264,387,389,485,515,562,682,704,798,809,892,909,918].includes(m.id));
+  const score=(m:typeof attacks[number])=>m.power*(m.type===f.type?1.5:1)*
+    (m.category==='물리'?f.attack:f.spAttack)*(m.accuracy<0?100:m.accuracy);
+  attacks.sort((a,b)=>score(b)-score(a));
+  const first=attacks[0];
+  if(!first)return;
+  const second=attacks.find(m=>m.type!==first.type);
+  const preferred=[first,...(second?[second]:[])].map(m=>({id:m.id,pp:m.pp}));
+  f.slots=[...preferred,...f.slots.filter(t=>!preferred.some(m=>m.id===t.id))].slice(0,4);
+}
+
 export function enter(run:Run) {
   if(run.market) throw new Error('먼저 보상을 선택해 주세요');
   run.escaped=false;
@@ -285,7 +301,9 @@ export function enter(run:Run) {
   run.rival=rivals.length?rivals:undefined;
   run.phaseNumber=1;
   b.enemyBench=[];
-  const rivalScale=Math.min(.87,.8+Math.max(0,floor-10)*.0015);
+  // 성장기 도전은 진화가 제한되므로 기존 난이도를 유지한다.
+  const rivalScale=run.rookie?Math.min(.87,.8+Math.max(0,floor-10)*.0015)
+    :Math.min(.98,.8+Math.max(0,floor-10)*.005);
   const instance=floor+100*(run.loop??0);
   if(rivals.length){
     history=[rivals[0]!];
@@ -307,8 +325,7 @@ export function enter(run:Run) {
   enemy.history=history;
   enemy.boss=boss;
   if(boss){
-    // 첫 수호자는 기본 능력치, 중간 수호자는 HP만 강화한다.
-    const hpBonus=floor===10?100:floor===20?110:floor===lastFloor?125:130;
+    const hpBonus=guardianBonus(floor,run.rookie).hp;
     enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*hpBonus/100);
   }else if(run.elite){
     enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*140/100);
@@ -323,6 +340,16 @@ export function enter(run:Run) {
     foe.hp=foe.maxHp=Math.floor(foe.hp*scale);
     for(const k of ['attack','spAttack','defense','spDefense','speed'] as const)foe.initial[k]=foe[k]=Math.floor(foe[k]*scale);
   }
+  if(!run.rookie&&(boss||rivals.length)&&floor>=20){
+    for(const foe of [enemy,...b.enemyBench]){
+      prepareOpponent(foe);
+      if(!boss&&floor>=45)foe.hp=foe.maxHp=Math.floor(foe.maxHp*(floor>=65?1.45:1.12));
+      const scale=boss?guardianBonus(floor).offense:floor>=65?1.26:floor>=45?1.08:1;
+      if(scale>1)for(const key of ['attack','spAttack','speed'] as const)
+        foe.initial[key]=foe[key]=Math.floor(foe[key]*scale);
+    }
+  }
+  if(!run.rookie&&!boss&&!rivals.length&&!enemy.rare&&floor>=51)prepareOpponent(enemy);
   const gear=tactic(floor);
   if(gear)for(const foe of [enemy,...b.enemyBench])foe.plugins=[gear];
   b.enemy=enemy;
@@ -392,10 +419,10 @@ function settle(save:Save) {
     unit.experience=exp;
     recordGrowth(run,f,unit);
     if(f.status==='맹독')unit.counter=0;
-    if(s.enemy.boss||run.rival){
+    if(s.enemy.boss||(run.rival&&(run.rookie||run.floor<25))){
       unit.hp=unit.maxHp;unit.status=null;unit.counter=0;
       for(const t of [...unit.slots,...unit.learned??[]])t.pp=move(t.id).pp;
-    }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*((run.floor<10?15:run.floor<20?22:10)+4*count(run,'자동 복구'))/100)));
+    }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*((run.floor<10?15:run.floor<20?22:run.rookie?10:6)+4*count(run,'자동 복구'))/100)));
     return unit;
   }
   s.player=finish(s.player);
@@ -523,8 +550,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
   const {next,actions}=resolveTurn(b,typeof input==='number'||typeof input==='object'&&'switchTo' in input ? input:{scanFailed:true},enemy);
   if(b.enemy.boss&&run.floor>=30&&next.result!=='패배'){
     const stage=run.phaseNumber??1;
-    const ratio=(run.floor===100?[.66,.33]:[.5])[stage-1];
-    const limit=Math.ceil(next.enemy.maxHp*(ratio??0));
+    const limit=phaseLimits(run.floor,next.enemy.maxHp)[stage-1];
     if(limit&&b.enemy.hp>limit&&next.enemy.hp<=limit){
       run.phaseNumber=stage+1;
       next.enemy.hp=limit;

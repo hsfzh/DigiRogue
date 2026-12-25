@@ -12,11 +12,11 @@ import { battlePanel, moveTags } from './battleArt';
 
 import '../styles/battleArt.css';
 
-export function panel(actor: Fighter, own: boolean) {
+export function panel(actor: Fighter, own: boolean,floor=0) {
   const effects = [actor.trait, actor.status, actor.effects.confusion && '혼란', actor.team.tailwind && '순풍',
     actor.charge && '충전', actor.effects.recharge && '반동', actor.substitute && '분신',
     ...stages.map((k,i) => actor[k] && names[i] + (actor[k]>0 ? '+' : '') + actor[k])].filter(Boolean);
-  const body = battlePanel(actor, own);
+  const body = battlePanel(actor, own,floor);
   return body + `${effects.length ? '<div class="effects">' + effects.join(' · ') + '</div>' : ''}
     ${own ? '' : '<output id="factor"></output>'}`;
 }
@@ -175,7 +175,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     resetTap();
     const { player, enemy, result, turn } = battle;
     const done = result !== '진행';
-    get('.enemy').innerHTML = panel(enemy, false);
+    get('.enemy').innerHTML = panel(enemy, false,run.floor);
     get('.player').innerHTML = panel(player, true);
     const field = [battle.field.trickRoom && '뒤틀린 시공 ' + battle.field.trickRoom,
       battle.weather && battle.weather + ' ' + battle.field.weather, battle.terrain && battle.terrain + ' 지형 ' + battle.field.terrain,
@@ -241,7 +241,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       if (controller.signal.aborted) return;
       await animate(action, rate, () => {
         get('.player').innerHTML = panel(action.player, true);
-        get('.enemy').innerHTML = panel(action.enemy, false);
+        get('.enemy').innerHTML = panel(action.enemy, false,run.floor);
         get('#factor').hidden = true;
       });
     }

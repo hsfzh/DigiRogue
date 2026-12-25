@@ -80,3 +80,9 @@
 .skill-class {
   background: url('/assets/reference/pokerogue-assets/images/categories.png') var(--offset) 0 / 300% 100%;
 }
+
+/* 잔량을 자르는 요소 바깥에 그려 단계가 넘어가도 경계선을 보인다. */
+.enemy .plate .phase-mark {
+  position:absolute;top:19em;width:1em;height:4em;background:#191722;
+  box-shadow:1em 0 #fff2b2;pointer-events:none;
+}

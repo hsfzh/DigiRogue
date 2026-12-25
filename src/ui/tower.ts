@@ -847,7 +847,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const paint=(player:Fighter,enemy:Fighter)=>{
         battleItems(r,player);
         hud.querySelector('.player')!.innerHTML=panel(player,true);
-        hud.querySelector('.enemy')!.innerHTML=panel(enemy,false);
+        hud.querySelector('.enemy')!.innerHTML=panel(enemy,false,r.floor);
         hud.querySelector<HTMLElement>('#factor')!.hidden=true;
       };
       if (input==='scan'||typeof input==='object'&&'scanner' in input) {

@@ -23,3 +23,19 @@ it.each([[21,0],[11,0],[10,50],[5,50],[4,100],[1,100],[0,100]])(
     if (hp === 1) expect(html).not.toContain('inset(0 100%');
   },
 );
+
+it('수호자 단계별 체력 경계는 빈 구간에도 남고 일반전과 아군에는 없다',()=>{
+  const f={...training().enemy,boss:true,maxHp:101,hp:1};
+  for(const floor of [10,20,31])expect(battlePanel(f,false,floor)).not.toContain('phase-mark');
+  expect(battlePanel({...f,boss:false},false,100)).not.toContain('phase-mark');
+  expect(battlePanel(f,true,100)).not.toContain('phase-mark');
+  for(const floor of [30,40,50,60,70,80,90]){
+    const html=battlePanel(f,false,floor);
+    expect(html.match(/phase-mark/g)).toHaveLength(1);
+    expect(html).toContain('left:83em');
+  }
+  const last=battlePanel(f,false,100);
+  expect(last.match(/phase-mark/g)).toHaveLength(2);
+  expect(last).toContain('left:90em');
+  expect(last).toContain('left:75em');
+});
