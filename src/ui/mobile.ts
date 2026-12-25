@@ -7,25 +7,54 @@ function installed(){
     (navigator as Navigator & {standalone?:boolean}).standalone===true;
 }
 
-// 게임 안에서는 같은 주소에 한 단계만 두고, 실제 이동은 현재 화면이 결정한다.
+// 안드로이드의 닫기 요청을 우선 처리한다. 일부 설치 앱은 방문 기록만 이동한다.
 export function installGameBack(signal:AbortSignal,back:()=>void){
   if(!installed()&&!mobile())return ()=>{};
   let active=false;
+  let handling=false;
+  let watcher:CloseWatcher|undefined;
   const marked=()=>history.state?.digilogBack===true;
-  function arm(){
-    if(!active||marked())return;
-    try{history.pushState({...history.state,digilogBack:true},'');}
-    catch{/* 방문 기록을 지원하지 않는 환경에서는 화면 버튼을 사용한다. */}
+
+  function watch(){
+    if(!active||signal.aborted||watcher||typeof CloseWatcher!=='function')return;
+    try{
+      watcher=new CloseWatcher({signal});
+      watcher.onclose=()=>{
+        watcher=undefined;
+        handle();
+      };
+    }catch{/* 문서가 활성화되기 전에는 방문 기록을 사용한다. */}
   }
+  function handle(){
+    if(!active||handling)return;
+    handling=true;
+    try{back();}
+    finally{
+      handling=false;
+      watch();
+    }
+  }
+  function arm(){
+    if(!active||handling||marked())return;
+    try{history.pushState({...history.state,digilogBack:true},'');}
+    catch{/* 방문 기록을 지원하지 않는 환경에서는 화면 버튼을 유지한다. */}
+  }
+  // popstate 안에서 즉시 추가한 기록은 브라우저의 뒤로가기에서 건너뛸 수 있다.
+  // 기술 목록처럼 화면 전체를 다시 그리지 않는 메뉴도 다음 터치로 준비한다.
+  window.addEventListener('click',event=>{
+    if(event.isTrusted){arm();watch();}
+  },{capture:true,signal});
   window.addEventListener('popstate',()=>{
-    if(!active||marked())return;
-    back();
-    arm();
+    if(!marked())handle();
   },{signal});
   return (inside:boolean)=>{
     active=inside;
-    if(active)arm();
-    else if(marked())history.back();
+    if(active){arm();watch();}
+    else{
+      watcher?.destroy();
+      watcher=undefined;
+      if(marked())history.back();
+    }
   };
 }
 
