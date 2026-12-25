@@ -23,7 +23,36 @@ export async function enterMobileGame(){
   await landscape();
 }
 
+// 일부 전체 화면 브라우저는 카메라 영역을 뺀 너비만 웹 페이지에 제공한다.
+// 한쪽이 잘린 가로 전체 화면에서만 기기 중심과 뷰포트 중심의 차이를 보정한다.
+export function horizontalShift(width:number,height:number,screenWidth:number,screenHeight:number,angle:number){
+  const gap=screenWidth-width;
+  if(width<=height||Math.abs(screenHeight-height)>2||gap<=2||gap>screenWidth*.1)return 0;
+  if(angle===90)return -gap/2;
+  if(angle===270||angle===-90)return gap/2;
+  return 0;
+}
+
+function alignDisplay(signal:AbortSignal){
+  const root=document.documentElement;
+  function align(){
+    const full=mobile()&&(installed()||!!document.fullscreenElement);
+    const shift=full?horizontalShift(innerWidth,innerHeight,screen.width,screen.height,
+      screen.orientation?.angle??window.orientation):0;
+    root.style.setProperty('--screen-shift',shift+'px');
+  }
+  align();
+  window.addEventListener('resize',align,{signal});
+  window.addEventListener('pageshow',align,{signal});
+  window.visualViewport?.addEventListener('resize',align,{signal});
+  screen.orientation?.addEventListener('change',align,{signal});
+  document.addEventListener('fullscreenchange',align,{signal});
+  document.addEventListener('visibilitychange',align,{signal});
+  signal.addEventListener('abort',()=>root.style.removeProperty('--screen-shift'),{once:true});
+}
+
 export function installDisplay(signal:AbortSignal){
+  alignDisplay(signal);
   if(import.meta.env.PROD&&'serviceWorker' in navigator){
     const root=new URL(import.meta.env.BASE_URL,location.href);
     void navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.href})
