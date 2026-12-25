@@ -1,3 +1,4 @@
+import {segmentDamage} from './guardian';
 import { scaled, type Fighter } from './rules';
 
 export type Status = '독' | '맹독' | '화상' | '마비' | '잠듦' | '얼음';
@@ -32,7 +33,7 @@ export function residual(actor: Fighter) {
   const units = actor.status === '화상' ? 1 : actor.status === '독' ? 2
     : actor.status === '맹독' ? ++actor.counter : 0;
   if (!units) return 0;
-  const loss = Math.min(actor.hp, Math.max(1, Math.floor(actor.maxHp * units / 16)));
+  const loss = Math.min(actor.hp, segmentDamage(actor,Math.max(1, Math.floor(actor.maxHp * units / 16))));
   actor.hp -= loss;
   return loss;
 }

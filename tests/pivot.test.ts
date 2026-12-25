@@ -101,14 +101,24 @@ it('수호자 단계 전환 후에도 교대 선택과 남은 턴을 한 번씩 
   const run=begin('agumon',['agumon'],42);
   run.phase='전투';run.floor=30;run.battle=setup();
   run.battle.enemy.boss=true;
-  run.battle.enemy.maxHp=run.battle.enemy.hp=2;
+  run.battle.enemy.maxHp=100;run.battle.enemy.hp=51;
   const save:Save={version:1,run,unlocked:['agumon']};
   takeTurn(save,369);
   expect(run.phaseNumber).toBe(2);
-  expect(run.battle.enemy.hp).toBe(1);
+  expect(run.battle.enemy.speedStage).toBe(0);
+  expect(run.battle.enemy.hp).toBe(50);
   expect(run.battle.pivot?.moveId).toBe(369);
   takeTurn(save,{switchTo:0});
   expect(run.battle.turn).toBe(2);
   expect(run.battle.player.speciesId).toBe('gabumon');
   expect(run.phase).toBe('전투');
+});
+
+it('최종 수호자 3단계에서 공격이 오르지 않고 기존 약화도 유지된다',()=>{
+  const run=begin('agumon',['agumon'],42);
+  run.phase='전투';run.floor=100;run.phaseNumber=2;run.battle=setup(129);
+  Object.assign(run.battle.enemy,{boss:true,maxHp:300,hp:101,attackStage:-2,defenseStage:-3});
+  takeTurn({version:1,run,unlocked:['agumon']},129);
+  expect(run.phaseNumber).toBe(3);
+  expect(run.battle.enemy).toMatchObject({hp:100,attackStage:-2,spAttackStage:0,speedStage:0,defenseStage:-3,spDefenseStage:-1});
 });

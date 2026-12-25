@@ -23,16 +23,18 @@ function digits(value: string) {
 
 export function battlePanel(actor: Fighter, own: boolean, floor=0) {
   const limits=actor.boss&&!own?phaseLimits(floor,actor.maxHp):[];
-  const markers=limits.map(hp=>`<i class="phase-mark" aria-hidden="true" style="left:${59+Math.floor(48*hp/actor.maxHp)}em"></i>`).join('');
+  const width=limits.length===2?87:limits.length?78:48;
+  const left=107-width;
+  const markers=limits.map(hp=>`<i class="phase-mark" aria-hidden="true" style="left:${left+Math.floor(width*hp/actor.maxHp)}em"></i>`).join('');
   const ratio = actor.hp / actor.maxHp;
   const hp = ratio <= .2 ? 100 : ratio <= .5 ? 50 : 0;
-  const pixels = actor.hp ? Math.max(1, Math.floor(48 * ratio)) : 0;
-  return `<div class="plate">
+  const pixels = actor.hp ? Math.max(1, Math.floor(width * ratio)) : 0;
+  return `<div class="plate"${limits.length?` style="--hp-start:${left}em;--hp-width:${width}em"`:''}>
     <div class="identity">${actor.rare?'✦ ':''}${actor.name}<b aria-label="레벨 ${actor.level}">${digits(String(actor.level))}</b></div>
     <div class="hp-label"></div>
     <div class="meter" role="meter" aria-label="${actor.name} 체력" aria-valuemin="0"
       aria-valuemax="${actor.maxHp}" aria-valuenow="${actor.hp}"
-      style="background-position-y:${hp}%;clip-path:inset(0 ${(48-pixels)*100/48}% 0 0)"></div>
+      style="background-position-y:${hp}%;clip-path:inset(0 ${(width-pixels)*100/width}% 0 0)"></div>
     ${markers}
     ${own ? '<div class="numbers">' + digits(actor.hp + '/' + actor.maxHp) + '</div><div class="exp-label"></div>' : ''}
     <div class="insignia">${frame(types, actor.type, 'element')}${badge(actor.attribute)}</div>

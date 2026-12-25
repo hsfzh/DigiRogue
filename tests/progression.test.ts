@@ -41,7 +41,7 @@ describe('100층 타워',()=>{
   it('1층부터 100층까지 저장 복원, 수호자 10전, 완전 회복, 마지막 정산과 중복 방지',()=>{
     let save:Save={version:1,run:begin('agumon',['agumon'],42),unlocked:['agumon']};
     enter(save.run!);
-    let bosses=0,bonusChips=0;
+    let bosses=0,bonusChips=0,tickets=0;
     for(let floor=1;floor<=100;floor++){
       save=JSON.parse(JSON.stringify(save));
       const r=save.run!;
@@ -84,7 +84,10 @@ describe('100층 타워',()=>{
         takeTurn(save,129);
       }
       expect(r.chips-before).toBe([50,80].includes(floor)?1:0);
-      expect(save.tickets??0).toBe(bosses+(save.badges?.length??0));
+      const earned=floor===100?6:floor%10===0?2:[8,25,45,65,85,95].includes(floor)?1:0;
+      tickets+=earned;
+      expect(save.tickets??0).toBe(tickets);
+      if(earned)expect(r.summary).toContain('뽑기권 +'+earned);
       if(g.boss){
         expect(r.battle.player.hp).toBe(r.battle.player.maxHp);
         expect(r.battle.player.slots[0]!.pp).toBe(move(129).pp);
@@ -103,6 +106,8 @@ describe('100층 타워',()=>{
       claim(r,0);advance(r);
     }
     expect(bosses).toBe(10);
+    expect(save.tickets).toBe(30);
+    expect(save.badges).toContain('agumon');
   });
   it('빙결 호수의 모든 성장기는 구역과 선봉에 관계없이 동일한 추첨 구간을 갖는다',()=>{
     const ids=data.species.filter(f=>f.stage===0&&!f.boss).map(f=>f.id);

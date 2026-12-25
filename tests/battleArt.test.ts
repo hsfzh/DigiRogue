@@ -32,10 +32,12 @@ it('수호자 단계별 체력 경계는 빈 구간에도 남고 일반전과 �
   for(const floor of [30,40,50,60,70,80,90]){
     const html=battlePanel(f,false,floor);
     expect(html.match(/phase-mark/g)).toHaveLength(1);
-    expect(html).toContain('left:83em');
+    expect(html).toContain('--hp-width:78em');
+    expect(html).toContain('left:68em');
   }
   const last=battlePanel(f,false,100);
   expect(last.match(/phase-mark/g)).toHaveLength(2);
-  expect(last).toContain('left:90em');
-  expect(last).toContain('left:75em');
+  expect(last).toContain('--hp-width:87em');
+  expect(last).toContain('left:77em');
+  expect(last).toContain('left:49em');
 });

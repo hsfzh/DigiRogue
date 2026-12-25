@@ -28,6 +28,7 @@ export interface Fighter {
   nativeType: string;
   hiddenType: string;
   boss: boolean;
+  guardianBar?: {count:number;phase:number};
   spAttackStage: number;
   spDefenseStage: number;
   speedStage: number;

@@ -8,7 +8,9 @@
 }
 .enemy .plate {
   top: -2em; left: 0; height: 31em;
-  background-image: url('/assets/reference/pokerogue-assets/images/ui/pbinfo_enemy_mini.png');
+  --enemy-plate: url('/assets/reference/pokerogue-assets/images/ui/pbinfo_enemy_mini.png');
+  --hp-start:59em; --hp-width:48em;
+  background-image:var(--enemy-plate);
 }
 .player .plate {
   top: -4em; right: 0; height: 42em;
@@ -81,8 +83,17 @@
   background: url('/assets/reference/pokerogue-assets/images/categories.png') var(--offset) 0 / 300% 100%;
 }
 
-/* 잔량을 자르는 요소 바깥에 그려 단계가 넘어가도 경계선을 보인다. */
+/* 원본의 오른쪽 끝은 그대로 두고 왼쪽 두 열만 HP 글자와 함께 이동한다. */
+.enemy .plate .hp-label {left:calc(var(--hp-start) - 14em)}
+.enemy .plate .meter {left:var(--hp-start);width:var(--hp-width)}
+.enemy .plate::before {
+  content:"";position:absolute;left:calc(var(--hp-start) - 2em);top:18em;
+  width:calc(var(--hp-width) + 2em);height:6em;
+  background:
+    linear-gradient(#232334,#47465b) right center / var(--hp-width) 2em no-repeat,
+    linear-gradient(#212121 1em,#f8f8f8 1em 5em,#212121 5em) right center / var(--hp-width) 6em no-repeat,
+    var(--enemy-plate) -57em -18em / 130em 31em no-repeat;
+}
 .enemy .plate .phase-mark {
-  position:absolute;top:19em;width:1em;height:4em;background:#191722;
-  box-shadow:1em 0 #fff2b2;pointer-events:none;
+  position:absolute;top:20em;width:1em;height:2em;background:#000;pointer-events:none;
 }

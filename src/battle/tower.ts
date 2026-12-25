@@ -1,5 +1,5 @@
 import {planRival,rivalFloors,rivalOf,rivalTeam,type RivalPlan} from './rivals';
-import {guardianBonus,phaseLimits} from './guardian';
+import {guardianBonus,segmentCount} from './guardian';
 import {firstAgumon,recordScan} from './individual';
 import type {Stats} from '../content/catalog';
 import {incubate} from './eggs';
@@ -439,9 +439,13 @@ function settle(save:Save) {
   if([8,25].includes(run.floor)&&count(run,'경험치 증폭기')<5){grant(run,'경험치 증폭기',1);report.push('경험치 증폭기 +1');}
   run.bits+=run.reward;
   incubate(save,report);
+  // 100층까지 라이벌 6장, 일반 수호자 18장, 최종 수호자 6장. 무한 도전은 기존 보상을 유지한다.
+  const tickets=s.enemy.boss ? (run.loop?1:run.floor===lastFloor?6:2) : run.rival&&!run.loop?1:0;
+  if(tickets){
+    save.tickets=(save.tickets??0)+tickets;
+    report.push('뽑기권 +'+tickets);
+  }
   if(s.enemy.boss){
-    save.tickets=(save.tickets??0)+1;
-    report.push('뽑기권 +1');
     if(run.floor<100){
       const advanced=run.schedule?[20,50,80]:[30,60,90];
       const key=advanced.includes(run.floor)?'고급 경험치 부적':'경험치 부적';
@@ -460,7 +464,7 @@ function settle(save:Save) {
     const badges=save.badges??=[];
     run.newBadges=[];
     for(const id of new Set([run.starter??s.player.speciesId,...members(s).flatMap(f=>[f.history?.[0]??f.speciesId,f.speciesId])])){
-      if(!badges.includes(id)){run.newBadges.push(id);badges.push(id);save.tickets=(save.tickets??0)+1;}
+      if(!badges.includes(id)){run.newBadges.push(id);badges.push(id);}
     }
     (save.clears??=[]).push({starter:run.starter??s.player.history?.[0]??s.player.speciesId,party:members(s).map(f=>f.speciesId),bits:run.bits});
     return;
@@ -556,21 +560,17 @@ export function takeTurn(save:Save,input:Input):Action[] {
     if (!run.active.includes(arriving.instance)) run.active.push(arriving.instance);
   }
   const stage=run.phaseNumber??1;
-  const limit=b.enemy.boss?phaseLimits(run.floor,b.enemy.maxHp)[stage-1]:undefined;
-  const {next,actions}=resolveTurn(b,typeof input==='number'||typeof input==='object'&&'switchTo' in input ? input:{scanFailed:true},enemy,!!limit);
-  if(b.enemy.boss&&run.floor>=30&&next.result!=='패배'){
-    if(limit&&b.enemy.hp>limit&&next.enemy.hp<=limit){
-      run.phaseNumber=stage+1;
-      next.enemy.hp=limit;
-      if(next.player.hp&&!next.player.effects.healBlock)next.player.hp=Math.min(next.player.maxHp,next.player.hp+Math.ceil(next.player.maxHp*.15));
-      if(next.result==='승리'){next.result='진행';next.turn++;}
-      next.enemy.status=null;next.enemy.counter=0;
-      if(stage===1)next.enemy.speedStage=Math.min(6,next.enemy.speedStage+1);
-      else {
-        next.enemy.attackStage=next.enemy.spAttackStage=1;
-        next.enemy.defenseStage=next.enemy.spDefenseStage=-1;
-      }
-      const last=actions.at(-1);if(last){last.enemy=structuredClone(next.enemy);last.player=structuredClone(next.player);}
+  const countBars=b.enemy.boss?segmentCount(run.floor):1;
+  const state=countBars>1?{...b,enemy:{...b.enemy,guardianBar:{count:countBars,phase:stage}}}:b;
+  const {next,actions}=resolveTurn(state,typeof input==='number'||typeof input==='object'&&'switchTo' in input ? input:{scanFailed:true},enemy);
+  const phase=next.enemy.guardianBar?.phase??stage;
+  if(phase>stage&&next.enemy.hp&&next.result!=='패배'){
+    run.phaseNumber=phase;
+    if(next.player.hp&&!next.player.effects.healBlock)next.player.hp=Math.min(next.player.maxHp,next.player.hp+Math.ceil(next.player.maxHp*.15));
+    next.enemy.status=null;next.enemy.counter=0;
+    if(phase===3){
+      next.enemy.defenseStage=Math.min(-1,next.enemy.defenseStage);
+      next.enemy.spDefenseStage=Math.min(-1,next.enemy.spDefenseStage);
     }
   }
   if(next.result==='패배'&&count(run,'백업 시스템')&&!run.backupUsed){

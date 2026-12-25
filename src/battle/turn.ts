@@ -1,3 +1,4 @@
+import {segmentDamage} from './guardian';
 import {endTrait,guardFactor} from './traits';
 import { move, species, statsAt, type Stats } from '../content/catalog';
 import { baseDamage, firstSide, hits, scaled, type Fighter } from './rules';
@@ -155,7 +156,7 @@ export function replaceFainted(s:Battle,index:number) {
 
 export type Command = number | { switchTo: number } | { scanFailed:true };
 
-export function resolveTurn(state:Battle,command:Command,enemyId=state.pivot?.enemyMove??chooseEnemy(state),bossContinues=false) {
+export function resolveTurn(state:Battle,command:Command,enemyId=state.pivot?.enemyMove??chooseEnemy(state)) {
   const pivot=state.pivot;
   if(pivot&&(typeof command==='number'||!('switchTo' in command)))throw new Error('교대 대상 선택 필요');
   const isMove=typeof command==='number';
@@ -327,11 +328,12 @@ export function resolveTurn(state:Battle,command:Command,enemyId=state.pivot?.en
         total+=absorbed;
         continue;
       }
+      const adjusted=segmentDamage(b,value);
       let minimum=shield===203 || [206,610].includes(id) ? 1 : 0;
-      if(!minimum && value>=b.hp && !b.survived && b.plugins?.includes('불굴')){
+      if(!minimum && adjusted>=b.hp && !b.survived && b.plugins?.includes('불굴')){
         minimum=1;b.survived=true;
       }
-      const dealt=Math.min(value,Math.max(0,b.hp-minimum));
+      const dealt=Math.min(adjusted,Math.max(0,b.hp-minimum));
       b.hp-=dealt;
       if(count>1)(action.strikes??=[]).push({hp:b.hp,damage:dealt,critical});
       if(critical)action.critical=true;
@@ -380,7 +382,7 @@ export function resolveTurn(state:Battle,command:Command,enemyId=state.pivot?.en
     if ([205,301].includes(id) && (!continuation || a.repeat<4)) a.forced=id;
     if ([369,521,812].includes(id) && hasBench && a.hp) {
       if(a!==s.player||!s.manualReplacement)swap(s,a,id,draw);
-      else if(b.hp||s.enemyBench.some(f=>f.hp)||bossContinues)s.pivot={moveId:id};
+      else if(b.hp||s.enemyBench.some(f=>f.hp))s.pivot={moveId:id};
     }
     if ([509,525].includes(id) && !b.boss && !y.root && b.hp && actual) swap(s,b,id,draw);
     return true;

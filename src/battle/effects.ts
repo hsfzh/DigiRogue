@@ -1,3 +1,4 @@
+import {segmentDamage} from './guardian';
 import {enterTrait} from './traits';
 import { effectiveness, move } from '../content/catalog';
 import type { Battle } from './turn';
@@ -27,7 +28,7 @@ export function heal(a:Fighter, hp:number) {
   if (a.hp && !a.effects.healBlock) a.hp=Math.min(a.maxHp,a.hp+Math.max(1,Math.floor(hp)));
 }
 export function lose(a:Fighter, hp:number) {
-  const amount=Math.min(a.hp,Math.max(1,Math.floor(hp)));
+  const amount=Math.min(a.hp,segmentDamage(a,Math.max(1,Math.floor(hp))));
   a.hp-=amount;
   return amount;
 }

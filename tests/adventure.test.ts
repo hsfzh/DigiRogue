@@ -85,15 +85,15 @@ describe('도전과 수집',()=>{
       expect(canScan(r)||canEscape(r)).toBe(false);
     }
   });
-  it('최종전 두 경계에서 과잉 피해를 제한하고 무한 도전으로 연결한다',()=>{
+  it('충분히 강한 일격으로 최종전 두 경계를 관통하고 무한 도전으로 연결한다',()=>{
     const r=start();r.phase='선택';r.floor=100;enter(r);
     const s:Save={version:1,unlocked:['agumon'],run:r};
     const b=r.battle;b.player=rebuild(b.player,100);b.player.slots=[{id:129,pp:10}];
     b.player.spAttack=99999;b.enemy.type='노말';b.enemy.slots=[{id:150,pp:5}];
-    for(const ratio of [.66,.33]){
-      takeTurn(s,129);expect(r.battle.enemy.hp).toBe(Math.ceil(b.enemy.maxHp*ratio));expect(r.phase).toBe('전투');
-    }
-    takeTurn(s,129);expect(r.phase).toBe('클리어');expect(s.badges).toEqual(['agumon']);
+    const hits=takeTurn(s,129);
+    expect(hits.find(a=>a.side==='player')!.enemy.hp).toBe(0);
+    expect(r.battle.enemy.hp).toBe(0);
+    expect(r.phase).toBe('클리어');expect(s.badges).toEqual(['agumon']);
     endless(r);expect(r.loop).toBe(1);expect(r.floor).toBe(91);expect(r.phase).toBe('전투');
   });
   it('연구 2단계는 레벨 충족 시 후보 전체를 열고 퇴화는 허용하지 않는다',()=>{

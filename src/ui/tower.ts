@@ -978,7 +978,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
           const strike=a.strikes?.[index];
           const target=a.side==='player'?'enemy':'player';
           const last=!strike||index===a.strikes!.length-1;
-          const frame=last?a:{...before,[target]:{...before[target],hp:Math.max(strike.hp,a[target].hp>0&&a[target].boss?a[target].hp:0)}};
+          const frame=last?a:{...before,[target]:{...before[target],hp:strike.hp}};
           paint(frame.player,frame.enemy);
           for(const side of ['player','enemy'] as const){
             const hit=side===target?strike:undefined;
@@ -1001,7 +1001,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       if(r.phase==='전투'&&r.battle.enemy.boss&&(r.phaseNumber??1)>lastPhase){
         const label=document.createElement('div');
         label.className='accuracy-miss over-enemy';
-        label.textContent=r.phaseNumber===2?'2단계 · 속도 ↑':'3단계 · 공격 ↑ 방어 ↓';
+        label.textContent=r.phaseNumber===2?'2단계':'3단계 · 방어 ↓';
         parent.append(label);await new Promise(resolve=>setTimeout(resolve,700));label.remove();
       }
       await render();
@@ -1114,7 +1114,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if(r.phase==='클리어'){
       const first=species(r.starter??r.battle.player.history?.[0]??r.battle.player.speciesId);
       panelList(floorLabel(r)+'층 클리어',`<p>아마게몬 격파　·　출발 ${first.name}　·　${r.bits}비트　·　누적 ${save.clears?.length??0}회</p>
-        ${r.newBadges?.length?`<b>첫 클리어 ★ ${r.newBadges.map(id=>species(id).name).join(' · ')}　뽑기권 +${r.newBadges.length}</b>`:''}
+        ${r.summary?.match(/뽑기권 [+]\d+/)?.[0]??''}
+        ${r.newBadges?.length?`<b>첫 클리어 ★ ${r.newBadges.map(id=>species(id).name).join(' · ')}</b>`:''}
         ${cards('정비')}`,undefined,eggButton()+'<button id="endless">무한 도전 ▶</button><button id="home" class="go">처음으로</button>');
       on('#endless',()=>void update(next=>endless(next.run!)));
       on('#eggs',()=>nursery(()=>void render()));
