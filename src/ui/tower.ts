@@ -19,7 +19,7 @@ import {addStarter,cost,startingCost,endless,rivalTeam,enter, lastFloor, lead, m
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
 import {GameSaves,SaveError,type Conflict} from './cloudSaves';
-import {enterMobileGame,gameUpdate,installDisplay,screenModes,screenMode,selectScreenMode} from './mobile';
+import {enterMobileGame,gameUpdate,installDisplay} from './mobile';
 import { mountAccount } from './account';
 import '../styles/tower.css';
 
@@ -348,15 +348,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   function settings(back:()=>void){
     const opts={single:'터치 한 번으로 기술 사용',quick:'레벨업 수치 건너뛰기',repeat:'다음 턴 기술창 유지',skipBag:'장비 외 보상 수령 후 바로 이동'};
     const keys=Object.keys(opts) as (keyof typeof opts)[];
-    const display=screenModes.map(mode=>`<button class="align-mode ${mode===screenMode?'go':''}" aria-pressed="${mode===screenMode}">${mode}</button>`).join('');
-    panelList('플레이 설정',`<div class="align-options">가로 화면 보정 ${display}</div>`+keys.map(k=>`<button class="setting">${opts[k]}　${save.settings?.[k]?'켜짐':'꺼짐'}</button>`).join(''),back);
-    when('.align-mode',i=>{
-      selectScreenMode(screenModes[i]!);
-      sheet.querySelectorAll('.align-mode').forEach((button,index)=>{
-        button.classList.toggle('go',i===index);
-        button.setAttribute('aria-pressed',String(i===index));
-      });
-    });
+    panelList('플레이 설정',keys.map(k=>`<button class="setting">${opts[k]}　${save.settings?.[k]?'켜짐':'꺼짐'}</button>`).join(''),back);
     when('.setting',i=>void update(next=>{
       const prefs=next.settings??={};const k=keys[i]!;
       prefs[k]=!prefs[k];if(next.run)next.run.settings=prefs;

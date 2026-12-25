@@ -16,64 +16,10 @@ async function landscape(){
 // 사용자 입력 직후 호출한다. 인증이나 저장소 조회가 끝날 때까지 기다리지 않는다.
 export async function enterMobileGame(){
   if(!mobile())return;
-  if(!document.fullscreenElement&&!matchMedia('(display-mode: fullscreen)').matches){
-    try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});}
-    catch{/* 일부 브라우저는 설치 앱에서도 전체 화면 전환을 거부한다. */}
-  }
   await landscape();
 }
 
-// 일부 전체 화면 브라우저는 카메라 영역을 뺀 너비만 웹 페이지에 제공한다.
-// 한쪽이 잘린 가로 전체 화면에서만 기기 중심과 뷰포트 중심의 차이를 보정한다.
-export function horizontalShift(width:number,height:number,screenWidth:number,screenHeight:number,angle:number){
-  const gap=screenWidth-width;
-  if(width<=height||Math.abs(screenHeight-height)>2||gap<=2||gap>screenWidth*.1)return 0;
-  if(angle===90)return -gap/2;
-  if(angle===270||angle===-90)return gap/2;
-  return 0;
-}
-
-export const screenModes=['자동','왼쪽 여백','오른쪽 여백','보정 끄기'] as const;
-const displayKey='digirogue.displayOffset';
-function readMode(){
-  try{return screenModes.find(mode=>mode===localStorage.getItem(displayKey))??'자동';}
-  catch{return '자동';}
-}
-export let screenMode=readMode();
-export function selectScreenMode(mode:typeof screenMode){
-  screenMode=mode;
-  try{localStorage.setItem(displayKey,mode);}catch{/* 저장 불가 시 현재 창에만 적용 */}
-  window.dispatchEvent(new Event('digirogue-align'));
-}
-
-export function displayShift(mode:typeof screenMode,width:number,height:number,automatic:number){
-  if(width<=height)return 0;
-  // 1229px의 웹 영역 옆에 51px의 시스템 여백이 있는 화면 기준
-  const offset=width*51/(2*1229);
-  return mode==='자동'?automatic:mode==='왼쪽 여백'?-offset:mode==='오른쪽 여백'?offset:0;
-}
-
-function alignDisplay(signal:AbortSignal){
-  const root=document.documentElement;
-  function align(){
-    const full=mobile()&&(installed()||!!document.fullscreenElement);
-    const shift=full?horizontalShift(innerWidth,innerHeight,screen.width,screen.height,
-      screen.orientation?.angle??window.orientation):0;
-    root.style.setProperty('--screen-shift',displayShift(screenMode,innerWidth,innerHeight,shift)+'px');
-  }
-  align();
-  window.addEventListener('digirogue-align',align,{signal});
-  window.addEventListener('resize',align,{signal});
-  window.addEventListener('pageshow',align,{signal});
-  window.visualViewport?.addEventListener('resize',align,{signal});
-  screen.orientation?.addEventListener('change',align,{signal});
-  document.addEventListener('fullscreenchange',align,{signal});
-  document.addEventListener('visibilitychange',align,{signal});
-  signal.addEventListener('abort',()=>root.style.removeProperty('--screen-shift'),{once:true});
-}
-
 export function installDisplay(signal:AbortSignal){
-  alignDisplay(signal);
   if(import.meta.env.PROD&&'serviceWorker' in navigator){
     const root=new URL(import.meta.env.BASE_URL,location.href);
     void navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.href})
