@@ -1,3 +1,4 @@
+import {rareFrame} from '../content/rarePalette';
 import {regions} from '../battle/encounters';
 import {spriteUrl} from '../content/sprites';
 import { mountTower } from '../ui/tower';
@@ -91,13 +92,13 @@ export class BootScene extends Phaser.Scene {
         const left = side === 'player';
         const id = battle?.[side].speciesId ?? (left !== swap ? 'agumon' : 'bokomon');
         const unit = this.add.container();
+        const key=battle?.[side].rare?'rare:'+id:id;
         this.units.set(side, unit);
-        if (this.textures.exists(id + 1) && this.textures.exists(id + 2)) {
-          const sprite = this.add.image(0, 0, id + 1).setOrigin(.5, 67 / 72).setFlipX(left);
-          if(battle?.[side].rare)sprite.setTint(0xffdb82);
+        if (this.textures.exists(key + 1) && this.textures.exists(key + 2)) {
+          const sprite = this.add.image(0, 0, key + 1).setOrigin(.5, 67 / 72).setFlipX(left);
           unit.add(sprite);
           const timer = this.time.addEvent({ delay: 500, loop: true, callback: () => {
-            sprite.setTexture(sprite.texture.key === id + 1 ? id + 2 : id + 1);
+            sprite.setTexture(sprite.texture.key === key + 1 ? key + 2 : key + 1);
           } });
           unit.once('destroy', () => timer.remove());
         } else {
@@ -139,6 +140,20 @@ export class BootScene extends Phaser.Scene {
         this.load.once('complete',()=>resolve());
         this.load.start();
       });
+      for(const side of sides){
+        const f=battle[side];
+        if(!f.rare)continue;
+        for(const n of [1,2]){
+          const source=f.speciesId+n,key='rare:'+source;
+          active.add(key);
+          if(this.textures.exists(key)||!this.textures.exists(source))continue;
+          const image=this.textures.get(source).getSourceImage();
+          if(image instanceof HTMLImageElement||image instanceof HTMLCanvasElement){
+            this.textures.addCanvas(key,rareFrame(image))?.setFilter(Phaser.Textures.FilterMode.NEAREST);
+            frames.add(key);
+          }
+        }
+      }
       show(false,battle);
       releaseFrames(active);
       current=visible;

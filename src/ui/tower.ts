@@ -1,3 +1,4 @@
+import {rareFrame} from '../content/rarePalette';
 import {rivalOf,rivalName,rivalTeam} from '../battle/rivals';
 import {version} from '../../package.json';
 import {axes,labels} from '../battle/individual';
@@ -45,14 +46,14 @@ function icon(k:string){
   return `<img alt="" src="${import.meta.env.BASE_URL}assets/reference/pokerogue-assets/images/items/${name}.png">`;
 }
 
-function art(id:string, locked=false) {
+function art(id:string, locked=false,rare=false) {
   const url=spriteUrl(id,locked?'secret':'idle_01');
-  return '<img loading="lazy" alt="" draggable="false" src="'+url+'">';
+  return '<img '+(rare&&!locked?'data-rare ':'')+'loading="lazy" alt="" draggable="false" src="'+url+'">';
 }
 
 function card(f:Fighter,index:number,caption:string,disabled=false) {
   return `<button class="party-card" data-slot="${index}" ${disabled ? 'disabled':''}>
-    <small>${caption}</small><div class="portrait">${art(f.speciesId)}</div>
+    <small>${caption}</small><div class="portrait">${art(f.speciesId,false,f.rare)}</div>
     <b>${f.rare?'✦ ':''}${f.name}</b><span>Lv.${f.level} · ${f.attribute} · ${f.type}</span>
     <meter min="0" max="${f.maxHp}" value="${f.hp}"></meter>
     <span>HP ${f.hp}/${f.maxHp}${f.status?" · "+f.status:""}</span>${f.trait?'<small>'+f.trait+'</small>':''}</button>`;
@@ -65,6 +66,12 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   sheet.style.setProperty('--night',`url("${import.meta.env.BASE_URL}assets/backgrounds/night.png")`);
   parent.append(sheet);
   const controller=new AbortController();
+  sheet.addEventListener('load',event=>{
+    const img=event.target;
+    if(!(img instanceof HTMLImageElement)||!img.hasAttribute('data-rare'))return;
+    img.removeAttribute('data-rare');
+    img.src=rareFrame(img).toDataURL();
+  },{capture:true,signal:controller.signal});
   installDisplay(controller.signal);
   const updateButton=gameUpdate(controller.signal);
   let storage:GameSaves|undefined;
@@ -226,7 +233,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     } finally { busy=false; sheet.inert=false; focusMenu(); }
   }
   const floorLabel=(r:NonNullable<Save['run']>)=>r.floor+10*(r.loop??0);
+  let announcedFloor=0;
   function start() {
+    announcedFloor=0;
     draft.clear();
     cleanup();
     filters.fill('');
@@ -445,7 +454,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         if(!entry.isIntersecting){
           if(button.firstChild)button.replaceChildren();
         }else if(!button.firstChild){
-          button.innerHTML=art(button.dataset.id!,button.disabled)+(button.disabled?'<i class="lock"></i>':'');
+          button.innerHTML=art(button.dataset.id!,button.disabled,save.rareScans?.includes(button.dataset.id!))+(button.disabled?'<i class="lock"></i>':'');
         }
       }
     },{root:tiles,rootMargin:'40% 40%'});
@@ -486,7 +495,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const id=ids[i];
       if(!id)return '<span></span>';
       const removable=draft.has(id);
-      return `<button data-remove="${id}" aria-label="${species(id).name} ${removable?'선택 해제':'편성 중'}" ${removable?'':'disabled'}>${art(id)}${removable?'<b>×</b>':''}</button>`;
+      return `<button data-remove="${id}" aria-label="${species(id).name} ${removable?'선택 해제':'편성 중'}" ${removable?'':'disabled'}>${art(id,false,save.rareScans?.includes(id))}${removable?'<b>×</b>':''}</button>`;
     }).join('');
     sheet.querySelectorAll<HTMLButtonElement>('[data-remove]:enabled').forEach(button=>button.onclick=()=>{
       draft.delete(button.dataset.remove!);
@@ -526,7 +535,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     bio.innerHTML=showChart?`
       <div class="iv-heading"><b>${row.name}</b><span>${row.attribute} · ${row.type}　${showBase?'종족값 합계 '+axes.reduce((sum,k)=>sum+row.base[k],0):trait}</span></div>
       ${showBase?baseChart(row.base):ivChart(save.starterIV![selected]!)}
-      <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`:`<div class="summary"><div class="portrait">${art(row.id)}</div>
+      <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`:`<div class="summary"><div class="portrait">${art(row.id,false,save.rareScans?.includes(row.id))}</div>
       <div><h2>${save.rareScans?.includes(selected)?'✦ ':''}${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
       <div class="routes" role="region" aria-label="기술과 특성, 진화 후보" tabindex="0">
       <div class="learn">${moves.map(m=>`<div><b>${m.name}</b><span>${m.type} · ${m.category}　${m.pp} PP</span></div>`).join('')}</div>
@@ -660,7 +669,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const again=()=>evolution(back,members(save.run!.battle).findIndex(p=>p.instance===f.instance));
     const tabs=party.map((p,i)=>`<button class="member ${i===index?'go':''}">${p.name} · Lv.${p.level}</button>`).join('');
     const choices=rows.map(o=>`<button class="route" ${o.reason?'disabled':''}>
-      <div class="portrait">${art(o.id,!!o.reason&&o.kind==='일반 진화')}</div>
+      <div class="portrait">${art(o.id,!!o.reason&&o.kind==='일반 진화',f.rare)}</div>
       <div><small>${o.kind}${o.partner?' · '+species(o.partner).name:''}</small>
       <b>${species(o.id).name}</b><span>${o.reason||'진화 가능 ▶'}</span></div></button>`).join('');
     panelList('진화 · 조그레스',`<div class="tabs">${tabs}</div>
@@ -681,7 +690,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const skills=learnedMoves(unit).filter(t=>!learned.has(t.id)).map(t=>move(t.id).name);
       const links=species(o.id).links.map(l=>species(l.id).name);
       const partners=o.partner?o.partners:[undefined];
-      panelList(o.kind+' 확인',`<div class="transform"><div class="portrait">${art(o.id)}</div>
+      panelList(o.kind+' 확인',`<div class="transform"><div class="portrait">${art(o.id,false,f.rare)}</div>
         <div><h2>${f.name} → ${unit.name}</h2><p>${f.attribute} · ${f.type} → ${unit.attribute} · ${unit.type}　Lv.${f.level}</p></div></div>
         ${unit.trait?'<p>특성　'+f.trait+' → '+unit.trait+' · '+descriptions[unit.trait]+'</p>':''}
         <div class="stats">${stats}</div><p>추가 습득　${skills.join(' · ')||'없음'}</p>
@@ -992,7 +1001,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
           return `<div><strong>${now[k]}</strong><em>${gain>0?'+'+gain:'—'}</em></div>`;
         }).join('');
         const added=row.added.map(id=>move(id).name).join(' · ');
-        return `<div class="gain-row"><div class="gain-name"><div class="portrait">${art(unit.speciesId)}</div>
+        return `<div class="gain-row"><div class="gain-name"><div class="portrait">${art(unit.speciesId,false,unit.rare)}</div>
           <div>${unit.name}<small>Lv.${row.from} → ${unit.level}</small></div></div>${stats}</div>
           ${added?'<p>새 기술　'+added+'</p>':''}`;
       }).join('');
@@ -1026,6 +1035,31 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       ()=>void update(next=>decideSkill(next.run!,slot),done),()=>growthScreen(done)));
   }
 
+  async function announceRival(r:NonNullable<Save['run']>){
+    const floor=floorLabel(r);
+    if(!r.rival?.length||r.battle.turn!==1||announcedFloor===floor)return;
+    announcedFloor=floor;
+    const banner=document.createElement('button');
+    banner.className='rival-entry';
+    banner.type='button';
+    banner.innerHTML=`<span class="rival-band">
+      <span class="rival-title"><small>${floor}층　/　${rivalName(rivalOf(r))}</small><strong>라이벌전</strong></span>
+      <span class="rival-versus">VS</span>
+      <span class="rival-lineup">${r.rival.map(id=>art(id)).join('')}</span>
+    </span>`;
+    parent.append(banner);
+    await new Promise<void>(resolve=>{
+      const done=()=>{
+        clearTimeout(timer);
+        controller.signal.removeEventListener('abort',done);
+        banner.remove();
+        resolve();
+      };
+      const timer=window.setTimeout(done,Math.max(950,1800/(r.rate??1)));
+      banner.onclick=done;
+      controller.signal.addEventListener('abort',done,{once:true});
+    });
+  }
   async function render() {
     cleanup();
     const r=save.run!;
@@ -1087,6 +1121,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       conditions.textContent=statuses.join(' · ');
       label.append(conditions);
     }
+    await announceRival(r);
   }
   function focusMenu(){
     if(busy||sheet.hidden||sheet.contains(document.activeElement))return;
