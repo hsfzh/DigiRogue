@@ -299,6 +299,33 @@ def specialize(species, moves, source):
             base.update(zip(base,values))
 
 
+# 게임용 부속성. 공식 속성과 카드 원자료는 보존한다.
+PARTNER_TYPES = {
+    # 초궁극체: 왕룡검, 성검의 정화, 검과 방패의 근접전, 태양, 소멸의 안개
+    "alphamon-ouryuken": "드래곤", "imperialdramon-paladin-mode": "페어리",
+    "ragnalordmon": "격투", "gracenovamon": "불꽃", "proximamon": "고스트",
+    # 지각 변동, 굴착 장비, 육중한 돌진과 고대 광물
+    "ultimatebrachiomon": "땅", "heavyleomon": "땅", "grandlocomon": "땅",
+    "dinorexmon": "땅", "ancientvolcamon": "바위", "granddracumon": "바위",
+    "cannondramon": "바위",
+    # 수중 포격, 해상 전투와 냉기 무장
+    "aegisdramon": "물", "gigaseadramon": "물", "cthyllamon": "물",
+    "metalgarurumon-black": "얼음", "zdgarurumon": "얼음",
+    # 탄환, 음파, 전자포와 공중 기동
+    "magnakidmon": "노말", "gundramon": "노말", "metaletemon": "노말",
+    "shoutmon-dx": "노말", "zekegreymon": "전기", "cherubimon-vice": "전기",
+    "rusttyranomon": "전기", "magnagarurumon": "비행", "brigadramon": "비행",
+    # 독성 물질, 망령, 환술, 식물
+    "devitamamon": "독", "donedevimon": "독", "platinumnumemon": "독",
+    "deathmon": "고스트", "arcturusmon": "고스트", "piemon": "에스퍼", "plutomon": "에스퍼",
+    "lotusmon": "풀", "noblepumpmon": "풀",
+    # 근접전과 성스러운 에너지
+    "shroudmon": "격투", "justimon-critical-arm": "격투",
+    "lordknightmon": "페어리", "magnamon": "페어리",
+    "shoutmon-x7": "불꽃",
+}
+
+
 def balance(species, skills, source):
     moves = {m["id"]: m for m in skills}
     for kind, ids in RETYPED.items():
@@ -324,4 +351,9 @@ def balance(species, skills, source):
     specialize(species, moves, source)
     for f in species:
         if not f["boss"]:
+            tune_learn(f, moves)
+    # 기존 종족값과 습득 기술을 확정한 뒤 새 자속 공격기만 보완한다.
+    for f in species:
+        if f["id"] in PARTNER_TYPES:
+            f["type"] = PARTNER_TYPES[f["id"]]
             tune_learn(f, moves)

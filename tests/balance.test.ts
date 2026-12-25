@@ -80,3 +80,15 @@ it('원전 필살기 습득과 단일 공격 분류의 종족값 성향을 보�
     expect(categories.has('물리')?diff:-diff,f.name).toBeGreaterThanOrEqual(0);
   }
 });
+
+it('궁극체는 18개 부속성에 고르게 분포하고 초궁극체의 복합 조합은 겹치지 않는다',()=>{
+  const mega=data.species.filter(f=>f.stage===3);
+  for(const type of Object.keys(data.chart)){
+    const n=mega.filter(f=>f.type===type).length;
+    expect(n,type).toBeGreaterThanOrEqual(5);
+    expect(n,type).toBeLessThanOrEqual(16);
+  }
+  const ultimate=data.species.filter(f=>f.stage===4);
+  expect(new Set(ultimate.map(f=>f.type)).size).toBeGreaterThanOrEqual(10);
+  expect(new Set(ultimate.map(f=>f.attribute+f.type)).size).toBe(ultimate.length);
+});

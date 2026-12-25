@@ -124,6 +124,19 @@ export interface Save {
 }
 export const members=(s:Battle)=>[s.player,...s.playerBench];
 
+// 이전 버전의 층 진입 저장본에도 새 부속성과 특성을 적용한다. 장착 기술과 PP는 유지한다.
+export function syncPartnerTypes(run:Run){
+  const b=run.battle;
+  for(const f of [...members(b),b.enemy,...b.enemyBench,run.candidate]){
+    if(!f)continue;
+    const type=species(f.speciesId).type;
+    if(f.nativeType===type)continue;
+    if(f.type===f.nativeType)f.type=type;
+    f.nativeType=type;
+    if(f.trait)f.trait=traitFor(f.speciesId,!!f.latent);
+  }
+}
+
 export function roll(s:Battle,limit=1) {
   let x=s.seed || 1;
   x^=x<<13; x^=x>>>17; x^=x<<5;

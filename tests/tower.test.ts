@@ -2,7 +2,7 @@ import {claim} from '../src/battle/loot';
 import { species } from '../src/content/catalog';
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { begin, enter, lead, members, recruit, scanChance, starters, takeTurn, type Save } from '../src/battle/tower';
+import { syncPartnerTypes, begin, enter, lead, members, recruit, scanChance, starters, takeTurn, type Save } from '../src/battle/tower';
 import { canSwitch, fighter, resolveTurn, training } from '../src/battle/turn';
 
 function fresh(seed=1) {
@@ -166,4 +166,15 @@ describe('시작과 편성',()=>{
     expect(run.battle.turn).toBe(turn);
     expect(run.battle.enemy.slots[0]!.pp).toBe(pp);
   });
+});
+
+it('이전 저장을 이어갈 때 새 부속성을 반영하고 현재 장착 기술과 PP를 보존한다',()=>{
+  const {run}=fresh();
+  const unit=fighter('ultimatebrachiomon',70,run.battle.player.iv);
+  unit.nativeType=unit.type='강철';
+  unit.slots[0]!.pp=1;
+  const slots=structuredClone(unit.slots);
+  run.battle.playerBench.push(unit);
+  syncPartnerTypes(run);
+  expect(unit).toMatchObject({type:'땅',nativeType:'땅',slots});
 });

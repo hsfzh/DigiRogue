@@ -12,7 +12,7 @@ import {descriptions,traitFor,combos,activeCombos} from '../battle/traits';
 import {partners,callPartner,options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,guardian,regionOptions,regions} from '../battle/encounters';
 import {partyLimit,gear,gearPool,learnedMoves} from '../battle/loot';
-import {tactic,prepare,roll,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
+import {syncPartnerTypes,tactic,prepare,roll,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
 import {rooms,loss,events,eventEnabled,chooseEvent,visit,rest,research,leave,specialPrice,specialBuy} from '../battle/rooms';
 import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,isScanner,items,rerollPrice,scanners,upgrades,usable,use} from '../battle/loot';
 import {advance,refresh,escapeBattle} from '../battle/tower';
@@ -303,6 +303,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       if(save.run){
         const r=save.run;
         migrateItems(r);
+        syncPartnerTypes(r);
         const end=zone(r.floor)*10;
         r.guardians??={};
         if(r.floor<end)r.guardians[end]=guardian(end,()=>roll(r.battle),r.guardians[end]);
