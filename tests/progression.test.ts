@@ -18,6 +18,26 @@ function setup(id='agumon',level=5) {
   return {r,save,b:r.battle};
 }
 describe('100층 타워',()=>{
+  it('수호자 단계와 후보 수를 확인하고 이전 저장에서 잘못된 예고만 교체한다',()=>{
+    const stages=[0,1,1,2,2,3,3,3,4,3];
+    const sizes=[39,152,152,199,199,163,163,163,9,1];
+    stages.forEach((stage,i)=>{
+      const floor=(i+1)*10;
+      const pool=new Set(Array.from({length:500},(_,n)=>guardian(floor,()=>n/500)));
+      expect(pool.size).toBe(sizes[i]);
+      for(const id of pool){
+        expect(species(id).stage).toBe(stage);
+        expect(guardian(floor,()=>{throw Error('재추첨');},id)).toBe(id);
+      }
+    });
+    for(const [floor,old] of [[10,'greymon'],[30,'metalgreymon'],[50,'wargreymon'],[90,'wargreymon']] as const){
+      const r=begin('agumon',['agumon'],42);
+      r.phase='선택';r.floor=floor;r.guardians={[floor]:old};
+      enter(r);
+      expect(r.battle.enemy.speciesId).toBe(r.guardians![floor]);
+      expect(species(r.battle.enemy.speciesId).stage).toBe(stages[floor/10-1]);
+    }
+  });
   it('1층부터 100층까지 저장 복원, 수호자 10전, 완전 회복, 마지막 정산과 중복 방지',()=>{
     let save:Save={version:1,run:begin('agumon',['agumon'],42),unlocked:['agumon']};
     enter(save.run!);
@@ -37,11 +57,11 @@ describe('100층 타워',()=>{
       const b=r.battle,g=b.enemy;
       expect(b.levelCap).toBe(cap(floor));
       expect(g.boss).toBe(floor%10===0);
-      if(!r.rival)expect(species(g.speciesId).stage).toBeLessThan(4);
+      if(!r.rival&&!g.boss)expect(species(g.speciesId).stage).toBeLessThan(4);
       if(g.boss){
         bosses++;
         expect(g.speciesId).toBe(r.guardians![floor]);
-        expect(species(g.speciesId).stage).toBe(floor<=20?1:floor<=40?2:3);
+        expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,4,3][floor/10-1]);
         expect(canScan(r)||canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
         expect(g.maxHp).toBe(Math.floor(normal.maxHp*(floor===10?100:floor===20?110:floor===100?145:floor>=60?225:160)/100));

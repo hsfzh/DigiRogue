@@ -1,14 +1,29 @@
 import data from '../../data/game.json';
-import {species} from '../content/catalog';
+import {move,species,type Species} from '../content/catalog';
 import {regular} from './evolution';
 
 export const areas=['시작의 숲','빙결 호수','폐기 공장','하늘 정원','심해 회랑','잿빛 화산','봉인 성역','강철 요새','붕괴 지대','중앙 서버'];
 export const zone=(floor:number)=>Math.ceil(floor/10);
 export const cap=(floor:number)=>Math.max(12,zone(floor)*10);
-export function guardian(floor:number,random:()=>number){
+const firstGuardianLevel=6;
+function strongRookie(f:Species){
+  return f.learn.filter(t=>t.level<=firstGuardianLevel).slice(-4).some(t=>{
+    const m=move(t.id);
+    const primary=m.category==='물리'?f.base.attack>=f.base.spAttack:
+      m.category==='특수'&&f.base.spAttack>=f.base.attack;
+    return primary&&m.power>=55&&m.power<=80&&(m.accuracy>=90||m.accuracy<0);
+  });
+}
+const guardianPools=[0,1,2,3,4].map(stage=>data.species
+  .filter(f=>f.stage===stage&&!f.boss&&(stage!==0||strongRookie(f)))
+  .map(f=>f.id).sort());
+
+export function guardian(floor:number,random:()=>number,previous?:string){
   if(floor===100)return data.finalBoss;
-  const stage=floor<=20?1:floor<=40?2:3;
-  const ids=data.species.filter(f=>f.stage===stage&&!f.boss).map(f=>f.id).sort();
+  const stage=floor===10?0:floor<=30?1:floor<=50?2:floor<=80?3:4;
+  const ids=guardianPools[stage]!;
+  // 유효한 예고는 유지하고 이전 규칙으로 배정된 후보만 다시 뽑는다.
+  if(previous&&ids.includes(previous))return previous;
   return ids[Math.floor(random()*ids.length)]!;
 }
 export function foeLevel(floor:number,random:()=>number,elite=false){
@@ -17,7 +32,7 @@ export function foeLevel(floor:number,random:()=>number,elite=false){
   if(floor%10===0){
     // 레벨을 고정해도 후속 개체값 추첨 순서는 유지한다.
     const variation=random()*2-1;
-    if(floor===10)return 6;
+    if(floor===10)return firstGuardianLevel;
     if(floor===20)return 14+Math.round(variation);
     return Math.min(floor,Math.round(floor*Math.min(1,.7+(floor-20)*.01)+variation));
   }

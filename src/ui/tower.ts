@@ -272,7 +272,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         const r=save.run;
         migrateItems(r);
         const end=zone(r.floor)*10;
-        (r.guardians??={})[end]??=guardian(end,()=>roll(r.battle));
+        r.guardians??={};
+        if(r.floor<end)r.guardians[end]=guardian(end,()=>roll(r.battle),r.guardians[end]);
         if(r.phase==='정비'||r.phase==='거점')prepare(r);
       }
       if (!save.run) return pick();

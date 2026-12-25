@@ -280,7 +280,8 @@ export function enter(run:Run) {
   if(run.phase!=='선택')delete run.room;
   b.levelCap=cap(floor);
   const end=zone(floor)*10;
-  (run.guardians??={})[end]??=guardian(end,random);
+  run.guardians??={};
+  run.guardians[end]=guardian(end,random,run.guardians[end]);
   const level=foeLevel(floor,random,run.elite);
   Object.assign(b,{field:{},pending:{},terrain:'',weather:'',bonus:0,last:0,turn:1,result:'진행'});
   const owned=new Set(members(b).map(f=>f.speciesId));
