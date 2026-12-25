@@ -167,7 +167,7 @@ it('진화 후 바뀐 부속성의 공격기를 먼저 제안하며 기존 기�
   expect(unit.slots).toEqual(before.slots);
 });
 
-it('합체형 초궁극체 13종은 실제 조그레스 조합으로 도달하며 칩과 파트너를 소모한다',()=>{
+it('합체형 초궁극체 13종은 칩과 파트너 중 선택한 자원만 소모한다',()=>{
   const reached=new Set<string>();
   for(const f of data.species)for(const link of f.links){
     if(!link.partner||!data.species.some(row=>row.id===link.id&&row.stage===4))continue;
@@ -176,10 +176,17 @@ it('합체형 초궁극체 13종은 실제 조그레스 조합으로 도달하�
     run.chips=1;
     run.battle.player=fighter(f.id,5,firstAgumon);
     run.battle.playerBench=[{...fighter(link.partner,5,firstAgumon),instance:1}];
+    expect(()=>evolve({version:1,unlocked:[],run},0,link.id,2)).toThrow();
+    expect(run.chips).toBe(1);
+    const copy=structuredClone(run);
+    evolve({version:1,unlocked:[],run:copy},0,link.id);
+    expect(copy.chips).toBe(0);
+    expect(copy.battle.playerBench).toEqual(run.battle.playerBench);
+    expect(copy.battle.player.speciesId).toBe(link.id);
     evolve({version:1,unlocked:[],run},0,link.id,1);
     expect(run.battle.player.speciesId).toBe(link.id);
     expect(run.battle.playerBench).toHaveLength(0);
-    expect(run.chips).toBe(0);
+    expect(run.chips).toBe(1);
     reached.add(link.id);
   }
   expect(reached.size).toBe(13);

@@ -209,16 +209,23 @@ describe('진화 및 조그레스',()=>{
     expect(f.slots[0]!.pp).toBe(1);
     expect(save.owned).toContain('greymon');
   });
-  it('17종 조그레스의 모든 31개 방향에서 정확한 파트너와 칩을 검사한다',()=>{
+  it('17종 조그레스의 31개 방향에서 칩 단독과 파트너 단독을 각각 검사한다',()=>{
     const results=new Set<string>();let total=0;
     for(const row of data.species)for(const l of row.links){
       if(!l.partner)continue;
       total++;results.add(l.id);
       const {save,r,b}=setup(row.id);
       const partner={...fighter(l.partner,5,b.player.iv),instance:2,hp:0};
+      expect(()=>evolve(save,0,l.id)).toThrow();
+      expect(b.player.speciesId).toBe(row.id);
+      const copy=structuredClone(save);
+      copy.run!.chips=1;
+      evolve(copy,0,l.id);
+      expect(copy.run!.chips).toBe(0);
+      expect(copy.run!.battle.player.speciesId).toBe(l.id);
       b.playerBench=[structuredClone(partner)];
-      expect(()=>evolve(save,0,l.id,2)).toThrow();
-      r.chips=1;expect(()=>evolve(save,0,l.id,3)).toThrow();
+      expect(()=>evolve(save,0,l.id)).toThrow();
+      expect(team(r)).toHaveLength(2);
       evolve(save,0,l.id,2);
       expect(r.chips).toBe(0);
       expect(b.player.speciesId).toBe(l.id);
@@ -236,6 +243,7 @@ describe('진화 및 조그레스',()=>{
     const link=options(r,base).find(o=>o.partner==='aquilamon')!;
     evolve(save,2,link.id,5);
     expect(team(r).map(f=>f.instance)).toEqual([7,8]);
+    expect(r.chips).toBe(1);
     expect(r.inventory?.['터보']).toBe(1);
     expect(other.plugins).toEqual(['파워']);
   });

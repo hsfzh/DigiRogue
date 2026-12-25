@@ -5,7 +5,7 @@ import {species} from '../src/content/catalog';
 import {addStarter,begin,canEscape,canScan,cost,endless,enter,members,prepare,starterDraft,startingCost,takeTurn,type Save} from '../src/battle/tower';
 import {descriptions,synergy,traitFor} from '../src/battle/traits';
 import {resolveTurn} from '../src/battle/turn';
-import {callPartner,evolve,options,partners,setMove} from '../src/battle/evolution';
+import {evolve,options,setMove} from '../src/battle/evolution';
 import {chooseEvent,events} from '../src/battle/rooms';
 import {learnedMoves,rebuild} from '../src/battle/loot';
 
@@ -108,23 +108,19 @@ describe('도전과 수집',()=>{
     expect(learnedMoves(f).map(t=>t.id)).toEqual(expect.arrayContaining(skills));
     expect(f.speciesId).toBe('greymon');
   });
-  it('거점 호출로 조그레스 조건을 만족한다',()=>{
-    const r=begin('tailmon',['tailmon'],42);r.phase='거점';r.room='안전 거점';r.bits=600;r.chips=1;
-    expect(partners(r)).toContain('aquilamon');
-    callPartner(r,'aquilamon',1);expect(r.bits).toBe(300);
-    expect(options(r,r.battle.player).find(l=>l.partner==='aquilamon')?.reason).toBe('');
-    expect(()=>callPartner(r,'aquilamon',2)).toThrow();
-  });
-  it('조그레스 파트너를 마지막 대기 자리에 호출하고 교체한 동료의 장비를 돌려준다',()=>{
+  it('안전 거점에서 동료 호출 없이 칩만으로 합체하며 파티와 비트를 보존한다',()=>{
     const r=begin('tailmon',['tailmon'],42);
-    r.phase='거점';r.room='안전 거점';r.bits=300;
+    r.phase='거점';r.room='안전 거점';r.bits=300;r.chips=1;
     r.battle.playerBench=Array.from({length:5},(_,i)=>({...start().battle.player,instance:i+1}));
     r.battle.playerBench[4]!.plugins=['파워'];
-    expect(()=>callPartner(r,'aquilamon',6)).toThrow();
-    callPartner(r,'aquilamon',5);
-    expect(members(r.battle)).toHaveLength(6);
-    expect(r.battle.playerBench[4]!.speciesId).toBe('aquilamon');
-    expect(r.inventory?.['파워']).toBe(1);
+    const bench=structuredClone(r.battle.playerBench);
+    const link=options(r,r.battle.player).find(o=>o.partner==='aquilamon')!;
+    expect(link.reason).toBe('');
+    evolve({version:1,run:r,unlocked:['tailmon']},0,link.id);
+    expect(r.chips).toBe(0);
+    expect(r.bits).toBe(300);
+    expect(r.battle.playerBench).toEqual(bench);
+    expect(r.jogress![0]!.partner).toBeUndefined();
   });
   it('모든 사건에서 선택과 포기 후 진행된다',()=>{
     expect(events).toHaveLength(36);

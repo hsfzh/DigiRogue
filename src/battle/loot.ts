@@ -67,7 +67,7 @@ const supplies:Record<string,string>={
   '기본 스캐너':'체력이 낮을수록 스캔 성공률 상승','정밀 스캐너':'성공률 +15%p','고성능 스캐너':'성공률 +30%p',
   ...Object.fromEntries(patches.map(p=>[p.name,'HP '+p.heal+' 회복'])),'복구 키트':'기절한 동료 HP 40% 복구','PP 회복 셀':'기술 하나의 PP +10',
   '완전 복구 디스크':'기절 포함 HP 전부 회복 · 상태 해제','레벨업 데이터':'생존한 동료 레벨 +1',
-  '버스트 코어':'Lv.75 이상인 일부 궁극체를 초궁극체로 진화','진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'조그레스에 사용하는 자원','비트':'상점과 재추첨에 사용'
+  '버스트 코어':'Lv.75 이상인 일부 궁극체를 초궁극체로 진화','진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'파트너 대신 1개를 소모해 조그레스','비트':'상점과 재추첨에 사용'
 };
 export type Card={name:string;rank:number;qty:number};
 export type Market={cards:Card[];rolls:number;stock:Record<string,number>};

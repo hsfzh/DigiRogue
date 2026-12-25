@@ -34,7 +34,7 @@ export interface Run {
   event?:number;
   exchanged?:boolean;
   lab?:{key:string;choices:string[]};
-  jogress?:{instance:number;partner:number;from:string;to:string;mate:string}[];
+  jogress?:{instance:number;partner?:number;from:string;to:string;mate:string}[];
   rate?:1|2|3|4;
   settings?:Preferences;
   newBadges?:string[];
@@ -43,7 +43,6 @@ export interface Run {
   rival?:string[];
   rivalPlan?:RivalPlan;
   phaseNumber?:number;
-  recruitedAt?:number;
   research?:Record<string,number>;
   floor:number;
   bits:number;
@@ -259,7 +258,6 @@ export function tactic(floor:number){
 export function endless(run:Run){
   if(run.phase!=='클리어')throw new Error('클리어 필요');
   delete run.newBadges;
-  delete run.recruitedAt;
   run.loop=(run.loop??0)+1;run.floor=90;run.phase='정비';advance(run);
 }
 export function lead(run:Run,index:number) {
