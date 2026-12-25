@@ -373,7 +373,7 @@ export function enter(run:Run) {
 
 export function canScan(run:Run) {
   const {player,enemy}=run.battle;
-  return run.phase==='전투' && !run.rival && (!run.rookie||!species(enemy.speciesId).stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 && !enemy.boss &&
+  return run.phase==='전투' && !run.battle.pivot && !run.rival && (!run.rookie||!species(enemy.speciesId).stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 && !enemy.boss &&
     species(enemy.speciesId).stage<4 && player.hp>0 && !player.charge && !player.forced && !player.effects.recharge;
 }
 
@@ -496,7 +496,7 @@ export function refresh(run:Run){reroll(run,()=>roll(run.battle));}
 export function canEscape(run:Run){
   const {player:p,enemy,field}=run.battle;
   const x=p.effects;
-  return run.phase==='전투'&&!run.rival&&!enemy.boss&&!!p.hp&&!p.forced&&!p.charge&&!x.recharge&&!x.root&&!field.lock&&
+  return run.phase==='전투'&&!run.battle.pivot&&!run.rival&&!enemy.boss&&!!p.hp&&!p.forced&&!p.charge&&!x.recharge&&!x.root&&!field.lock&&
     (!(x.trapped||x.bind||x.octo)||p.type==='고스트');
 }
 export function escapeBattle(run:Run){
@@ -518,10 +518,12 @@ export function takeTurn(save:Save,input:Input):Action[] {
     if (!run.active.includes(b.player.instance)) run.active.push(b.player.instance);
     return [];
   }
+  if(b.pivot&&(typeof input!=='object'||!('switchTo' in input)||!b.playerBench[input.switchTo]?.hp))
+    throw new Error('교대 대상 선택 필요');
   const scanner=input==='scan'?scanners[0]:typeof input==='object'&&'scanner' in input?input.scanner:null;
   if (scanner && (!canScan(run)||!scanners.includes(scanner)||!amount(run,scanner))) throw new Error('스캔 불가');
   if (typeof input==='object'&&'item' in input) throw new Error('전투 중에는 도구를 직접 사용할 수 없습니다');
-  const enemy=chooseEnemy(b);
+  const enemy=b.pivot?(b.pivot.enemyMove??150):chooseEnemy(b);
   if (scanner) {
     grant(run,scanner,-1);
     if (Math.floor(roll(b,100))<scanChance(run,scanner)) {
@@ -553,10 +555,10 @@ export function takeTurn(save:Save,input:Input):Action[] {
     const arriving=b.playerBench[input.switchTo]!;
     if (!run.active.includes(arriving.instance)) run.active.push(arriving.instance);
   }
-  const {next,actions}=resolveTurn(b,typeof input==='number'||typeof input==='object'&&'switchTo' in input ? input:{scanFailed:true},enemy);
+  const stage=run.phaseNumber??1;
+  const limit=b.enemy.boss?phaseLimits(run.floor,b.enemy.maxHp)[stage-1]:undefined;
+  const {next,actions}=resolveTurn(b,typeof input==='number'||typeof input==='object'&&'switchTo' in input ? input:{scanFailed:true},enemy,!!limit);
   if(b.enemy.boss&&run.floor>=30&&next.result!=='패배'){
-    const stage=run.phaseNumber??1;
-    const limit=phaseLimits(run.floor,next.enemy.maxHp)[stage-1];
     if(limit&&b.enemy.hp>limit&&next.enemy.hp<=limit){
       run.phaseNumber=stage+1;
       next.enemy.hp=limit;

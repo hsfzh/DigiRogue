@@ -26,6 +26,7 @@ export interface Battle {
   player: Fighter;
   enemy: Fighter;
   manualReplacement?: boolean;
+  pivot?:{moveId:number;enemyMove?:number};
   playerBench: Fighter[];
   enemyBench: Fighter[];
   seed: number;
@@ -136,7 +137,7 @@ function unreachable(a:Fighter,b:Fighter,id:number) {
 export function canSwitch(s:Battle, index:number) {
   const f=s.player, x=f.effects;
   if (s.result!=='진행' || !s.playerBench[index]?.hp) return false;
-  return !f.hp || !(f.charge || f.forced || x.recharge || x.root || s.field.lock ||
+  return !!s.pivot || !f.hp || !(f.charge || f.forced || x.recharge || x.root || s.field.lock ||
     (x.trapped || x.bind || x.octo) && f.type!=='고스트');
 }
 
@@ -148,14 +149,16 @@ export function replaceFainted(s:Battle,index:number) {
 
 export type Command = number | { switchTo: number } | { scanFailed:true };
 
-export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(state)) {
+export function resolveTurn(state:Battle,command:Command,enemyId=state.pivot?.enemyMove??chooseEnemy(state),bossContinues=false) {
+  const pivot=state.pivot;
+  if(pivot&&(typeof command==='number'||!('switchTo' in command)))throw new Error('교대 대상 선택 필요');
   const isMove=typeof command==='number';
   const playerId=isMove ? command : 150;
   if (!state.player.hp) throw new Error('다음 출전자를 선택해야 한다');
   if (!isMove && 'switchTo' in command && !canSwitch(state,command.switchTo)) throw new Error('교체 불가');
   if (state.result!=='진행') throw new Error('이미 종료된 전투');
   for (const [actor,id] of [[state.player,playerId],[state.enemy,enemyId]] as const) {
-    if ((isMove || actor===state.enemy) && !choices(actor,state).includes(id)) throw new Error('사용할 수 없는 기술');
+    if (!pivot && (isMove || actor===state.enemy) && !choices(actor,state).includes(id)) throw new Error('사용할 수 없는 기술');
   }
   const s=structuredClone(state);
   const actions:Action[]=[];
@@ -369,7 +372,10 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
       else confuse(s,a,draw);
     }
     if ([205,301].includes(id) && (!continuation || a.repeat<4)) a.forced=id;
-    if ([369,521,812].includes(id) && hasBench && a.hp) swap(s,a,id,draw);
+    if ([369,521,812].includes(id) && hasBench && a.hp) {
+      if(a!==s.player||!s.manualReplacement)swap(s,a,id,draw);
+      else if(b.hp||s.enemyBench.some(f=>f.hp)||bossContinues)s.pivot={moveId:id};
+    }
     if ([509,525].includes(id) && !b.boss && !y.root && b.hp && actual) swap(s,b,id,draw);
     return true;
   }
@@ -415,7 +421,11 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
     actions.push(structuredClone(action));
   }
 
-  if (!isMove) {
+  if (pivot && !isMove && 'switchTo' in command) {
+    delete s.pivot;
+    swap(s,player,pivot.moveId,draw,command.switchTo);
+    if(pivot.enemyMove!==undefined)act(enemy,s.player,pivot.enemyMove);
+  } else if (!isMove) {
     const free='switchTo' in command && player.plugins?.includes('긴급 전송')&&!player.transferUsed;
     if(free)player.transferUsed=true;
     if ('switchTo' in command) swap(s,player,0,draw,command.switchTo);
@@ -423,11 +433,16 @@ export function resolveTurn(state:Battle,command:Command,enemyId=chooseEnemy(sta
     if(!free)act(enemy,s.player,enemyId);
   } else if (first==='player') {
     act(player,s.enemy,playerId);
+    if(s.pivot){
+      if(enemy.hp)s.pivot.enemyMove=enemyId;
+      return {next:s,log,actions};
+    }
     act(enemy,s.player,enemyId);
   } else {
     act(enemy,s.player,enemyId);
     act(player,s.enemy,playerId);
   }
+  if(s.pivot)return {next:s,log,actions};
   if (s.player.hp && s.enemy.hp) {
     endTurn(s,draw);
     triggerItems(s.player);triggerItems(s.enemy);

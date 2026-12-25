@@ -899,9 +899,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       available.forEach((k,i)=>on('#scanner'+i,()=>void choose({scanner:k})));
       on('#cancel',close);return;
     }
-    const forced=!b.player.hp;
+    const forced=!b.player.hp||!!b.pivot;
     const possible=b.playerBench.some((_,i)=>canSwitch(b,i));
-    show(`<div class="party box"><div class="party-head"><b>${forced?'다음 출전자 선택':'파티 교체'}</b>
+    show(`<div class="party box"><div class="party-head"><b>${b.pivot?move(b.pivot.moveId).name+' · 교대할 디지몬 선택':forced?'다음 출전자 선택':'파티 교체'}</b>
       ${forced?'':'<button id="cancel">닫기</button>'}</div>${cards('교체')}
       <p>${forced?'교체 턴 소모 없음':possible?'교체 시 1턴 소모':'교체 불가'}</p></div>`,'dialog');
     if (!forced) on('#cancel',close);
@@ -938,7 +938,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         paint(incoming,previous.enemy);
         await new Promise<void>(resolve=>window.setTimeout(resolve,220/(r.rate ?? 1)));
       }
-      let before=previous;
+      let before=typeof input==='object'&&'switchTo' in input
+        ?{...previous,player:previous.playerBench[input.switchTo]!}:previous;
       for (const a of actions) {
         if (controller.signal.aborted) return;
         await animate(a,r.rate ?? 1,(index=0)=>{
@@ -1076,7 +1077,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     close();
     clearBattle=mountTraining(parent,()=>{},animate,{run:r,menu,choose,blocked:()=>busy||modal});
     battleItems(r,r.battle.player);
-    if (!r.battle.player.hp) menu('교체');
+    if (!r.battle.player.hp||r.battle.pivot) menu('교체');
     const label=parent.querySelector<HTMLElement>('#turn')!;
     const [turn,...statuses]=(label.textContent ?? '').split(' · ');
     label.textContent=turn!;

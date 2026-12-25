@@ -285,7 +285,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
     }
   }, { signal: controller.signal });
   render();
-  if(live?.run.settings?.repeat&&battle.turn>1&&battle.player.hp)get('#fight').click();
+  if(live?.run.settings?.repeat&&!battle.pivot&&battle.turn>1&&battle.player.hp)get('#fight').click();
   return () => {
     controller.abort();
     hud.remove();
