@@ -24,6 +24,11 @@ export async function enterMobileGame(){
 }
 
 export function installDisplay(signal:AbortSignal){
+  if(import.meta.env.PROD&&'serviceWorker' in navigator){
+    const root=new URL(import.meta.env.BASE_URL,location.href);
+    void navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.href})
+      .catch(()=>{/* 일반 브라우저로 계속 실행한다. */});
+  }
   function resume(){
     if(!document.hidden&&mobile()&&installed())void landscape();
   }
