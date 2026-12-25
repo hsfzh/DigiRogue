@@ -10,6 +10,11 @@ export default defineConfig({
   plugins: [{
     name: 'digilog-assets',
     apply: 'build',
+    generateBundle(_,bundle){
+      const main=Object.values(bundle).find(chunk=>chunk.type==='chunk'&&chunk.isEntry&&chunk.name==='index');
+      if(!main)throw new Error('게임 시작 파일을 찾을 수 없습니다.');
+      this.emitFile({type:'asset',fileName:'version.json',source:JSON.stringify({file:main.fileName})});
+    },
     writeBundle(options) {
       const root=options.dir!;
       const reference='assets/reference/pokerogue-assets';

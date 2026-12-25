@@ -19,6 +19,7 @@ import {addStarter,cost,startingCost,endless,rivalTeam,enter, lastFloor, lead, m
 import type { Fighter } from '../battle/rules';
 import { mountTraining, panel } from './training';
 import {GameSaves,SaveError,type Conflict} from './cloudSaves';
+import {enterMobileGame,gameUpdate,installDisplay} from './mobile';
 import { mountAccount } from './account';
 import '../styles/tower.css';
 
@@ -62,6 +63,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   sheet.style.setProperty('--night',`url("${import.meta.env.BASE_URL}assets/backgrounds/night.png")`);
   parent.append(sheet);
   const controller=new AbortController();
+  installDisplay(controller.signal);
+  const updateButton=gameUpdate(controller.signal);
   let storage:GameSaves|undefined;
   let signedIn=false;
   let nickname='';
@@ -215,6 +218,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       <div class="title-actions"><button id="reset">데이터 초기화</button></div>
       <p id="reset-status" role="status"></p>`,'title');
     one('.title-actions').prepend(account);
+    sheet.append(updateButton);
     titleState();
     on('#reset',()=>{
       if(!connected)return;
@@ -234,6 +238,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     });
     on('#start',()=>void guard(async()=>{
       if(!connected)return;
+      void enterMobileGame();
       save=await progress();
       if(save.run){
         const r=save.run;

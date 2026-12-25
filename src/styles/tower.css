@@ -304,3 +304,8 @@
 }
 .partner-filters select:focus,.partner-filters select:has(option:checked:not([value=""])) {border-color:#ffcf64;color:#ffdf89}
 .empty-partner {grid-row:1/-1;display:grid;place-content:center;justify-items:center;gap:2cqw;color:#c1d9e4}
+
+.tower.title #game-update {
+  position:absolute;left:2cqw;top:1.5cqw;background:#163e53;color:#bdf9e9;
+  box-shadow:0 0 0 .22cqw #69c8bd;padding:1.2cqw;font-size:1.65cqw;
+}
