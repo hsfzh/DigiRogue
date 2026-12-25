@@ -5,7 +5,7 @@ import {recordGrowth,decideSkill,levelStats,begin,enter,advance,canEscape,canSca
 import {fighter,choices} from '../src/battle/turn';
 import {cap,guardian,wild,wildStage,foeLevel} from '../src/battle/encounters';
 import {evolve,options,unlockRoutes,setMove} from '../src/battle/evolution';
-import {rebuild,claim,grant,learnedMoves,team} from '../src/battle/loot';
+import {claimEvolutionReward,drawCards,isGear,rebuild,claim,grant,learnedMoves,team} from '../src/battle/loot';
 import {visit,leave,rest,chooseEvent,specialBuy,research} from '../src/battle/rooms';
 import {previewFactor,calculate} from '../src/battle/power';
 import {effectivePower} from '../src/battle/rules';
@@ -19,8 +19,8 @@ function setup(id='agumon',level=5) {
 }
 describe('100층 타워',()=>{
   it('수호자 단계와 후보 수를 확인하고 이전 저장에서 잘못된 예고만 교체한다',()=>{
-    const stages=[0,1,1,2,2,3,3,3,4,3];
-    const sizes=[39,152,152,199,199,159,159,159,13,1];
+    const stages=[0,1,1,2,2,3,3,3,4,4];
+    const sizes=[39,152,152,199,199,152,152,152,20,1];
     stages.forEach((stage,i)=>{
       const floor=(i+1)*10;
       const pool=new Set(Array.from({length:500},(_,n)=>guardian(floor,()=>n/500)));
@@ -61,7 +61,7 @@ describe('100층 타워',()=>{
       if(g.boss){
         bosses++;
         expect(g.speciesId).toBe(r.guardians![floor]);
-        expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,4,3][floor/10-1]);
+        expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,4,4][floor/10-1]);
         expect(canScan(r)||canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
         expect(g.maxHp).toBe(Math.floor(normal.maxHp*([90,100,135,145,160,225,225,225,225,145][floor/10-1]!)/100));
@@ -82,6 +82,17 @@ describe('100층 타워',()=>{
         const foe=r.battle.enemy;
         foe.hp=1;foe.type='노말';foe.slots=[{id:150,pp:1}];
         takeTurn(save,129);
+      }
+      if(floor===80){
+        expect(r.evolutionReward).toBe(true);
+        expect(()=>claim(r,0)).toThrow();
+        const copy=JSON.parse(JSON.stringify(r));
+        const beforeCore=copy.burstCores;
+        claimEvolutionReward(copy,1);
+        expect(copy.burstCores).toBe(beforeCore+1);
+        expect(copy.market).toEqual(r.market);
+        expect(()=>claimEvolutionReward(copy,0)).toThrow();
+        claimEvolutionReward(r,0);
       }
       expect(r.chips-before).toBe([50,80].includes(floor)?1:0);
       const earned=floor===100?6:floor%10===0?2:[8,25,45,65,85,95].includes(floor)?1:0;
@@ -326,5 +337,50 @@ describe('전투 후 성장 정산',()=>{
       expect(foeLevel(floor,()=>.999)).toBeLessThanOrEqual(cap(floor)+1);
     }
     expect(foeLevel(100,()=>0)).toBe(100);
+  });
+});
+
+describe('버스트 진화',()=>{
+  it.each([
+    ['shinegreymon','shinegreymon-burst-mode'],['miragegaogamon','miragegaogamon-burst-mode'],
+    ['rosemon','rosemon-burst-mode'],['ravmon','ravmon-burst-mode'],
+    ['dukemon','dukemon-crimson-mode'],['beelzebumon','beelzebumon-blast-mode'],
+    ['shoutmon-dx','shoutmon-x7']
+  ] as const)('%s에서만 %s로 진화한다',(id,result)=>{
+    const {r,save,b}=setup(id,74);
+    expect(data.species.filter(f=>f.links.some(l=>l.id===result)).map(f=>f.id)).toEqual([id]);
+    expect(species(result)).toMatchObject({stage:4,starter:false,links:[]});
+    grant(r,'버스트 코어',1);
+    expect(()=>evolve(save,0,result)).toThrow();
+    expect(r.burstCores).toBe(1);
+    b.player=rebuild(b.player,75);
+    delete r.burstCores;
+    expect(()=>evolve(save,0,result)).toThrow();
+    grant(r,'버스트 코어',1);
+    r.rookie=true;
+    expect(()=>evolve(save,0,result)).toThrow();
+    r.rookie=false;
+    const mate=fighter('agumon',5,b.player.iv);
+    b.playerBench=[mate];
+    evolve(save,0,result);
+    expect(b.player.speciesId).toBe(result);
+    expect(r.burstCores).toBe(0);
+    expect(b.playerBench).toEqual([mate]);
+    expect(options(r,b.player)).toHaveLength(0);
+  });
+  it('60층부터 희귀 코어가 등장하며 장비로 취급하지 않는다',()=>{
+    const {r}=setup();
+    expect(isGear('버스트 코어')).toBe(false);
+    const pool=(floor:number)=>{
+      r.floor=floor;
+      const cards=[];
+      for(let i=0;i<200;i++){
+        let step=0;
+        cards.push(...drawCards(r,()=>step++%2?i/200:floor===60?.5:.9));
+      }
+      return cards.find(c=>c.name==='버스트 코어');
+    };
+    expect(pool(59)).toBeUndefined();
+    expect(pool(60)?.rank).toBe(2);
   });
 });

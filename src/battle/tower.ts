@@ -3,10 +3,11 @@ import {guardianBonus,segmentCount} from './guardian';
 import {firstAgumon,recordScan} from './individual';
 import type {Stats} from '../content/catalog';
 import {incubate} from './eggs';
+import {neutral,stages} from './stages';
 import {enterTrait,traitFor} from './traits';
 import {cap,foeLevel,guardian,wild,zone,regionOptions} from './encounters';
 import {prepareRoutes,setMove} from './evolution';
-import { partyLimit,partyXpBonuses,gearXpBonuses,cooperationXp,balanceXp,learnedMoves,gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
+import { partyLimit,partyXpBonuses,gearXpBonuses,cooperationXp,balanceXp,learnedMoves,preferredAttack,gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
 import data from '../../data/game.json';
 import { move, species } from '../content/catalog';
 import { calculate } from '../battle/power';
@@ -18,6 +19,7 @@ const forestWild = data.species.filter(f=>f.stage===0 && !f.boss);
 export const lastFloor = 100;
 export type Room='일반전'|'엘리트'|'특별 상점'|'사건'|'보물'|'침식된 방'|'안전 거점';
 export interface Run {
+  leadStages?:{instance:number;values:typeof neutral};
   battle: Battle;
   phase: '준비'|'전투'|'영입'|'정비'|'패배'|'선택'|'거점'|'클리어';
   starter?:string;
@@ -50,6 +52,8 @@ export interface Run {
   patches:number;
   cores:number;
   chips:number;
+  burstCores?:number;
+  evolutionReward?:boolean;
   active:number[];
   candidate?: Fighter;
   reward:number;
@@ -79,6 +83,14 @@ export function recordGrowth(run:Run,previous:Fighter,unit:Fighter){
   const known=new Set(learnedMoves(previous).map(t=>t.id));
   const added=learnedMoves(unit).filter(t=>!known.has(t.id)).map(t=>t.id);
   const pending=added.filter(id=>!unit.slots.some(t=>t.id===id));
+  if(unit.speciesId!==previous.speciesId){
+    const best=preferredAttack(unit,unit.nativeType===previous.nativeType?known:undefined);
+    if(best){
+      const index=pending.indexOf(best.id);
+      if(index>=0)pending.splice(index,1);
+      pending.unshift(best.id);
+    }
+  }
   if(!levelUp&&!pending.length)return;
   const growth:NonNullable<Run['growth']>=run.growth??={rows:[],pending:[]};
   if(levelUp)growth.rows.push({instance:unit.instance,from:previous.level,before:levelStats(previous),added});
@@ -161,6 +173,20 @@ function create(s:Battle,id:string,level:number,instance:number,registered?:Stat
   return unit;
 }
 
+export function scanRecruit(f:Fighter){
+  const unit=fighter(f.speciesId,f.level,f.iv);
+  unit.instance=f.instance;
+  unit.history=f.history;
+  unit.hp=Math.ceil(unit.maxHp/2);
+  if(f.rare){
+    unit.rare=unit.latent=true;
+    equipRareMove(unit);
+  }
+  const best=preferredAttack(unit);
+  if(best)unit.slots[0]=best;
+  return unit;
+}
+
 function equipRareMove(f:Fighter){
   const skill=species(f.speciesId).learn.at(-1);
   if(skill&&!f.slots.some(t=>t.id===skill.id))f.slots.splice(3,1,{id:skill.id,pp:move(skill.id).pp});
@@ -176,7 +202,7 @@ export function begin(id:string,unlocked:string[],seed:number,latent=false,regis
   battle.player.latent=latent;
   battle.player.trait=traitFor(id,latent);
   battle.levelCap=12;
-  return {battle,starter:id,rivalPlan:planRival(seed),schedule:roll(battle)<.5,guardians:{10:guardian(10,()=>roll(battle))},phase:'준비',floor:1,bits:100,scans:3,failures:0,patches:2,cores:1,chips:0,
+  return {battle,starter:id,rivalPlan:planRival(seed),schedule:roll(battle)<.5,guardians:{10:guardian(10,()=>roll(battle))},phase:'준비',floor:1,bits:100,scans:3,failures:0,patches:2,cores:1,chips:0,burstCores:0,
     active:[],reward:0,scanned:false};
 }
 
@@ -241,12 +267,13 @@ export function lead(run:Run,index:number) {
   const b=run.battle;
   const next=b.playerBench[index];
   if (!next?.hp) throw new Error('선발 불가');
+  delete run.leadStages;
   b.playerBench[index]=b.player;
   b.player=next;
 }
 
 export function advance(run:Run,region?:number) {
-  if(run.phase!=='정비'||run.market) throw new Error('진행할 수 없는 상태');
+  if(run.phase!=='정비'||run.market||run.evolutionReward) throw new Error('진행할 수 없는 상태');
   if(run.floor===lastFloor) return;
   if(region!==undefined){
     if(run.floor%10||!regionOptions(run.battle.seed,run.region).includes(region))throw new Error('지역 선택 불가');
@@ -382,9 +409,13 @@ export function enter(run:Run) {
   const gear=tactic(floor);
   if(gear)for(const foe of [enemy,...b.enemyBench])foe.plugins=[gear];
   b.enemy=enemy;
+  const carry=run.leadStages;
+  delete run.leadStages;
+  const continuing=carry && carry.instance===b.player.instance && floor%10!==1 && !rivals.length && floor!==lastFloor;
+  for(const key of stages)b.player[key]=continuing?carry.values[key]:0;
   if(b.player.trait){
     enemy.trait=traitFor(enemy.speciesId,enemy.latent);
-    enterTrait(b.player,enemy);
+    if(!continuing)enterTrait(b.player,enemy);
     enterTrait(enemy,b.player);
   }
   run.active=[b.player.instance];
@@ -413,8 +444,19 @@ export function scannerProtected(run:Run){
   return run.failures===0 && count(run,'데이터 분석기')>0;
 }
 
+// 보상과 레벨업으로 전투 개체를 다시 만들어도 같은 선봉의 능력 단계만 이어진다.
+function rememberStages(run:Run){
+  delete run.leadStages;
+  const f=run.battle.player;
+  if(!f.hp||run.floor%10===0)return;
+  const values={...neutral};
+  for(const key of stages)values[key]=f[key];
+  run.leadStages={instance:f.instance,values};
+}
+
 function settle(save:Save) {
   const run=save.run!;
+  rememberStages(run);
   const s=run.battle;
   const reached=run.floor+10*(run.loop??0);
   save.best=Math.max(save.best??0,reached);
@@ -423,7 +465,7 @@ function settle(save:Save) {
   const avg=living.reduce((sum,f)=>sum+f.level,0)/Math.max(1,living.length);
   const balance=count(run,'균형 모듈');
   const cooperation=run.active.length>1?count(run,'협동 학습'):0;
-  const base=run.floor===100?450:[65,150,230,300][species(s.enemy.speciesId).stage]!;
+  const base=run.floor===100?450:[65,150,230,300,450][species(s.enemy.speciesId).stage]!;
   const source=(base*s.enemy.level/5+1)*(run.rival?1.5:1)*(run.floor>=10&&run.floor<20?1.25:1);
   const report:string[]=[];
   delete run.growth;
@@ -475,7 +517,8 @@ function settle(save:Save) {
       const qty=run.floor===10?2:1;
       grant(run,key,qty);report.push(key+' +'+qty);
     }
-    if([50,80].includes(run.floor)){run.chips++;report.push('조그레스 칩 +1');}
+    if(run.floor===80)run.evolutionReward=true;
+    if(run.floor===50){run.chips++;report.push('조그레스 칩 +1');}
   }
   if(run.room==='침식된 방'){
     const pool=gearPool(run,2),key=pool[Math.floor(roll(s,pool.length))]!;
@@ -504,7 +547,7 @@ export function recruit(run:Run,slot:number|null) {
   if (slot!==null) {
     if (!Number.isInteger(slot) || slot<0 || slot>=partyLimit || slot>members(b).length) throw new Error('잘못된 자리');
     for(const key of members(b)[slot]?.plugins??[]) grant(run,key,1);
-    if (slot===0) b.player=run.candidate;
+    if (slot===0) {delete run.leadStages;b.player=run.candidate;}
     else b.playerBench[slot-1]=run.candidate;
   }
   if(run.growth){
@@ -528,6 +571,7 @@ export function canEscape(run:Run){
 }
 export function escapeBattle(run:Run){
   if(!canEscape(run))throw new Error('도망 불가');
+  rememberStages(run);
   const b=run.battle;
   b.player=rebuild(b.player);b.playerBench=b.playerBench.map(f=>rebuild(f));
   run.reward=0;run.escaped=true;run.phase='정비';
@@ -555,17 +599,12 @@ export function takeTurn(save:Save,input:Input):Action[] {
     grant(run,scanner,-1);
     if (Math.floor(roll(b,100))<scanChance(run,scanner)) {
       const f=b.enemy;
-      const candidate=fighter(f.speciesId,f.level,f.iv);
-      candidate.instance=f.instance;
+      const candidate=scanRecruit(f);
       if(f.rare){
-        candidate.rare=candidate.latent=true;
         const rare=save.rareScans??=[];
         if(!rare.includes(f.speciesId))rare.push(f.speciesId);
-        equipRareMove(candidate);
       }
       if(b.player.trait)candidate.trait=traitFor(f.speciesId,candidate.latent);
-      candidate.history=f.history;
-      candidate.hp=Math.ceil(candidate.maxHp/2);
       run.candidate=candidate;
       run.scanned=true;
       const counts=save.scannedCount??={};counts[f.speciesId]=(counts[f.speciesId]??0)+1;

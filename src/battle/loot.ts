@@ -67,13 +67,13 @@ const supplies:Record<string,string>={
   '기본 스캐너':'체력이 낮을수록 스캔 성공률 상승','정밀 스캐너':'성공률 +15%p','고성능 스캐너':'성공률 +30%p',
   ...Object.fromEntries(patches.map(p=>[p.name,'HP '+p.heal+' 회복'])),'복구 키트':'기절한 동료 HP 40% 복구','PP 회복 셀':'기술 하나의 PP +10',
   '완전 복구 디스크':'기절 포함 HP 전부 회복 · 상태 해제','레벨업 데이터':'생존한 동료 레벨 +1',
-  '진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'조그레스에 사용하는 자원','비트':'상점과 재추첨에 사용'
+  '버스트 코어':'Lv.75 이상인 일부 궁극체를 초궁극체로 진화','진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'조그레스에 사용하는 자원','비트':'상점과 재추첨에 사용'
 };
 export type Card={name:string;rank:number;qty:number};
 export type Market={cards:Card[];rolls:number;stock:Record<string,number>};
 export const count=(r:Run,key:string)=>r.inventory?.[key] ?? 0;
-export const amount=(r:Run,k:string)=>k===scanners[0]?r.scans:k==='기본 패치'?r.patches:k==='진화 코어'?r.cores:k==='조그레스 칩'?r.chips:count(r,k);
-export const isGear=(k:string)=>!!gear[k]||k.endsWith(' 코어')&&k!=='진화 코어';
+export const amount=(r:Run,k:string)=>k===scanners[0]?r.scans:k==='기본 패치'?r.patches:k==='진화 코어'?r.cores:k==='조그레스 칩'?r.chips:k==='버스트 코어'?(r.burstCores??0):count(r,k);
+export const isGear=(k:string)=>!!gear[k]||k.endsWith(' 코어')&&k!=='진화 코어'&&k!=='버스트 코어';
 export const describe=(k:string)=>supplies[k]??upgrades[k]?.[2]??gear[k]?.[1]??k.split(' ')[0]+' 기술 위력 +20%';
 export const partyLimit=6;
 export const team=(r:Run)=>[r.battle.player,...r.battle.playerBench];
@@ -83,6 +83,7 @@ export function grant(r:Run,k:string,n:number) {
   else if(k===scanners[0]) r.scans+=n;
   else if(k==='기본 패치') r.patches+=n;
   else if(k==='진화 코어') r.cores+=n;
+  else if(k==='버스트 코어') r.burstCores=(r.burstCores??0)+n;
   else if(k==='조그레스 칩') r.chips+=n;
   else (r.inventory??={})[k]=count(r,k)+n;
 }
@@ -122,7 +123,7 @@ export function migrateItems(r:Run) {
     delete stock[k];
   }
 }
-const fits=(r:Run,c:Card)=>held(r,c.name)+c.qty<=(upgrades[c.name]?.[1]??(isGear(c.name)||['비트','진화 코어','조그레스 칩'].includes(c.name)?Infinity:9));
+const fits=(r:Run,c:Card)=>held(r,c.name)+c.qty<=(upgrades[c.name]?.[1]??(isGear(c.name)||['비트','진화 코어','조그레스 칩','버스트 코어'].includes(c.name)?Infinity:9));
 const cash=(rank:number)=>({rank,name:'비트',qty:money[rank]!});
 export const cost=(r:Run)=>(20+10*Math.ceil(r.floor/10))*2**r.market!.rolls;
 export const rerollPrice=(r:Run)=>Math.ceil(cost(r)*(r.market!.rolls?1:1-count(r,'재검색')*.25));
@@ -143,6 +144,7 @@ export function drawCards(r:Run,random:()=>number) {
   if(r.floor>=11) add(1,'정밀 스캐너',2);
   add(1,'고급 패치'); add(1,'복구 키트');
   if(r.floor>=31){add(2,'고성능 스캐너');add(3,'고성능 스캐너',2);}
+  if(r.floor>=60&&!r.rookie)add(2,'버스트 코어');
   add(2,'진화 코어');add(2,'레벨업 데이터');add(3,'조그레스 칩');add(3,'완전 복구 디스크');
   for(const [k,[rank]] of Object.entries({...gear,...upgrades})) add(rank,k);
   if(types.length) add(2,'타입 코어');
@@ -164,8 +166,16 @@ export function drawCards(r:Run,random:()=>number) {
 export function market(r:Run,random:()=>number):Market {
   return {cards:drawCards(r,random),rolls:0,stock:Object.fromEntries(goods(r).filter(g=>g.min<=r.floor).map(g=>[g.name,g.stock]))};
 }
+export const evolutionRewards=['조그레스 칩','버스트 코어'] as const;
+export function claimEvolutionReward(r:Run,index:number){
+  const name=evolutionRewards[index];
+  if(!name||!r.evolutionReward||r.floor!==80||r.phase!=='정비'||!r.market)throw new Error('진화 보상 선택 불가');
+  grant(r,name,1);
+  delete r.evolutionReward;
+  r.summary=(r.summary??'')+' · '+name+' +1';
+}
 function check(r:Run) {
-  if(!r.market||r.phase!=='정비') throw new Error('보상 선택 불가');
+  if(!r.market||r.evolutionReward||r.phase!=='정비') throw new Error('보상 선택 불가');
   return r.market;
 }
 export function buy(r:Run,k:string) {
@@ -194,6 +204,20 @@ export function learnedMoves(f:Fighter){
   for(const t of f.originalSlots??f.slots)bank.set(t.id,{...t});
   return [...bank.values()];
 }
+// 스캔과 진화에서 같은 기준으로 주력 자속기를 추천한다.
+export function preferredAttack(f:Fighter,exclude?:ReadonlySet<number>){
+  const row=species(f.speciesId);
+  const diff=row.base.attack-row.base.spAttack;
+  const eligible=(id:number)=>{
+    const m=move(id);
+    return m.type===row.type && m.power>0 && id!==165 &&
+      (m.category==='물리'?diff>=0:m.category==='특수'&&diff<=0);
+  };
+  if(f.slots.some(t=>eligible(t.id)))return;
+  return learnedMoves(f).filter(t=>eligible(t.id)&&t.pp>0&&!exclude?.has(t.id))
+    .sort((a,b)=>move(b.id).power-move(a.id).power)[0];
+}
+
 export function rebuild(f:Fighter,level=f.level) {
   const unit=fighter(f.speciesId,level,f.iv);
   unit.boss=false;

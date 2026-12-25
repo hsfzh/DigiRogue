@@ -131,6 +131,23 @@ def export():
              for m in dataset("data/디지로그_기술_효과.json", "번호").values()]
     display_moves(moves)
     balance(species, moves, source)
+    # 카드 원자료와 기존 능력치·기술 배분은 유지하고 플레이용 경로만 바꾼다.
+    burst = {
+        "shinegreymon": "shinegreymon-burst-mode",
+        "miragegaogamon": "miragegaogamon-burst-mode",
+        "rosemon": "rosemon-burst-mode",
+        "ravmon": "ravmon-burst-mode",
+        "dukemon": "dukemon-crimson-mode",
+        "beelzebumon": "beelzebumon-blast-mode",
+        "shoutmon-dx": "shoutmon-x7",
+    }
+    promoted = set(burst.values()) | {"armagemon"}
+    for row in species:
+        row["links"] = [link for link in row["links"] if link["id"] not in promoted]
+        if row["id"] in burst:
+            row["links"].append(dict(id=burst[row["id"]], partner=None))
+        if row["id"] in promoted:
+            row.update(stage=4, starter=False, starterCost=99)
     chart = {}
     section = plan.split("#### 기술 타입 배율")[1].split("#### 피해 처리 순서")[0]
     for line in section.splitlines():

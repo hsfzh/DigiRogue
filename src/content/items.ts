@@ -23,7 +23,7 @@ export const icons:Record<string,string>={
   '대타분쇄기':'black_belt',
   '기본 패치':'potion','좋은 패치':'super_potion','고급 패치':'hyper_potion','복구 키트':'revive','PP 회복 셀':'ether',
   '기본 스캐너':'scanner','정밀 스캐너':'scope_lens','고성능 스캐너':'multi_lens',비트:'nugget',
-  '완전 복구 디스크':'max_revive','진화 코어':'light_ball','조그레스 칩':'dubious_disc','레벨업 데이터':'rare_candy',
+  '완전 복구 디스크':'max_revive','버스트 코어':'griseous_core','진화 코어':'light_ball','조그레스 칩':'dubious_disc','레벨업 데이터':'rare_candy',
   '분석 렌즈':'wide_lens','경험치 증폭기':'exp_share','경험치 부적':'exp_charm','고급 경험치 부적':'super_exp_charm',
   '황금 경험치 부적':'golden_exp_charm','자동 복구':'healing_charm','할인 프로그램':'amulet_coin','균형 모듈':'exp_balance',
   '행운의 디지타마':'oval_charm','백업 시스템':'reviver_seed',파워:'burn_drive',터보:'shock_drive',생명:'healing_charm',

@@ -45,7 +45,7 @@ export function visit(r:Run,k:Room){
     r.battle.player.hp-=loss(r,15);
   }
   r.room=k;
-  if(k==='사건'){r.event=Math.floor(roll(r.battle,events.length));return;}
+  if(k==='사건'){delete r.leadStages;r.event=Math.floor(roll(r.battle,events.length));return;}
   if(k==='보물'){
     const key=draw(r,gearPool(r,1));
     grant(r,key,1);r.bits+=100;r.summary='100비트 · '+key+' 획득';r.phase='거점';return;

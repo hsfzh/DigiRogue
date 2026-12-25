@@ -2,7 +2,8 @@ import {claim} from '../src/battle/loot';
 import { species } from '../src/content/catalog';
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { syncPartnerData, begin, enter, lead, members, recruit, scanChance, starters, takeTurn, type Save } from '../src/battle/tower';
+import {visit} from '../src/battle/rooms';
+import { advance, escapeBattle, syncPartnerData, begin, enter, lead, members, recruit, scanChance, starters, takeTurn, type Save } from '../src/battle/tower';
 import { canSwitch, fighter, resolveTurn, training } from '../src/battle/turn';
 
 function fresh(seed=1) {
@@ -24,8 +25,8 @@ describe('시작과 편성',()=>{
     expect(species(id)).toMatchObject({stage:4,starter:false});
     expect(()=>begin(id,[id],1)).toThrow();
   });
-  it('초궁극체 제외 582종에 잠금 이미지가 있고 각각 출발 시 공격 가능한 다른 계열과 조우한다',()=>{
-    expect(starters).toHaveLength(582);
+  it('초궁극체 제외 574종에 잠금 이미지가 있고 각각 출발 시 공격 가능한 다른 계열과 조우한다',()=>{
+    expect(starters).toHaveLength(574);
     for (const row of starters) {
       expect(existsSync('assets/digimon/'+row.id+'/secret.png')).toBe(true);
       const r=begin(row.id,[row.id],13);
@@ -194,4 +195,52 @@ it('기존 파티의 초궁극체 공격 수치를 한 번만 갱신하고 잔�
   const snapshot=structuredClone(unit);
   syncPartnerData(run);
   expect(unit).toEqual(snapshot);
+});
+
+describe('구역 내 선봉 능력 단계',()=>{
+  it('승리와 저장 복원 후 상승과 하락을 유지하고 등장 효과를 중복 적용하지 않는다',()=>{
+    const {run,save}=fresh();
+    const {player,enemy}=run.battle;
+    Object.assign(player,{attackStage:2,defenseStage:-1,speedStage:1,accuracyStage:-2,evasionStage:3});
+    player.slots=[{id:129,pp:4}];
+    enemy.slots=[{id:150,pp:4}];
+    enemy.hp=1;
+    enemy.type='노말';
+    takeTurn(save,129);
+    expect(run.phase).toBe('정비');
+    const restored:typeof run=JSON.parse(JSON.stringify(run));
+    delete restored.market;
+    restored.battle.player.trait='순풍';
+    advance(restored);
+    expect(restored.battle.player).toMatchObject({defenseStage:-1,speedStage:1,accuracyStage:-2,evasionStage:3});
+    expect(restored.leadStages).toBeUndefined();
+  });
+
+  it.each([[2,3],[8,0],[10,3],[11,0],[100,0]] as const)('%i층 진입 시 특공 단계', (floor,value)=>{
+    const {run}=fresh();
+    run.battle.player.spAttackStage=3;
+    escapeBattle(run);
+    run.floor=floor-1;
+    enter(run);
+    expect(run.battle.player.spAttackStage).toBe(value);
+  });
+
+  it('선봉을 바꿨다가 복귀하거나 사건에 진입하면 초기화한다',()=>{
+    for(const event of [true,false]){
+      const {run}=fresh();
+      run.battle.player.spDefenseStage=-2;
+      escapeBattle(run);
+      expect(run.leadStages?.values.spDefenseStage).toBe(-2);
+      if(event){
+        run.floor=2;
+        advance(run);
+        visit(run,'사건');
+      }else{
+        run.battle.playerBench.push(fighter('bokomon',5,run.battle.player.iv));
+        lead(run,0);
+        lead(run,0);
+      }
+      expect(run.leadStages).toBeUndefined();
+    }
+  });
 });

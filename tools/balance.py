@@ -301,6 +301,34 @@ def specialize(species, moves, source):
 
 # 게임용 부속성. 공식 속성과 카드 원자료는 보존한다.
 PARTNER_TYPES = {
+    # 성장기
+    "monodramon": "격투", "ryudamon": "격투", "gumdramon": "격투",
+    "vorvomon": "바위", "gazimon": "독", "espimon": "고스트",
+    "jazamon": "비행", "ukkomon": "에스퍼", "lunamon": "물",
+    "angoramon": "에스퍼", "sangomon": "바위",
+    # 성숙기
+    "mercuremon": "에스퍼", "filmon": "전기", "starmon": "에스퍼",
+    "damemon": "독", "snatchmon": "독", "ballistamon": "전기",
+    "shoutmon-x4": "노말", "hoverespimon": "고스트", "duskmon": "고스트",
+    "wendimon": "격투", "publimon": "에스퍼", "porcupamon": "독",
+    "saberdramon": "고스트", "deltamon": "전기", "darktyranomon": "땅",
+    "strikedramon": "격투", "coredramon-green": "땅", "shellmon": "바위",
+    "gesomon": "독", "ebidramon": "벌레", "lavorvomon": "바위",
+    "youkomon": "에스퍼", "kyubimon": "고스트", "tyranomon": "땅",
+    "pegasmon": "페어리", "fairimon": "페어리", "tailmon": "페어리",
+    # 완전체
+    "kumbhiramon": "페어리", "sephirothmon": "에스퍼", "superstarmon": "에스퍼",
+    "pajiramon": "에스퍼", "loaderleomon": "땅", "locomon": "땅",
+    "tankdramon": "땅", "caturamon": "바위", "rebellimon": "바위",
+    "shootmon": "노말", "bigmamemon": "노말", "mamemon": "노말",
+    "stiffilmon": "격투", "jaegerdorulumon": "격투", "atlurballistamon": "전기",
+    "rapidmon": "전기", "rizegreymon": "불꽃", "megalogrowmon-orange": "불꽃",
+    "giromon": "전기", "kongoumon": "벌레", "metallifekuwagamon": "벌레",
+    "valvemon": "땅", "gigadramon": "독", "lamortmon": "격투",
+    "darksuperstarmon": "에스퍼", "bastemon": "에스퍼", "lucemon-falldown-mode": "페어리",
+    "marindevimon": "독", "raihimon": "격투", "fumamon": "고스트",
+    "kaiserleomon": "전기", "anomalocarimon": "바위", "gusokumon": "벌레",
+    "sirenmon": "노말", "omegashoutmon": "노말", "mastertyranomon": "땅",
     # 초궁극체: 왕룡검, 성검의 정화, 검과 방패의 근접전, 태양, 소멸의 안개
     "alphamon-ouryuken": "드래곤", "imperialdramon-paladin-mode": "페어리",
     "ragnalordmon": "격투", "gracenovamon": "불꽃", "proximamon": "고스트",
@@ -370,3 +398,170 @@ def balance(species, skills, source):
             shift = ULTIMATE_ATTACK_SHIFT[f["id"]]
             f["base"]["attack"] += shift
             f["base"]["spAttack"] -= shift
+    refine_learnsets(species, moves, source)
+
+
+# 주력 자속기와 보조 타점을 조정한다. 원전 필살기, 시작 네 칸, 연구 보상,
+# 다른 종이 배우지 않는 기술은 교체 대상에서 제외한다.
+COVERAGE = {
+    "노말": ("격투", "악"), "불꽃": ("땅", "바위"), "물": ("얼음", "풀"),
+    "전기": ("얼음", "강철"), "풀": ("독", "땅"), "얼음": ("물", "땅"),
+    "격투": ("바위", "악"), "독": ("악", "땅"), "땅": ("바위", "얼음"),
+    "비행": ("격투", "땅"), "에스퍼": ("페어리", "격투"), "벌레": ("비행", "악"),
+    "바위": ("땅", "격투"), "드래곤": ("불꽃", "강철"), "고스트": ("독", "페어리"),
+    "악": ("독", "강철"), "강철": ("땅", "전기"), "페어리": ("에스퍼", "불꽃"),
+}
+
+
+def refine_learnsets(species, moves, source):
+    from collections import Counter
+    uses = Counter(x["id"] for f in species for x in f["learn"])
+    pool = [m for m in moves.values() if m["id"] not in EXCLUDE
+            and m["category"] in (PHYSICAL, SPECIAL) and 35 <= m["power"] <= 130]
+    for f in species:
+        table, kind, stats = f["learn"], f["type"], f["base"]
+        final = table[-1]["id"]
+        seed = crc32(f["id"].encode())
+        diff = stats["attack"] - stats["spAttack"]
+        styles = [PHYSICAL] if diff > 0 else [SPECIAL] if diff < 0 else [PHYSICAL, SPECIAL]
+        protected = {t["번호"] for t in source[f["id"]]["습득표"] if t["선정근거"] == "필살기"}
+        protected.update(t["id"] for t in table[:4] + table[-1:])
+        known = {t["id"] for t in table}
+
+        def attack(m):
+            return m["category"] in (PHYSICAL, SPECIAL) and m["id"] != 165
+
+        def primary(m):
+            return m["type"] == kind and m["category"] in styles and m["power"] > 0 and m["id"] not in EXCLUDE
+
+        def choose(types, categories, target, low=40, high=120):
+            options = [m for m in pool if m["type"] in types and m["category"] in categories
+                       and m["id"] not in known and low <= m["power"] <= high]
+            return min(options, key=lambda m: (abs(m["power"]-target),
+                       crc32(str(m["id"]).encode(), seed)), default=None)
+
+        def assign(entry, skill, level):
+            if entry:
+                uses[entry["id"]] -= 1
+                known.remove(entry["id"])
+                entry["id"] = skill
+            else:
+                insert_skill(table, level, skill)
+            known.add(skill)
+            uses[skill] += 1
+
+        # 주력기 위력 구간을 확보하고 과도하게 늦은 기술을 앞당긴다.
+        for low, high, start, end in [(60, 79, 10, 20), (80, 95, 25, 40), (90, 110, 45, 60)]:
+            present = [x for x in table if start <= x["level"] <= end and primary(moves[x["id"]])
+                       and low <= moves[x["id"]]["power"] <= high]
+            if present:
+                protected.add(present[0]["id"])
+                continue
+            candidates = [x for x in table if x["level"] > end and x["id"] != final
+                          and primary(moves[x["id"]]) and low <= moves[x["id"]]["power"] <= high]
+            target = start + seed % (end-start+1)
+            if candidates:
+                entry = min(candidates, key=lambda x:x["level"])
+                protected.add(entry["id"])
+                table.remove(entry)
+                insert_skill(table, target, entry["id"])
+            else:
+                skill = choose([kind], styles, (low+high)//2, low, high)
+                if not skill and not any(x["level"] <= end and primary(moves[x["id"]])
+                                         and moves[x["id"]]["power"] >= low for x in table):
+                    skill = choose([kind], styles, high, low, min(130, high+20))
+                if skill:
+                    protected.add(skill["id"])
+                    assign(None, skill["id"], target)
+            table.sort(key=lambda x:x["level"])
+
+        # 후반에는 고위력기 또는 기존 주력기 중 강한 한 가지를 남긴다.
+        late = [x for x in table if x["level"] >= 65 and primary(moves[x["id"]])
+                and moves[x["id"]]["power"] >= 80]
+        if late:
+            protected.add(late[-1]["id"])
+        else:
+            target = 66 + seed % 15
+            skill = choose([kind], styles, 110, 80, 130)
+            if skill:
+                protected.add(skill["id"])
+                assign(None, skill["id"], target)
+            else:
+                spare = [x for x in table if x["id"] not in protected and primary(moves[x["id"]])
+                         and moves[x["id"]]["power"] >= 80]
+                if spare:
+                    entry = max(spare, key=lambda x:moves[x["id"]]["power"])
+                    protected.add(entry["id"])
+                    table.remove(entry)
+                    insert_skill(table, target, entry["id"])
+        table.sort(key=lambda x:x["level"])
+
+        # 같은 타입에 공격기가 몰리면 약점을 보완하고, 반대 성향의 중복기는 주력기로 바꾼다.
+        for _ in range(12):
+            attacks = [x for x in table if attack(moves[x["id"]])]
+            counts = Counter(moves[x["id"]]["type"] for x in attacks)
+            own = counts[kind]
+            main = sum(moves[x["id"]]["category"] in styles for x in attacks if moves[x["id"]]["type"] == kind)
+            categories = Counter(moves[x["id"]]["category"] for x in attacks if primary(moves[x["id"]]))
+            missing = min(styles, key=lambda c: categories[c])
+            other = max(v for k, v in counts.items() if k != kind) if len(counts)>1 else 0
+            need = own*10 < len(attacks)*4 or other > own or categories[missing] < 4
+            skew = main*10 < own*7
+            if not need and not skew and own*100 <= len(attacks)*55:
+                break
+            coverage = not need and own*100 > len(attacks)*55
+            candidates = []
+            for x in attacks:
+                mid = x["id"]
+                m = moves[mid]
+                if mid in protected or uses[mid] <= 1:
+                    continue
+                if coverage or (skew and not need):
+                    if skew and m["category"] in styles:
+                        continue
+                    if m["type"] != kind or (primary(m) and categories[m["category"]] <= 4):
+                        continue
+                elif m["type"] == kind:
+                    continue
+                candidates.append(x)
+            slot = max(candidates, key=lambda x: (counts[moves[x["id"]]["type"]],
+                       moves[x["id"]]["category"] not in styles, x["level"]), default=None)
+            level = slot["level"] if slot else 35
+            types = COVERAGE[kind] if coverage else [kind]
+            target = min(110, 50+level)
+            skill = choose(types, [missing], target, 35, min(130, target+20))
+            if not skill and need and main*10 >= (own+1)*7:
+                skill = choose(types, [PHYSICAL, SPECIAL], target, 35, 130)
+            if not skill and slot and (need or skew) and not coverage:
+                # 기술 풀이 작은 속성은 중복 타점만 줄인다.
+                table.remove(slot)
+                known.remove(slot["id"])
+                uses[slot["id"]] -= 1
+                continue
+            if not skill:
+                break
+            if coverage and slot and (own-1)*10 < len(attacks)*4:
+                slot = None
+            if not slot and coverage:
+                level = 45 + (seed + len(table)*13) % 34
+            assign(slot, skill["id"], level)
+
+        # 특화형은 공격 성향과 타입에 맞는 강화기를, 물리·쌍두 드래곤은 용의 춤을 배운다.
+        buff = None
+        if kind == "드래곤" and diff >= 0:
+            buff = 349
+        elif diff > 0 and not known.intersection({14, 336, 339, 349, 468, 526}):
+            if kind in ("강철", "벌레", "비행", "악", "풀"):
+                buff = 14
+            elif kind in ("격투", "바위", "땅"):
+                buff = 339
+        elif diff < 0 and not known.intersection({347, 417, 483, 526}):
+            if kind in ("악", "고스트", "독"):
+                buff = 417
+            elif kind in ("에스퍼", "페어리", "드래곤"):
+                buff = 347
+            elif kind == "벌레":
+                buff = 483
+        if buff and buff not in known:
+            assign(None, buff, 30 + seed % 16)
+        table.sort(key=lambda x:x["level"])

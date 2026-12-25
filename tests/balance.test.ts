@@ -2,6 +2,8 @@ import {expect,it} from 'vitest';
 import data from '../data/game.json';
 import origins from '../data/디지로그_종별_기술_습득표.json';
 import {move} from '../src/content/catalog';
+import {begin,recordGrowth,scanRecruit} from '../src/battle/tower';
+import {preview,evolve} from '../src/battle/evolution';
 import {fighter} from '../src/battle/turn';
 import {firstAgumon} from '../src/battle/individual';
 
@@ -81,7 +83,7 @@ it('원전 필살기 습득과 단일 공격 분류의 종족값 성향을 보�
   }
 });
 
-it('궁극체는 18개 부속성에 고르게 분포하고 초궁극체의 복합 조합은 겹치지 않는다',()=>{
+it('궁극체는 18개 부속성에 고르게 분포하고 백신·불꽃 조합만 두 초궁극체가 공유한다',()=>{
   const mega=data.species.filter(f=>f.stage===3);
   for(const type of Object.keys(data.chart)){
     const n=mega.filter(f=>f.type===type).length;
@@ -90,13 +92,14 @@ it('궁극체는 18개 부속성에 고르게 분포하고 초궁극체의 복�
   }
   const ultimate=data.species.filter(f=>f.stage===4);
   expect(new Set(ultimate.map(f=>f.type)).size).toBeGreaterThanOrEqual(10);
-  expect(new Set(ultimate.map(f=>f.attribute+f.type)).size).toBe(ultimate.length);
+  expect(ultimate.filter(f=>f.attribute+f.type==='백신불꽃').map(f=>f.id).sort()).toEqual(['gracenovamon','shinegreymon-burst-mode']);
+  expect(new Set(ultimate.map(f=>f.attribute+f.type)).size).toBe(ultimate.length-1);
 });
 
-it('초궁극체 13종의 공격 성향을 구분하고 기존 총합과 내구, 스피드를 유지한다',()=>{
+it('초궁극체 21종의 공격 성향을 구분하고 기존 총합과 내구, 스피드를 유지한다',()=>{
   const rows=data.species.filter(f=>f.stage===4);
   const styles=rows.map(f=>Math.sign(f.base.attack-f.base.spAttack));
-  expect([1,-1,0].map(style=>styles.filter(s=>s===style).length)).toEqual([6,5,2]);
+  expect([1,-1,0].map(style=>styles.filter(s=>s===style).length)).toEqual([8,6,7]);
   for(const [id,hp,attack,defense,spAttack,spDefense,speed] of [
     ['ragnalordmon',94,140,155,86,89,56],
     ['examon',122,135,104,85,91,83],
@@ -106,4 +109,78 @@ it('초궁극체 13종의 공격 성향을 구분하고 기존 총합과 내구,
   ] as const){
     expect(rows.find(r=>r.id===id)?.base,id).toEqual({hp,attack,defense,spAttack,spDefense,speed});
   }
+});
+
+it('성장기부터 완전체까지 모든 부속성이 단계별로 고르게 등장한다',()=>{
+  for(const [stage,min,max] of [[0,2,6],[1,6,10],[2,8,15]] as const){
+    for(const type of Object.keys(data.chart)){
+      const n=data.species.filter(f=>f.stage===stage&&f.type===type).length;
+      expect(n,type).toBeGreaterThanOrEqual(min);
+      expect(n,type).toBeLessThanOrEqual(max);
+    }
+  }
+});
+
+it('모든 종의 자속 비율, 성향과 레벨별 주력기를 보장한다',()=>{
+  for(const f of data.species){
+    const attacks=f.learn.map(t=>({...move(t.id),level:t.level}))
+      .filter(m=>m.category!=='변화'&&m.id!==165);
+    const own=attacks.filter(m=>m.type===f.type);
+    const diff=f.base.attack-f.base.spAttack;
+    const main=own.filter(m=>!diff||m.category===(diff>0?'물리':'특수'));
+    expect(own.length/attacks.length,f.name).toBeGreaterThanOrEqual(.4);
+    expect(own.length/attacks.length,f.name).toBeLessThanOrEqual(.55);
+    expect(main.length/own.length,f.name).toBeGreaterThanOrEqual(.7);
+    for(const [level,power] of [[20,60],[40,80]] as const){
+      expect(main.some(m=>m.level<=level&&m.power>=power),f.name).toBe(true);
+    }
+    expect(main.some(m=>m.level>=65&&m.power>=80),f.name).toBe(true);
+    if(f.type==='드래곤'&&diff>=0)expect(f.learn.some(t=>t.id===349),f.name).toBe(true);
+  }
+});
+
+it('일반 및 이로치 스캔 영입은 주력 자속기를 확보하고 희귀 기술을 유지한다',()=>{
+  for(const f of data.species.filter(row=>row.stage<4&&!row.boss)){
+    const diff=f.base.attack-f.base.spAttack;
+    for(const level of new Set([5,...f.learn.map(t=>t.level).filter(l=>l>5)])){
+      const wild=fighter(f.id,level,firstAgumon);
+      for(const rare of [false,true]){
+        wild.rare=rare;
+        const slots=scanRecruit(wild).slots.map(t=>move(t.id));
+        if(!slots.some(m=>m.type===f.type&&m.power>0&&m.id!==165&&
+          (!diff||m.category===(diff>0?'물리':'특수'))))throw new Error(f.name+' Lv.'+level);
+        if(rare&&!slots.some(m=>m.id===f.learn.at(-1)!.id))throw new Error(f.name+' 희귀 기술 누락');
+      }
+    }
+  }
+});
+
+it('진화 후 바뀐 부속성의 공격기를 먼저 제안하며 기존 기술은 그대로 둔다',()=>{
+  const run=begin('agumon',['agumon'],42);
+  const before=fighter('agumon',30,firstAgumon);
+  before.slots=[{id:33,pp:5},{id:10,pp:5},{id:52,pp:5},{id:43,pp:5}];
+  const unit=preview(before,'monochromon');
+  recordGrowth(run,before,unit);
+  const first=move(run.growth!.pending[0]!.id);
+  expect(first.type).toBe(unit.nativeType);
+  expect(first.category).toBe('특수');
+  expect(unit.slots).toEqual(before.slots);
+});
+
+it('합체형 초궁극체 13종은 실제 조그레스 조합으로 도달하며 칩과 파트너를 소모한다',()=>{
+  const reached=new Set<string>();
+  for(const f of data.species)for(const link of f.links){
+    if(!link.partner||!data.species.some(row=>row.id===link.id&&row.stage===4))continue;
+    const run=begin('agumon',['agumon'],42);
+    run.phase='정비';
+    run.chips=1;
+    run.battle.player=fighter(f.id,5,firstAgumon);
+    run.battle.playerBench=[{...fighter(link.partner,5,firstAgumon),instance:1}];
+    evolve({version:1,unlocked:[],run},0,link.id,1);
+    expect(run.battle.player.speciesId).toBe(link.id);
+    expect(run.battle.playerBench).toHaveLength(0);
+    expect(run.chips).toBe(0);
+    reached.add(link.id);
+  }
+  expect(reached.size).toBe(13);
 });

@@ -7,12 +7,15 @@ import type {Fighter} from './rules';
 
 export const mode='imperialdramon-fighter-mode';
 const threshold=(id:string)=>[0,15,32,55][species(id).stage]??Infinity;
-export const regular=(id:string)=>species(id).links.filter(l=>!l.partner&&l.id!==mode&&!species(l.id).boss);
+export const burstLevel=75;
+export const regular=(id:string)=>species(id).links.filter(l=>!l.partner&&l.id!==mode&&species(l.id).stage<4&&!species(l.id).boss);
 export function prepareRoutes(r:Run,random:()=>number){
   for(const f of team(r)){
     const id=f.speciesId;
     const order=regular(id).map(l=>l.id).sort();
-    if(f.routes?.[id]||!order.some(t=>threshold(t)<=f.level))continue;
+    const existing=f.routes?.[id];
+    if(existing)existing.order=existing.order.filter(t=>order.includes(t));
+    if(existing||!order.some(t=>threshold(t)<=f.level))continue;
     for(let i=order.length-1;i>0;i--){
       const j=Math.floor(random()*(i+1));
       [order[i],order[j]]=[order[j]!,order[i]!];
@@ -25,13 +28,15 @@ export function options(r:Run,f:Fighter){
   const links=species(f.speciesId).links;
   const interval=count(r,'진화 가속')?1:2;
   return links.map(l=>{
-    const kind=l.partner?'조그레스':l.id===mode?'모드 체인지':'일반 진화';
+    const burst=!l.partner&&species(l.id).stage===4;
+    const kind=l.partner?'조그레스':burst?'버스트 진화':l.id===mode?'모드 체인지':'일반 진화';
     const partners=team(r).filter(p=>p.instance!==f.instance&&p.speciesId===l.partner);
     const level=threshold(l.id);
     const next=level+interval*(Math.floor((f.level-level)/interval)+1);
     const open=plan&&((r.research?.[f.speciesId]??0)>=2||plan.core||plan.order.indexOf(l.id)<Math.ceil(plan.order.length/2)+Math.floor((f.level-level)/interval));
     const reason=r.rookie?'성장기 도전':!f.hp?'기절 상태':l.partner?
       [!partners.length?'파트너 없음':'',!r.chips?'칩 부족':''].filter(Boolean).join(' · '):
+      burst?[f.level<burstLevel?'Lv.'+burstLevel:'',!r.burstCores?'버스트 코어 부족':''].filter(Boolean).join(' · '):
       l.id===mode?'':f.level<level?'Lv.'+level:open?'':'다음 공개 Lv.'+next;
     return {...l,kind,partners,reason,locked:kind==='일반 진화'&&f.level>=level&&!open};
   });
@@ -58,6 +63,7 @@ export function evolve(save:Save,index:number,id:string,partner?:number){
   if(!link||link.reason||species(id).boss)throw new Error('진화 조건 불충족');
   if(link.partner&&!link.partners.some(p=>p.instance===partner))throw new Error('파트너 불일치');
   const unit=preview(f,id);
+  if(link.kind==='버스트 진화')r.burstCores=(r.burstCores??0)-1;
   if(link.partner){
     const mate=link.partners.find(p=>p.instance===partner)!;
     for(const item of mate.plugins??[])grant(r,item,1);
