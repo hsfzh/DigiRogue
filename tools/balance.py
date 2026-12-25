@@ -326,6 +326,13 @@ PARTNER_TYPES = {
 }
 
 
+# 초궁극체의 공격·특수공격 사이에서만 이동하는 값. 양수는 물리, 음수는 특수 우세.
+ULTIMATE_ATTACK_SHIFT = {
+    "ragnalordmon": 27, "examon": 25, "omegamon-zwart": 18,
+    "tyrantkabuterimon": 22, "gracenovamon": -27,
+}
+
+
 def balance(species, skills, source):
     moves = {m["id"]: m for m in skills}
     for kind, ids in RETYPED.items():
@@ -357,3 +364,9 @@ def balance(species, skills, source):
         if f["id"] in PARTNER_TYPES:
             f["type"] = PARTNER_TYPES[f["id"]]
             tune_learn(f, moves)
+    # 양쪽 공격 분류의 습득 기술은 모두 유지한다.
+    for f in species:
+        if f["stage"] == 4 and f["id"] in ULTIMATE_ATTACK_SHIFT:
+            shift = ULTIMATE_ATTACK_SHIFT[f["id"]]
+            f["base"]["attack"] += shift
+            f["base"]["spAttack"] -= shift

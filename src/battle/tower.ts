@@ -125,8 +125,18 @@ export interface Save {
 export const members=(s:Battle)=>[s.player,...s.playerBench];
 
 // 이전 버전의 층 진입 저장본에도 새 부속성과 특성을 적용한다. 장착 기술과 PP는 유지한다.
-export function syncPartnerTypes(run:Run){
+export function syncPartnerData(run:Run){
   const b=run.battle;
+  // 기존 파티의 초궁극체는 장비 보정까지 다시 계산하고 HP, 기술, PP는 보존한다.
+  for(const f of members(b)){
+    const row=species(f.speciesId);
+    if(row.stage!==4||row.base.attack===f.baseAttack)continue;
+    const updated=rebuild(f);
+    f.baseAttack=updated.baseAttack;
+    for(const key of ['attack','spAttack'] as const){
+      f[key]=f.initial[key]=updated[key];
+    }
+  }
   for(const f of [...members(b),b.enemy,...b.enemyBench,run.candidate]){
     if(!f)continue;
     const type=species(f.speciesId).type;

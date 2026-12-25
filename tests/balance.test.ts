@@ -92,3 +92,18 @@ it('궁극체는 18개 부속성에 고르게 분포하고 초궁극체의 복�
   expect(new Set(ultimate.map(f=>f.type)).size).toBeGreaterThanOrEqual(10);
   expect(new Set(ultimate.map(f=>f.attribute+f.type)).size).toBe(ultimate.length);
 });
+
+it('초궁극체 13종의 공격 성향을 구분하고 기존 총합과 내구, 스피드를 유지한다',()=>{
+  const rows=data.species.filter(f=>f.stage===4);
+  const styles=rows.map(f=>Math.sign(f.base.attack-f.base.spAttack));
+  expect([1,-1,0].map(style=>styles.filter(s=>s===style).length)).toEqual([6,5,2]);
+  for(const [id,hp,attack,defense,spAttack,spDefense,speed] of [
+    ['ragnalordmon',94,140,155,86,89,56],
+    ['examon',122,135,104,85,91,83],
+    ['omegamon-zwart',89,134,94,98,81,124],
+    ['tyrantkabuterimon',105,120,133,76,82,104],
+    ['gracenovamon',86,84,87,138,128,97]
+  ] as const){
+    expect(rows.find(r=>r.id===id)?.base,id).toEqual({hp,attack,defense,spAttack,spDefense,speed});
+  }
+});

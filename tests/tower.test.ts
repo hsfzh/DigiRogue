@@ -2,7 +2,7 @@ import {claim} from '../src/battle/loot';
 import { species } from '../src/content/catalog';
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { syncPartnerTypes, begin, enter, lead, members, recruit, scanChance, starters, takeTurn, type Save } from '../src/battle/tower';
+import { syncPartnerData, begin, enter, lead, members, recruit, scanChance, starters, takeTurn, type Save } from '../src/battle/tower';
 import { canSwitch, fighter, resolveTurn, training } from '../src/battle/turn';
 
 function fresh(seed=1) {
@@ -175,6 +175,23 @@ it('이전 저장을 이어갈 때 새 부속성을 반영하고 현재 장착 �
   unit.slots[0]!.pp=1;
   const slots=structuredClone(unit.slots);
   run.battle.playerBench.push(unit);
-  syncPartnerTypes(run);
+  syncPartnerData(run);
   expect(unit).toMatchObject({type:'땅',nativeType:'땅',slots});
+});
+
+it('기존 파티의 초궁극체 공격 수치를 한 번만 갱신하고 잔여 HP와 PP를 유지한다',()=>{
+  const {run}=fresh();
+  const unit=fighter('examon',90,run.battle.player.iv);
+  const {attack,spAttack}=unit;
+  unit.baseAttack=110;
+  unit.attack=unit.initial.attack=unit.spAttack=unit.initial.spAttack=200;
+  unit.hp=7;
+  unit.slots[0]!.pp=1;
+  run.battle.playerBench.push(unit);
+  syncPartnerData(run);
+  expect(unit).toMatchObject({baseAttack:135,attack,spAttack,initial:{attack,spAttack},hp:7});
+  expect(unit.slots[0]!.pp).toBe(1);
+  const snapshot=structuredClone(unit);
+  syncPartnerData(run);
+  expect(unit).toEqual(snapshot);
 });
