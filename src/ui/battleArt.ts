@@ -1,3 +1,5 @@
+import {species} from '../content/catalog';
+import {rarity,rankColors,ranks} from '../content/rarity';
 import {phaseLimits} from '../battle/guardian';
 import type { Fighter } from '../battle/rules';
 import { badge } from './icons';
@@ -22,6 +24,7 @@ function digits(value: string) {
 }
 
 export function battlePanel(actor: Fighter, own: boolean, floor=0) {
+  const rank=rarity(species(actor.speciesId));
   const limits=actor.boss&&!own?phaseLimits(floor,actor.maxHp):[];
   const width=limits.length===2?87:limits.length?78:48;
   const left=107-width;
@@ -30,7 +33,7 @@ export function battlePanel(actor: Fighter, own: boolean, floor=0) {
   const hp = ratio <= .2 ? 100 : ratio <= .5 ? 50 : 0;
   const pixels = actor.hp ? Math.max(1, Math.floor(width * ratio)) : 0;
   return `<div class="plate"${limits.length?` style="--hp-start:${left}em;--hp-width:${width}em"`:''}>
-    <div class="identity">${actor.rare?'✦ ':''}${actor.name}<b aria-label="레벨 ${actor.level}">${digits(String(actor.level))}</b></div>
+    <div class="identity" title="${ranks[rank]}" style="color:${rankColors[rank]}">${rank>=3?'<small>◆</small>':''}${actor.rare?'✦ ':''}${actor.name}<b aria-label="레벨 ${actor.level}">${digits(String(actor.level))}</b></div>
     <div class="hp-label"></div>
     <div class="meter" role="meter" aria-label="${actor.name} 체력" aria-valuemin="0"
       aria-valuemax="${actor.maxHp}" aria-valuenow="${actor.hp}"

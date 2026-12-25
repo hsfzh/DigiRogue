@@ -1,3 +1,4 @@
+import {rarity} from '../src/content/rarity';
 import {initialProfile} from '../src/ui/runStore';
 import {describe,it,expect} from 'vitest';
 import data from '../data/game.json';
@@ -34,16 +35,16 @@ describe('디지타마',()=>{
     expect(old.tickets).toBe(30);
     expect(initialProfile({...old,tickets:0}).tickets).toBe(0);
   });
-  it('256구간의 등급 분포와 전용 종 제외',()=>{
+  it('1000구간의 등급 분포와 전용 종 제외',()=>{
     const count=[0,0,0,0];
-    for(let n=0;n<256;n++){
-      const i=eggTier(n/256);
+    for(let n=0;n<1000;n++){
+      const i=eggTier(n/1000);
       count[i]=count[i]!+1;
       const s=profile();
-      drawEgg(s,undefined,()=>n/256);
-      expect(species(s.eggs![0]!.id).stage).toBe(i);
+      drawEgg(s,undefined,()=>n/1000);
+      expect(rarity(species(s.eggs![0]!.id))).toBe(i);
     }
-    expect(count).toEqual([204,44,7,1]);
+    expect(count).toEqual([600,300,85,15]);
     expect([...researchable].filter(id=>species(id).stage===0)).toHaveLength(71);
     for(const row of data.species){
       if(row.boss||row.stage>3||row.id.startsWith('imperialdramon-'))expect(researchable.has(row.id)).toBe(false);

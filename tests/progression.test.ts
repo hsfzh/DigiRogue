@@ -1,3 +1,4 @@
+import {rarity} from '../src/content/rarity';
 import {describe,it,expect} from 'vitest';
 import data from '../data/game.json';
 import {species,move} from '../src/content/catalog';
@@ -64,7 +65,7 @@ describe('100층 타워',()=>{
         expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,4,4][floor/10-1]);
         expect(canScan(r)||canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
-        expect(g.maxHp).toBe(Math.floor(normal.maxHp*([90,100,135,145,160,225,225,225,225,145][floor/10-1]!)/100));
+        expect(g.maxHp).toBe(Math.floor(normal.maxHp*([90,100,135,145,160,225,225,225,225,220][floor/10-1]!)/100));
         for(const key of ['attack','defense','spAttack','spDefense','speed'] as const){
           const base=floor===100?Math.floor(normal[key]*110/100):normal[key];
           const scale=[.90,.95,1.05,1.10,1.25,1.52,1.52,1.52,1.52,1.38][floor/10-1]!;
@@ -83,6 +84,7 @@ describe('100층 타워',()=>{
         foe.hp=1;foe.type='노말';foe.slots=[{id:150,pp:1}];
         takeTurn(save,129);
       }
+      if(floor===40||floor===70)expect(r.legendaryCores).toBe(floor===40?1:2);
       if(floor===80){
         expect(r.evolutionReward).toBe(true);
         expect(()=>claim(r,0)).toThrow();
@@ -120,10 +122,13 @@ describe('100층 타워',()=>{
     expect(save.tickets).toBe(30);
     expect(save.badges).toContain('agumon');
   });
-  it('빙결 호수의 모든 성장기는 구역과 선봉에 관계없이 동일한 추첨 구간을 갖는다',()=>{
-    const ids=data.species.filter(f=>f.stage===0&&!f.boss).map(f=>f.id);
-    for(const floor of [2,12,15,16,17,18]){
-      const draws=ids.map((_,i)=>wild(floor,()=>(i+.5)/ids.length).at(-1));
+  it('성장기 야생은 등급을 먼저 뽑고 같은 등급에서 균등하게 고른다',()=>{
+    for(const [rank,roll] of [.2,.7,.97].entries()){
+      const ids=data.species.filter(f=>f.stage===0&&rarity(f)===rank).map(f=>f.id);
+      const draws=ids.map((_,i)=>{
+        const values=[.5,roll,(i+.5)/ids.length,.5];
+        return wild(12,()=>values.shift()!).at(-1);
+      });
       expect(draws.sort()).toEqual([...ids].sort());
     }
     const runs=['guilmon','gabumon'].map(id=>begin(id,[id],42));
@@ -391,4 +396,55 @@ describe('버스트 진화',()=>{
     expect(pool(59)).toBeUndefined();
     expect(pool(60)?.rank).toBe(2);
   });
+});
+
+it.each([40,50,70,80])('성장기 도전 %i층은 적 단계에 맞게 보정하고 회복 보상을 지급한다',floor=>{
+  const r=begin('agumon',['agumon'],42);
+  r.phase='선택';
+  r.floor=floor;
+  const normal=structuredClone(r);
+  r.rookie=true;
+  enter(r);
+  enter(normal);
+  const enemy=r.battle.enemy;
+  expect(enemy.level).toBe(normal.battle.enemy.level);
+  expect(enemy.maxHp).toBeLessThan(normal.battle.enemy.maxHp);
+  expect(enemy.attack).toBe(enemy.initial.attack);
+  expect(enemy.attack).toBeLessThan(normal.battle.enemy.attack);
+  r.battle.player.slots=[{id:129,pp:move(129).pp}];
+  enemy.type='노말';
+  enemy.hp=1;
+  enemy.slots=[{id:150,pp:1}];
+  takeTurn({version:1,run:r,unlocked:['agumon']},129);
+  expect(r.inventory?.[floor===80?'완전 복구 디스크':'복구 키트']).toBe(1);
+  expect(r.evolutionReward).toBeFalsy();
+  expect(r.legendaryCores??0).toBe(0);
+  expect(r.chips).toBe(0);
+});
+
+it.each([65,85,95])('%i층 라이벌의 선봉과 교체 멤버에 해당 강화 배율을 적용한다',floor=>{
+  const r=begin('agumon',['agumon'],42);
+  r.phase='선택';
+  r.floor=floor;
+  enter(r);
+  for(const f of [r.battle.enemy,...r.battle.enemyBench]){
+    const base=fighter(f.speciesId,f.level,f.iv);
+    const reserve=floor>=85&&f!==r.battle.enemy;
+    expect(f.maxHp).toBe(Math.floor(base.maxHp*(reserve?1.10:1.22)));
+    for(const key of ['attack','spAttack','speed'] as const)
+      expect(f.initial[key]).toBe(Math.floor(base[key]*(reserve?1.07:1.13)));
+  }
+});
+
+it('성장기 도전 최종전은 전용 체력과 능력치 보정을 사용한다',()=>{
+  const r=begin('agumon',['agumon'],42);
+  r.phase='선택';
+  r.floor=100;
+  r.rookie=true;
+  enter(r);
+  const g=r.battle.enemy;
+  const base=fighter(g.speciesId,100,g.iv);
+  expect(g.maxHp).toBe(Math.floor(Math.floor(base.maxHp*245/100)*.9));
+  expect(g.attack).toBe(Math.floor(Math.floor(base.attack*110/100)*.9));
+  expect(g.initial.attack).toBe(g.attack);
 });

@@ -97,3 +97,7 @@
 .enemy .plate .phase-mark {
   position:absolute;top:20em;width:1em;height:2em;background:#000;pointer-events:none;
 }
+@media (prefers-reduced-motion:no-preference) {
+  .enemy .identity small {animation:legend-glow 1.6s ease-in-out infinite alternate}
+  @keyframes legend-glow {to {text-shadow:0 0 1cqw currentColor,0 0 .4cqw currentColor}}
+}

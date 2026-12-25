@@ -14,7 +14,7 @@ import { calculate } from '../battle/power';
 import { chooseEnemy, fighter, replaceFainted, resolveTurn, training, type Battle, type Action } from '../battle/turn';
 import type { Fighter } from '../battle/rules';
 
-export const starters = data.species.filter(f=>f.starter);
+export const starters = data.species.filter(f=>f.starter).map(f=>species(f.id));
 const forestWild = data.species.filter(f=>f.stage===0 && !f.boss);
 export const lastFloor = 100;
 export type Room='일반전'|'엘리트'|'특별 상점'|'사건'|'보물'|'침식된 방'|'안전 거점';
@@ -51,6 +51,8 @@ export interface Run {
   patches:number;
   cores:number;
   chips:number;
+  legendaryCores?:number;
+  knownRoutes?:string[];
   burstCores?:number;
   evolutionReward?:boolean;
   active:number[];
@@ -138,13 +140,16 @@ export const members=(s:Battle)=>[s.player,...s.playerBench];
 // 이전 버전의 층 진입 저장본에도 새 부속성과 특성을 적용한다. 장착 기술과 PP는 유지한다.
 export function syncPartnerData(run:Run){
   const b=run.battle;
-  // 기존 파티의 초궁극체는 장비 보정까지 다시 계산하고 HP, 기술, PP는 보존한다.
+  // 기존 파티는 장비 보정까지 다시 계산하고 HP, 기술, PP는 보존한다.
   for(const f of members(b)){
     const row=species(f.speciesId);
-    if(row.stage!==4||row.base.attack===f.baseAttack)continue;
+    if(row.base.attack===f.baseAttack&&row.base.defense===f.baseDefense)continue;
     const updated=rebuild(f);
     f.baseAttack=updated.baseAttack;
-    for(const key of ['attack','spAttack'] as const){
+    f.baseDefense=updated.baseDefense;
+    f.maxHp=updated.maxHp;
+    f.hp=Math.min(f.hp,f.maxHp);
+    for(const key of ['attack','spAttack','speed','defense','spDefense'] as const){
       f[key]=f.initial[key]=updated[key];
     }
   }
@@ -238,6 +243,7 @@ export function addStarter(save:Save,id:string,latent=false,seed=1){
   const run=save.run??=begin(id,save.unlocked,seed,latent,iv);
   run.settings=save.settings;
   run.research={...save.research};
+  run.knownRoutes=[...save.routes??[]];
   const f=r?create(r.battle,id,5,Math.min(...group.map(p=>p.instance))-1,iv??(id==='agumon'?firstAgumon:undefined)):run.battle.player;
   f.trait=traitFor(id,latent);f.latent=latent;
   f.rare=save.rareScans?.includes(id);
@@ -396,14 +402,24 @@ export function enter(run:Run) {
   }
   if(boss||(!run.rookie&&rivals.length&&floor>=20)){
     for(const foe of [enemy,...b.enemyBench]){
-      if(!run.rookie&&floor>=20)prepareOpponent(foe);
-      if(!boss&&floor>=45)foe.hp=foe.maxHp=Math.floor(foe.maxHp*(floor>=65?1.22:1.08));
-      const scale=boss?guardianBonus(floor,run.rookie).offense:floor>=65?1.13:floor>=45?1.05:1;
+      if((!run.rookie&&floor>=20)||floor===lastFloor)prepareOpponent(foe);
+      // 후반 라이벌의 선봉은 유지하고, 연속으로 상대하는 예비 멤버의 강화만 줄인다.
+      const reserve=!boss&&floor>=85&&foe!==enemy;
+      if(!boss&&floor>=45)foe.hp=foe.maxHp=Math.floor(foe.maxHp*(reserve?1.10:floor>=65?1.22:1.08));
+      const scale=boss?guardianBonus(floor,run.rookie).offense:reserve?1.07:floor>=65?1.13:floor>=45?1.05:1;
       if(scale!==1)for(const key of ['attack','spAttack','speed'] as const)
         foe.initial[key]=foe[key]=Math.floor(foe[key]*scale);
     }
   }
   if(!run.rookie&&!boss&&!rivals.length&&!enemy.rare&&floor>=51)prepareOpponent(enemy);
+  // 성장기 전용 파티는 진화로 얻는 능력치가 없다. 레벨과 경험치는 유지한다.
+  if(run.rookie)for(const foe of [enemy,...b.enemyBench]){
+    const scale=floor===100 ? .90 : [1,.86,.72,.69,.62][species(foe.speciesId).stage]!;
+    if(scale===1)continue;
+    foe.hp=foe.maxHp=Math.floor(foe.maxHp*scale);
+    for(const key of ['attack','spAttack','defense','spDefense','speed'] as const)
+      foe.initial[key]=foe[key]=Math.floor(foe[key]*scale);
+  }
   const gear=tactic(floor);
   if(gear)for(const foe of [enemy,...b.enemyBench])foe.plugins=[gear];
   b.enemy=enemy;
@@ -515,8 +531,16 @@ function settle(save:Save) {
       const qty=run.floor===10?2:1;
       grant(run,key,qty);report.push(key+' +'+qty);
     }
-    if(run.floor===80)run.evolutionReward=true;
-    if(run.floor===50){run.chips++;report.push('조그레스 칩 +1');}
+    if(run.rookie&&[40,50,70,80].includes(run.floor)){
+      const item=run.floor===80?'완전 복구 디스크':'복구 키트';
+      grant(run,item,1);
+      report.push(item+' +1');
+    }else if(run.floor===40||run.floor===70){
+      run.legendaryCores=(run.legendaryCores??0)+1;
+      report.push('전설 진화 코어 +1');
+    }
+    else if(run.floor===80)run.evolutionReward=true;
+    else if(run.floor===50){run.chips++;report.push('조그레스 칩 +1');}
   }
   if(run.room==='침식된 방'){
     const pool=gearPool(run,2),key=pool[Math.floor(roll(s,pool.length))]!;

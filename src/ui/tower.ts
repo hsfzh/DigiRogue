@@ -1,3 +1,4 @@
+import {rarity,ranks,rankColors,factionOf,factions} from '../content/rarity';
 import {rareFrame} from '../content/rarePalette';
 import {rivalOf,rivalName,rivalTeam} from '../battle/rivals';
 import patchNotes from '../../패치노트.txt?raw';
@@ -7,10 +8,10 @@ import {baseChart,ivChart} from './ivChart';
 import {icons,defaultGear,defaultItem} from '../content/items';
 import {dispenser,eggArt,reveal} from './eggDraw';
 import {spriteUrl} from '../content/sprites';
-import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,weights} from '../battle/eggs';
+import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,weights,weightTotal} from '../battle/eggs';
 import {descriptions,traitFor,combos,activeCombos} from '../battle/traits';
 import {burstLevel,options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
-import {areas,zone,guardian,regionOptions,regions} from '../battle/encounters';
+import {areas,zone,guardian,regionOptions,regions,regionLegends} from '../battle/encounters';
 import {claimEvolutionReward,evolutionRewards,partyLimit,gear,gearPool,learnedMoves} from '../battle/loot';
 import {syncPartnerData,tactic,prepare,roll,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
 import {rooms,loss,events,eventEnabled,chooseEvent,visit,rest,research,leave,specialPrice,specialBuy} from '../battle/rooms';
@@ -303,6 +304,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       if(save.run){
         const r=save.run;
         migrateItems(r);
+        r.knownRoutes??=[...save.routes??[]];
         syncPartnerData(r);
         const end=zone(r.floor)*10;
         r.guardians??={};
@@ -356,9 +358,9 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     let body='';
     if(tab===0){
       body=`<div class="draw-room">${dispenser()}<div class="rates">
-        <div class="egg-grid">${tiers.map((tier,i)=>`<div>${eggArt(i)}<b>${tier}</b><strong>${(weights[i]!*100/256).toFixed(2)}%</strong>
+        <div class="egg-grid">${tiers.map((tier,i)=>`<div>${eggArt(i)}<b>${tier}</b><strong>${(weights[i]!*100/weightTotal).toFixed(2)}%</strong>
           <small>중복 ${save.duplicates?.[i]??0}/3</small></div>`).join('')}</div>
-        <p>수호자 격파 +1장 · 등급별 3회 중복 시 다음 신규 우선</p>
+        <p>등급별 3회 중복 시 다음 신규 우선 · 같은 등급은 낮은 진화 단계 우선</p>
         <div class="tabs"><button id="random" ${save.tickets?'':'disabled'}>1회 뽑기 · 1장</button>
           <button id="ten" class="go" ${(save.tickets??0)>=10?'':'disabled'}>10연 뽑기 · 10장</button></div>
       </div></div>`;
@@ -373,7 +375,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         }).join('')||'<p>연구 대상 없음</p>'}`;
     }else{
       body=`<p>승리·스캔 5회로 부화 · 중복은 연구 +1</p>
-        <div class="egg-grid">${waiting.map(e=>`<div>${eggArt(Math.min(3,species(e.id).stage))}<b>${e.study?species(e.id).name+' 연구':tiers[Math.min(3,species(e.id).stage)]+' 알'}</b>
+        <div class="egg-grid">${waiting.map(e=>`<div>${eggArt(rarity(species(e.id)))}<b>${e.study?species(e.id).name+' 연구':tiers[rarity(species(e.id))]+' 알'}</b>
           <progress max="${eggWins}" value="${e.wins}"></progress>${eggWins-e.wins}승 남음</div>`).join('')}</div>
         <h3>최근 기록</h3><p>${save.hatches?.join('<br>')||'기록 없음'}</p>`;
     }
@@ -416,21 +418,35 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       prefs[k]=!prefs[k];if(next.run)next.run.settings=prefs;
     },()=>settings(back)));
   }
+  function rankTag(id:string){
+    const rank=rarity(species(id));
+    return `<span style="color:${rankColors[rank]}">${ranks[rank]}</span>`;
+  }
+  function collections(){
+    const seen=new Set([...save.unlocked,...save.owned??[]].map(id=>species(id).name));
+    const groups=Object.entries(factions).map(([group,names])=>
+      `<h2>${group} · ${names.filter(n=>seen.has(n)).length}/${names.length}</h2>
+       <p>${names.map(n=>(seen.has(n)?'◆ ':'◇ ')+n).join('　')}</p>`);
+    panelList('세력 도감 · 수록 기본 형태',groups.join(''),dex);
+  }
   function dex(){
     const f=species(selected),n=points(save,selected);
     panelList(f.name+' · 연구 '+n+'/6'+(save.badges?.includes(selected)?' ★':''),`
+      <p>${rankTag(selected)} · ${factionOf.get(f.name)??stageLabels[f.stage]} · 종족값 ${Object.values(f.base).reduce((a,b)=>a+b,0)}</p>
       <p>${f.attribute} · ${f.type}　스캔 ${save.scannedCount?.[selected]??0}회 · 부화 ${save.hatched?.[selected]??0}회 · 클리어 문장 ${save.badges?.length??0}개</p>
       <p>최고 돌파 ${save.best??0}층 · 성장기 도전 ${save.challengeBest??0}층</p>
       <b>${traitFor(selected)} · ${descriptions[traitFor(selected)]}</b>
       <b>잠재 · ${traitFor(selected,true)} · ${descriptions[traitFor(selected,true)]}</b>
       <p>${f.links.map(l=>(save.routes?.includes(selected+'>'+l.id)?'★ ':'')+species(l.id).name+(l.partner?' + '+species(l.partner).name:'')).join(' · ')||'최종 형태'}</p>
-      ${f.learn.map(t=>`<div>Lv.${t.level}　${move(t.id).name}　${move(t.id).type} · ${move(t.id).description}</div>`).join('')}`,pick);
+      ${f.learn.map(t=>`<div>Lv.${t.level}　${move(t.id).name}　${move(t.id).type} · ${move(t.id).description}</div>`).join('')}`,pick,'<button id="groups">세력 도감</button>');
+    on('#groups',collections);
   }
   const stageLabels=['성장기','성숙기','완전체','궁극체'];
   const fields=[
     ['진화단계',stageLabels],
     ['주 속성',[...new Set(starters.map(f=>f.attribute))].sort()],
     ['부속성',[...new Set(starters.map(f=>f.type))].sort()],
+    ['희소성',ranks.slice(0,4)],
     ['해금 여부',['해금','잠금']],
   ] as const;
   const filters=fields.map(()=>'');
@@ -438,7 +454,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const view=sheet.querySelector('#iv[aria-pressed=true],#base-stats[aria-pressed=true]')?.id;
     const unlocked=new Set(save.unlocked);
     const list=starters.filter(f=>{
-      const values=[stageLabels[f.stage],f.attribute,f.type,unlocked.has(f.id)?'해금':'잠금'];
+      const values=[stageLabels[f.stage],f.attribute,f.type,ranks[rarity(f)],unlocked.has(f.id)?'해금':'잠금'];
       return filters.every((filter,i)=>!filter||filter===values[i]);
     }).sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))
       || Number(b.id==='agumon')-Number(a.id==='agumon'));
@@ -557,10 +573,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const bio=one('.bio');
     bio.classList.toggle('show-iv',showChart);
     bio.innerHTML=showChart?`
-      <div class="iv-heading"><b>${row.name}</b><span>${row.attribute} · ${row.type}　${showBase?'종족값 합계 '+axes.reduce((sum,k)=>sum+row.base[k],0):trait}</span></div>
+      <div class="iv-heading"><b>${row.name} · ${rankTag(row.id)}</b><span>${row.attribute} · ${row.type}　${showBase?'종족값 합계 '+axes.reduce((sum,k)=>sum+row.base[k],0):trait}</span></div>
       ${showBase?baseChart(row.base):ivChart(save.starterIV![selected]!)}
       <button class="go" id="pick" ${disabled?'disabled':''}>${pickText}</button>`:`<div class="summary"><div class="portrait">${art(row.id,false,save.rareScans?.includes(row.id))}</div>
-      <div><h2>${save.rareScans?.includes(selected)?'✦ ':''}${row.name}</h2><span>Lv.5 · ${['성장기','성숙기','완전체','궁극체'][row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
+      <div><h2>${save.rareScans?.includes(selected)?'✦ ':''}${row.name}</h2><span>${rankTag(row.id)} · ${stageLabels[row.stage]}<br>${row.attribute} · ${row.type}</span></div></div>
       <div class="routes" role="region" aria-label="기술과 특성, 진화 후보" tabindex="0">
       <div class="learn">${moves.map(m=>`<div><b>${m.name}</b><span>${m.type} · ${m.category}　${m.pp} PP</span></div>`).join('')}</div>
       <div class="trait-info"><button id="trait" ${unlocked?'':'disabled'}>${latent?'잠재':'기본'} · ${trait}　${unlocked?'전환 ↔':'잠재 '+points(save,selected)+'/3'}</button>
@@ -661,7 +677,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const home=()=>bag(back,afterReward);
     list(acquired?'도구 관리 · '+acquired+' 획득':'도구 관리',[
       ...keys.map(k=>icon(k)+k+' ×'+amount(r,k)+'<small>'+info(k)+(isGear(k)?'<br>'+comboHint(k):'')+'</small>'),
-      '진화 코어 ×'+r.cores+' · 조그레스 칩 ×'+r.chips+' · 버스트 코어 ×'+(r.burstCores??0),...buffs,
+      '전설 코어 ×'+(r.legendaryCores??0)+' · 진화 코어 ×'+r.cores+' · 조그레스 칩 ×'+r.chips+' · 버스트 코어 ×'+(r.burstCores??0),...buffs,
       ...teamBonuses(r.battle)
     ],keys.map(()=>true),i=>{
       const k=keys[i]!,gear=isGear(k);
@@ -694,12 +710,12 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const tabs=party.map((p,i)=>`<button class="member ${i===index?'go':''}">${p.name} · Lv.${p.level}</button>`).join('');
     const choices=rows.map(o=>`<button class="route" ${o.reason?'disabled':''}>
       <div class="portrait">${art(o.id,!!o.reason&&o.kind==='일반 진화',f.rare)}</div>
-      <div><small>${o.kind}${o.kind==='버스트 진화'&&!o.reason?' · Lv.'+burstLevel:''}${o.partner?' · 칩 또는 '+species(o.partner).name:''}</small>
+      <div><small>${rankTag(o.id)} · ${o.kind}${o.needsLegend?' · 전설 코어 1개':''}${o.kind==='버스트 진화'&&!o.reason?' · Lv.'+burstLevel:''}${o.partner?' · 칩 또는 '+species(o.partner).name:''}</small>
       <b>${species(o.id).name}</b><span>${o.reason||'진화 가능 ▶'}</span></div></button>`).join('');
     panelList('진화 · 조그레스',`<div class="tabs">${tabs}</div>
       <div class="party-head"><span>${f.attribute} · ${f.type}　HP ${f.hp}/${f.maxHp}</span>
       <button id="edit">기술 교체</button><button id="core" ${core?'':'disabled'}>코어 사용 ×${r.cores}</button>
-      <span>칩 ×${r.chips} · 버스트 코어 ×${r.burstCores??0}</span></div>
+      <span>전설 ×${r.legendaryCores??0} · 칩 ×${r.chips} · 버스트 코어 ×${r.burstCores??0}</span></div>
       <div class="station-grid">${choices||(species(f.speciesId).stage>=3?'최종 형태':'진화 경로 없음')}</div>`,back);
     when('.member',i=>evolution(back,i));
     on('#core',()=>confirmChoice('일반 진화 후보 전체 개방 · 코어 1개','개방',
@@ -717,10 +733,11 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         ...o.partners.map(p=>({label:p.name+' Lv.'+p.level+' ('+(party.indexOf(p)?'대기 '+party.indexOf(p):'선발')+') 소모',partner:p.instance}))
       ]:[{label:o.kind+' 확정',partner:undefined}];
       panelList(o.kind+' 확인',`<div class="transform"><div class="portrait">${art(o.id,false,f.rare)}</div>
-        <div><h2>${f.name} → ${unit.name}</h2><p>${f.attribute} · ${f.type} → ${unit.attribute} · ${unit.type}　Lv.${f.level}</p></div></div>
+        <div><h2>${f.name} → ${unit.name} · ${rankTag(o.id)}</h2><p>${f.attribute} · ${f.type} → ${unit.attribute} · ${unit.type}　Lv.${f.level}</p></div></div>
         ${unit.trait?'<p>특성　'+f.trait+' → '+unit.trait+' · '+descriptions[unit.trait]+'</p>':''}
         <div class="stats">${stats}</div><p>추가 습득　${skills.join(' · ')||'없음'}</p>
         <p>다음 경로　${links.join(' · ')||'없음'}</p>
+        ${o.needsLegend?'<p>전설 코어 1개 소모 · 이 경로는 다음부터 무료</p>':''}
         ${o.kind==='버스트 진화'?'<p>버스트 코어 1개 소모 · 퇴화 불가</p>':''}
         ${o.partner&&o.partners.length?'<p>파트너를 소모하면 칩은 그대로 남고 장비는 가방으로 돌아갑니다.</p>':''}
         <div class="${o.partner&&payments.length>1?'station-grid':'tabs'}">${payments.map(p=>`<button class="go transform-ok">${p.label}</button>`).join('')}</div>`,again);
@@ -766,7 +783,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const choices=regionOptions(r.battle.seed,r.region);
     panelList((floorLabel(r)+1)+'–'+(floorLabel(r)+10)+'층 · 지역 선택',`<div class="route-map">${choices.map(id=>{
       const area=regions[id]!;
-      return `<button class="choose-area"><img alt="" src="${import.meta.env.BASE_URL}assets/reference/pokerogue-assets/images/arenas/${area.art}_bg.png"><b>${area.name}</b><small>${area.types.join(' · ')}</small></button>`;
+      const legends=regionLegends(id,r.floor+1).map(key=>species(key).name);
+      return `<button class="choose-area"><img alt="" src="${import.meta.env.BASE_URL}assets/reference/pokerogue-assets/images/arenas/${area.art}_bg.png"><b>${area.name}</b><small>${area.types.join(' · ')}</small>${legends.length?`<small style="color:#ffd362">전설 · ${legends.join(' · ')}</small>`:''}</button>`;
     }).join('')}</div>`,()=>bag(pickRegion,true));
     when('.choose-area',i=>void update(next=>advance(next.run!,choices[i])));
   }
@@ -919,7 +937,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if (kind==='스캔') {
       const available=scanners.filter(k=>amount(r,k));
       const protection=scannerProtected(r)?' · 실패 시 반환':'';
-      show(`<div class="box confirm"><h2>${b.enemy.name} 스캔${protection}</h2>${available.map((k,i)=>`<button id="scanner${i}">${k} ×${amount(r,k)}</button>`).join('')}<button id="cancel">취소</button></div>`,'dialog');
+      show(`<div class="box confirm"><h2>${rankTag(b.enemy.speciesId)} · ${b.enemy.name} 스캔${protection}</h2>${available.map((k,i)=>`<button id="scanner${i}">${k} ×${amount(r,k)}</button>`).join('')}<button id="cancel">취소</button></div>`,'dialog');
       available.forEach((k,i)=>on('#scanner'+i,()=>void choose({scanner:k})));
       on('#cancel',close);return;
     }
@@ -1050,17 +1068,23 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       ()=>void update(next=>decideSkill(next.run!,slot),done),()=>growthScreen(done)));
   }
 
-  async function announceRival(r:NonNullable<Save['run']>){
+  async function announceEncounter(r:NonNullable<Save['run']>){
     const floor=floorLabel(r);
-    if(!r.rival?.length||r.battle.turn!==1||announcedFloor===floor)return;
+    const foe=r.battle.enemy;
+    const rank=rarity(species(foe.speciesId));
+    if((!r.rival?.length&&(foe.boss||rank<3))||r.battle.turn!==1||announcedFloor===floor)return;
     announcedFloor=floor;
     const banner=document.createElement('button');
     banner.className='rival-entry';
     banner.type='button';
-    banner.innerHTML=`<span class="rival-band">
+    banner.innerHTML=r.rival?.length?`<span class="rival-band">
       <span class="rival-title"><small>${floor}층　/　${rivalName(rivalOf(r))}</small><strong>라이벌전</strong></span>
       <span class="rival-versus">VS</span>
       <span class="rival-lineup">${r.rival.map(id=>art(id)).join('')}</span>
+    </span>`:`<span class="rival-band legend-band">
+      <span class="rival-title"><small>${floor}층 · ${factionOf.get(foe.name)??'특수 데이터'} · ${ranks[rank]} 출현</small>
+      <strong>${foe.rare?'✦ ':''}${foe.name}</strong></span>
+      <span class="rival-lineup">${art(foe.speciesId,false,foe.rare)}</span>
     </span>`;
     parent.append(banner);
     await new Promise<void>(resolve=>{
@@ -1145,7 +1169,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       conditions.textContent=statuses.join(' · ');
       label.append(conditions);
     }
-    await announceRival(r);
+    await announceEncounter(r);
   }
   function focusMenu(){
     if(busy||sheet.hidden||sheet.contains(document.activeElement))return;

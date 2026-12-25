@@ -145,8 +145,13 @@ export function drawCards(r:Run,random:()=>number) {
   add(1,'고급 패치'); add(1,'복구 키트');
   if(r.floor>=31){add(2,'고성능 스캐너');add(3,'고성능 스캐너',2);}
   if(r.floor>=60&&!r.rookie)add(2,'버스트 코어');
-  add(2,'진화 코어');add(2,'레벨업 데이터');add(3,'조그레스 칩');add(3,'완전 복구 디스크');
-  for(const [k,[rank]] of Object.entries({...gear,...upgrades})) add(rank,k);
+  add(2,'진화 코어');add(2,'레벨업 데이터');
+  if(!r.rookie)add(3,'조그레스 칩');
+  add(3,'완전 복구 디스크');
+  for(const [k,[rank]] of Object.entries({...gear,...upgrades})) {
+    if(r.rookie&&k==='진화 가속')continue;
+    add(rank,k);
+  }
   if(types.length) add(2,'타입 코어');
   pool.push(...money.map((_,i)=>cash(i)));
   const pick=<T>(items:T[])=>items[Math.floor(random()*items.length)]!;

@@ -1,3 +1,4 @@
+import {rarity} from '../content/rarity';
 import type {Run,Save} from './tower';
 import {species} from '../content/catalog';
 import {grant,count,team,learnedMoves,rebuild} from './loot';
@@ -32,11 +33,13 @@ export function options(r:Run,f:Fighter){
     const level=threshold(l.id);
     const next=level+interval*(Math.floor((f.level-level)/interval)+1);
     const open=plan&&((r.research?.[f.speciesId]??0)>=2||plan.core||plan.order.indexOf(l.id)<Math.ceil(plan.order.length/2)+Math.floor((f.level-level)/interval));
+    const needsLegend=kind==='일반 진화'&&rarity(species(l.id))===3&&
+      !r.knownRoutes?.includes(f.speciesId+'>'+l.id);
     const reason=r.rookie?'성장기 도전':!f.hp?'기절 상태':l.partner?
       (!partners.length&&!r.chips?'칩 또는 파트너 필요':''):
       burst?[f.level<burstLevel?'Lv.'+burstLevel:'',!r.burstCores?'버스트 코어 부족':''].filter(Boolean).join(' · '):
-      l.id===mode?'':f.level<level?'Lv.'+level:open?'':'다음 공개 Lv.'+next;
-    return {...l,kind,partners,reason,locked:kind==='일반 진화'&&f.level>=level&&!open};
+      l.id===mode?'':f.level<level?'Lv.'+level:!open?'다음 공개 Lv.'+next:needsLegend&&!r.legendaryCores?'전설 코어 부족':'';
+    return {...l,kind,partners,reason,needsLegend,locked:kind==='일반 진화'&&f.level>=level&&!open};
   });
 }
 function target(r:Run,index:number){
@@ -63,6 +66,7 @@ export function evolve(save:Save,index:number,id:string,partner?:number){
   if(partner!==undefined&&!mate)throw new Error('파트너 불일치');
   if(link.partner&&!mate&&!r.chips)throw new Error('조그레스 칩 부족');
   const unit=preview(f,id);
+  if(link.needsLegend)r.legendaryCores=r.legendaryCores!-1;
   if(link.kind==='버스트 진화')r.burstCores=(r.burstCores??0)-1;
   if(link.partner){
     if(mate){
@@ -80,6 +84,7 @@ export function evolve(save:Save,index:number,id:string,partner?:number){
   }
   const key=f.speciesId+'>'+id;
   if(!(save.routes??=[]).includes(key))save.routes.push(key);
+  r.knownRoutes=[...save.routes];
   Object.assign(f,unit);
   const owned=save.owned??=[];
   if(!owned.includes(id))owned.push(id);

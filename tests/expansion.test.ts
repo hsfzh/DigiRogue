@@ -18,7 +18,7 @@ it('지역 후보는 재접속해도 같고 선택하면 해당 구역에 맞는
   expect(r.floor).toBe(11);
   for(const [id,region] of regions.entries()){
     for(const floor of [11,31,61,91]){
-      const draws=[.99,.1,.6,.2];
+      const draws=[.99,.1,.6,.2,.5];
       const row=species(wild(floor,()=>draws.shift()!,false,id).at(-1)!);
       expect(region.types,region.name).toContain(row.type);
       expect(row.stage).toBe([11,31,61,91].indexOf(floor));

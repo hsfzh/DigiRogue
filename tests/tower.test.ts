@@ -190,7 +190,7 @@ it('기존 파티의 초궁극체 공격 수치를 한 번만 갱신하고 잔�
   unit.slots[0]!.pp=1;
   run.battle.playerBench.push(unit);
   syncPartnerData(run);
-  expect(unit).toMatchObject({baseAttack:135,attack,spAttack,initial:{attack,spAttack},hp:7});
+  expect(unit).toMatchObject({baseAttack:species("examon").base.attack,attack,spAttack,initial:{attack,spAttack},hp:7});
   expect(unit.slots[0]!.pp).toBe(1);
   const snapshot=structuredClone(unit);
   syncPartnerData(run);

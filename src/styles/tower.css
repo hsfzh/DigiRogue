@@ -308,7 +308,7 @@
 }
 #nickname {max-width:26cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ffe296;font-size:1.8cqw}
 .pick-wrap .roster {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.7cqw}
-.partner-filters {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65cqw}
+.partner-filters {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65cqw}
 .partner-filters label {display:grid;gap:.4cqw;font-size:1.55cqw;color:#afe2fa}
 .partner-filters select {
   width:100%;min-width:0;min-height:4.1cqw;border:.2cqw solid #6888aa;border-radius:0;
@@ -360,3 +360,9 @@
 .rival-lineup img {width:12cqw;min-width:0;max-height:14cqw;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 .55cqw #260f27)}
 @keyframes rival-enter {from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.rival-band{animation:none}}
+.legend-band {
+  grid-template-columns: 1fr 22cqw;
+  background:linear-gradient(110deg,#11172e 0 63%,#8e5b22 63% 65%,#ffda79 65% 66%,#452f35 66%,#11172e);
+}
+.legend-band strong {font-size:3.8cqw;color:#ffdf8a}
+.legend-band .rival-lineup img {width:16cqw;max-height:16cqw}

@@ -3,17 +3,19 @@ import data from '../../data/game.json';
 import { species } from '../content/catalog';
 import type { Save } from './tower';
 
-export const tiers=['성장기','성숙기','완전체','궁극체'];
-export const weights=[204,44,7,1];
+import {ranks,rarity} from '../content/rarity';
+export const tiers=ranks.slice(0,4);
+export const weights=[600,300,85,15];
+export const weightTotal=weights.reduce((a,b)=>a+b,0);
 export const eggWins=5;
 export const researchCost=3;
 export const maxResearch=6;
 const fusion=new Set(data.species.flatMap(f=>f.links.filter(l=>l.partner).map(l=>l.id)));
-const pools=tiers.map((_,i)=>data.species.filter(f=>f.stage===i && f.starter && !f.boss &&
+const pools=tiers.map((_,i)=>data.species.filter(f=>rarity(f)===i && f.starter && !f.boss &&
   f.id!==data.finalBoss && !fusion.has(f.id) && !f.id.startsWith('imperialdramon-')).map(f=>f.id));
 export const researchable=new Set(pools.flat());
 export function eggTier(random:number){
-  let roll=Math.floor(random*256);
+  let roll=Math.floor(random*weightTotal);
   for(const [i,w] of weights.entries())if((roll-=w)<0)return i;
   throw new Error('잘못된 등급 추첨');
 }
@@ -54,12 +56,15 @@ export function drawEgg(save:Save,target?:string,random=Math.random){
     const streaks=save.duplicates??={};
     const misses=streaks[tier]??0;
     const choices=misses>=3 && missing.length?missing:pool;
-    id=choices[Math.floor(random()*choices.length)]!;
+    // 같은 희소성에서도 초반부터 궁극체가 쏟아지지 않도록 낮은 단계에 가중치를 둔다.
+    const weight=(key:string)=>[16,6,2,1][species(key).stage]!;
+    let ticket=random()*choices.reduce((sum,key)=>sum+weight(key),0);
+    id=choices.find(key=>(ticket-=weight(key))<0)??choices.at(-1)!;
     streaks[tier]=!known.has(id)||pool.every(k=>save.unlocked.includes(k))?0:Math.min(3,misses+1);
   }
   save.tickets--;
   eggs.push({id,wins:0,study:!!target});
-  return tiers[species(id).stage]+(target?' · '+species(id).name+' 연구 시작':' 디지타마 획득');
+  return tiers[rarity(species(id))]+(target?' · '+species(id).name+' 연구 시작':' 디지타마 획득');
 }
 
 export function incubate(save:Save,report:string[]){
@@ -84,6 +89,6 @@ export function drawBatch(save:Save,count:1|10,random=Math.random){
   if((save.tickets??0)<count)throw new Error('뽑기권 부족');
   return Array.from({length:count},()=>{
     drawEgg(save,undefined,random);
-    return species(save.eggs!.at(-1)!.id).stage;
+    return rarity(species(save.eggs!.at(-1)!.id));
   });
 }

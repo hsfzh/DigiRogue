@@ -1,3 +1,4 @@
+import {rarity} from '../content/rarity';
 import data from '../../data/game.json';
 import {move,species,type Species} from '../content/catalog';
 import {regular} from './evolution';
@@ -77,11 +78,28 @@ export function regionOptions(seed:number,current?:number){
   const first=ids.splice((seed>>>0)%ids.length,1)[0]!;
   return [first,ids[(seed>>>12)%ids.length]!];
 }
-const regional=regions.map(region=>pools.map(pool=>pool.filter(id=>region.types.includes(species(id).type))));
+// 전설은 지정 지역에서만, 나머지는 지역 부속성 우선 65%를 유지한다.
+function byRank(pool:string[]){
+  return [0,1,2,3].map(rank=>pool.filter(id=>rarity(species(id))===rank));
+}
+const globalPools=pools.map(byRank);
+const regional=regions.map(region=>pools.map(pool=>byRank(pool.filter(id=>
+  id==='lucemon-falldown-mode'?region.art==='abyss':region.types.includes(species(id).type)))));
+export function regionLegends(region:number,floor:number){
+  return regional[region]!.flatMap((group,stage)=>
+    stage>=wildStage(floor,0)&&stage<=wildStage(floor,1)?group[3]!:[]);
+}
 export function wild(floor:number,random:()=>number,elite=false,region?:number){
-  const pick=<T>(list:T[])=>list[Math.floor(random()*list.length)]!;
   const stage=wildStage(floor,elite?1:random());
   const local=region===undefined?undefined:regional[region]?.[stage];
-  const id=pick(local?.length&&random()<.65?local:pools[stage]!);
-  return pick(paths.get(id)!);
+  const global=globalPools[stage]!;
+  const nearby=local&&random()<.65;
+  const roll=random()*100;
+  const rank=elite?(roll<30?0:roll<75?1:roll<95?2:3):(roll<65?0:roll<92?1:roll<99?2:3);
+  const legends=(local??global)[3]!;
+  const available=rank===3&&legends.length?3:Math.min(rank,2);
+  const candidates=available===3?legends:nearby&&local[available]!.length?local[available]!:global[available]!;
+  const id=candidates[Math.floor(random()*candidates.length)]!;
+  const histories=paths.get(id)!;
+  return histories[Math.floor(random()*histories.length)]!;
 }

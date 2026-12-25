@@ -1,3 +1,4 @@
+import {balancedSpecies} from './rarity';
 import data from '../../data/game.json';
 
 export type Species = typeof data.species[number];
@@ -14,7 +15,7 @@ function index<K, T>(rows: T[], key: (row: T) => K) {
   };
 }
 
-export const species = index(data.species, row => row.id);
+export const species = index(data.species.map(balancedSpecies), row => row.id);
 export const move = index(data.moves, row => row.id);
 export const finalBoss = species(data.finalBoss);
 const chart: Record<string, Record<string, number>> = data.chart;
