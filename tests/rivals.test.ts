@@ -23,7 +23,7 @@ it.each(stories)('%s 전 층의 예고, 실제 출전, 이어하기와 진화 �
     const preview=rivalTeam(floor,rivalOf(r));
     enter(r);
     expect([r.battle.enemy,...r.battle.enemyBench].map(f=>f.speciesId)).toEqual(preview);
-    expect(new Set(preview).size).toBe(floor<45?2:floor<65?3:floor<85?4:6);
+    expect(new Set(preview).size).toBe(floor===8?2:floor<65?4:6);
     expect(canScan(r)||canEscape(r)).toBe(false);
     for(const id of previous.slice(0,key==='zeroTwo'&&floor>=65?1:2)){
       if(preview.includes(id))continue;
@@ -54,11 +54,31 @@ it('같은 작품이라도 동료는 무작위이며 중복과 보스 없이 같
     for(const [id,final] of plan.allies){
       expect(species(id).links.some(l=>!l.partner&&l.id===final)).toBe(true);
     }
-    for(const floor of [45,65,85,95]){
+    for(const [i,id] of plan.early.entries()){
+      expect(species(id).stage).toBe(1);
+      expect(species(id).links.some(l=>!l.partner&&l.id===plan.allies[i]![0])).toBe(true);
+    }
+    for(const floor of [25,45,65,85,95]){
       const ids=rivalTeam(floor,plan);
       expect(new Set(ids).size).toBe(ids.length);
       expect(ids.some(id=>species(id).boss)).toBe(false);
     }
   }
   expect(sets.size).toBeGreaterThan(90);
+});
+
+it('테이머즈는 임프몬 계열로 성장하고 기존 저장의 주력 중복을 해소한다',()=>{
+  const plan=planRival(3);
+  expect(rivalFloors.map(f=>rivalTeam(f,plan).length)).toEqual([2,4,4,6,6,6]);
+  expect(rivalFloors.map(f=>rivalTeam(f,plan)[1])).toEqual(['impmon','wizarmon','baalmon','baalmon','beelzebumon','beelzebumon']);
+  const old={key:plan.key,allies:plan.allies};
+  old.allies[0]=['baalmon','beelzebumon'];
+  old.allies[1]=['paildramon','magnamon'];
+  const restored=rivalOf({rivalPlan:old});
+  expect(restored.key).toBe('tamers');
+  expect(restored.allies.slice(2)).toEqual(old.allies.slice(2));
+  for(const floor of rivalFloors){
+    const ids=rivalTeam(floor,restored);
+    expect(new Set(ids).size).toBe(ids.length);
+  }
 });

@@ -301,7 +301,7 @@ export function enter(run:Run) {
     history=[pool[Math.floor(roll(b,pool.length))]!.id];
   } else if(boss)history=[run.guardians[end]!];
   else history=wild(floor,random,run.elite,run.region);
-  run.rivalPlan??=rivalOf(run);
+  run.rivalPlan=rivalOf(run);
   const rivals=rivalTeam(floor,run.rivalPlan);
   run.rival=rivals.length?rivals:undefined;
   run.phaseNumber=1;

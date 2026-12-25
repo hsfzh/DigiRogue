@@ -31,11 +31,11 @@ const series={
   },
   tamers:{
     name:'테이머즈',
-    8:['guilmon','terriermon'],
-    25:['growmon','galgomon'],
-    45:['megalogrowmon','rapidmon'],
-    65:['dukemon','rapidmon'],
-    85:['dukemon','saintgalgomon'],
+    8:['guilmon','impmon'],
+    25:['growmon','wizarmon'],
+    45:['megalogrowmon','baalmon'],
+    65:['dukemon','baalmon'],
+    85:['dukemon','beelzebumon'],
   },
   ghost:{
     name:'고스트 게임',
@@ -54,44 +54,72 @@ export function drawRival(seed:number){
 }
 
 type Ally=[string,string];
-export interface RivalPlan {key:RivalSeries;allies:Ally[]}
+export interface RivalPlan {key:RivalSeries;allies:Ally[];early:string[]}
+const parents=new Map<string,string[]>();
+for(const f of data.species){
+  if(f.stage!==1||f.boss)continue;
+  for(const l of f.links){
+    if(l.partner)continue;
+    const ids=parents.get(l.id)??[];
+    ids.push(f.id);
+    parents.set(l.id,ids);
+  }
+}
 const candidates=data.species.filter(f=>f.stage===2&&!f.boss).map(f=>({
   id:f.id,final:f.links.filter(l=>!l.partner&&species(l.id).stage===3&&!species(l.id).boss).map(l=>l.id)
 })).filter(row=>row.final.length);
 
 // 전투 난수는 소비하지 않고, 합류 전에 완전체와 그 종의 궁극체를 한 쌍으로 정한다.
 export function planRival(seed:number):RivalPlan{
-  const key=drawRival(seed);
+  return fillPlan(drawRival(seed),seed,[]);
+}
+
+function fillPlan(key:RivalSeries,seed:number,previous:Ally[]):RivalPlan{
   const story=series[key];
-  const taken=new Set<string>([...story[45],...story[65],...story[85],'susanoomon']);
+  const taken=new Set<string>([...story[25],...story[45],...story[65],...story[85],'susanoomon']);
   let state=seed>>>0;
   function pick<T>(pool:T[]){
     state=(Math.imul(1664525,state)+1013904223)>>>0;
     return pool[Math.floor(state/4294967296*pool.length)]!;
   }
   const allies:Ally[]=[];
+  const early:string[]=[];
+  const availableParents=(id:string)=>(parents.get(id)??[]).filter(parent=>!taken.has(parent));
   while(allies.length<5){
-    const row=pick(candidates.filter(f=>!taken.has(f.id)&&f.final.some(id=>!taken.has(id))));
-    const final=pick(row.final.filter(id=>!taken.has(id)));
-    allies.push([row.id,final]);
-    taken.add(row.id);taken.add(final);
+    const needsParent=allies.length<2;
+    const valid=(id:string)=>!taken.has(id)&&(!needsParent||availableParents(id).length>0);
+    let pair=previous[allies.length];
+    if(!pair||!valid(pair[0])||taken.has(pair[1])){
+      const row=pick(candidates.filter(f=>valid(f.id)&&f.final.some(id=>!taken.has(id))));
+      pair=[row.id,pick(row.final.filter(id=>!taken.has(id)))];
+    }
+    if(needsParent){
+      const parent=pick(availableParents(pair[0]));
+      early.push(parent);
+      taken.add(parent);
+    }
+    allies.push(pair);
+    taken.add(pair[0]);taken.add(pair[1]);
   }
-  return {key,allies};
+  return {key,allies,early};
 }
 
-export function rivalOf(run:{rivalPlan?:RivalPlan;starter?:string;guardians?:Record<number,string>}){
-  if(run.rivalPlan)return run.rivalPlan;
+export function rivalOf(run:{rivalPlan?:RivalPlan|Omit<RivalPlan,"early">;starter?:string;guardians?:Record<number,string>}){
+  if(run.rivalPlan&&'early' in run.rivalPlan)return run.rivalPlan;
   const key=(run.guardians?.[10]??'')+(run.starter??'');
-  return planRival([...key].reduce((n,c)=>n*31+c.charCodeAt(0)|0,0));
+  const seed=[...key].reduce((n,c)=>n*31+c.charCodeAt(0)|0,0);
+  // 기존 저장의 동료는 성숙기 경로가 없거나 새 주력과 겹치는 경우만 교체한다.
+  return run.rivalPlan?fillPlan(run.rivalPlan.key,seed,run.rivalPlan.allies):planRival(seed);
 }
 export function rivalName(plan:RivalPlan){return series[plan.key].name;}
 
 export function rivalTeam(floor:number,plan:RivalPlan):string[]{
   const team=series[plan.key];
-  if(floor===8||floor===25)return [...team[floor]];
+  if(floor===8)return [...team[8]];
+  if(floor===25)return [...team[25],...plan.early];
   if(floor===45||floor===65){
     const core=team[floor];
-    const size=floor===45?3:4;
+    const size=floor===45?4:6;
     return [...core,...plan.allies.slice(0,size-core.length).map(pair=>pair[0])];
   }
   if(floor!==85&&floor!==95)return [];

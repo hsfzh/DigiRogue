@@ -80,7 +80,7 @@ describe('도전과 수집',()=>{
     for(const floor of rivalFloors){
       const r=start();r.phase='선택';r.floor=floor;enter(r);
       const list=rivalTeam(floor,rivalOf(r));
-      expect(list.length).toBe(floor<45?2:floor<65?3:floor<85?4:6);
+      expect(list.length).toBe(floor===8?2:floor<65?4:6);
       expect([r.battle.enemy,...r.battle.enemyBench].map(f=>f.speciesId)).toEqual(list);
       expect(canScan(r)||canEscape(r)).toBe(false);
     }
