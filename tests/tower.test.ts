@@ -25,8 +25,8 @@ describe('시작과 편성',()=>{
     expect(species(id)).toMatchObject({stage:4,starter:false});
     expect(()=>begin(id,[id],1)).toThrow();
   });
-  it('초궁극체 제외 574종에 잠금 이미지가 있고 각각 출발 시 공격 가능한 다른 계열과 조우한다',()=>{
-    expect(starters).toHaveLength(574);
+  it('초궁극체 제외 572종에 잠금 이미지가 있고 각각 출발 시 공격 가능한 다른 계열과 조우한다',()=>{
+    expect(starters).toHaveLength(572);
     for (const row of starters) {
       expect(existsSync('assets/digimon/'+row.id+'/secret.png')).toBe(true);
       const r=begin(row.id,[row.id],13);

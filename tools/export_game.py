@@ -141,9 +141,17 @@ def export():
         "beelzebumon": "beelzebumon-blast-mode",
         "shoutmon-dx": "shoutmon-x7",
     }
-    promoted = set(burst.values()) | {"armagemon"}
+    x_forms = {"dukemon-x": "dukemon", "sakuyamon-x": "sakuyamon"}
+    promoted = set(burst.values()) | set(x_forms) | {"armagemon"}
     for row in species:
-        row["links"] = [link for link in row["links"] if link["id"] not in promoted]
+        # 기존 완전체 경로를 기본형으로 연결한다. 이미 있는 후보는 중복 추가하지 않는다.
+        old_links = row["links"]
+        row["links"] = [link for link in old_links if link["id"] not in promoted]
+        for form, base in x_forms.items():
+            if any(link["id"] == form for link in old_links) and not any(link["id"] == base for link in row["links"]):
+                row["links"].append(dict(id=base, partner=None))
+            if row["id"] == base:
+                row["links"].append(dict(id=form, partner=None))
         if row["id"] in burst:
             row["links"].append(dict(id=burst[row["id"]], partner=None))
         if row["id"] in promoted:

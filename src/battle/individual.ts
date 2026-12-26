@@ -35,5 +35,16 @@ export function migrateStarters(save:Save){
     }
     if(save.run.scanned)recordScan(save,battle.enemy.speciesId,battle.enemy.iv);
   }
+  // 1.3.4에서 스타팅에서 제외된 두 X형의 기록과 진행 중인 파티는 유지한다.
+  for(const id of ['dukemon','sakuyamon']){
+    const form=id+'-x';
+    for(const egg of save.eggs??[])if(egg.id===form)egg.id=id;
+    if(!save.unlocked.includes(form))continue;
+    if(!save.unlocked.includes(id))save.unlocked.push(id);
+    const iv=save.starterIV?.[form];
+    if(iv)recordScan(save,id,iv);
+    if(save.research?.[form])save.research[id]=Math.max(save.research[id]??0,save.research[form]);
+    if(save.rareScans?.includes(form)&&!save.rareScans.includes(id))save.rareScans.push(id);
+  }
   for(const id of save.unlocked)registerStarter(save,id);
 }

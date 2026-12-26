@@ -96,10 +96,10 @@ it('궁극체는 18개 부속성에 고르게 분포하고 백신·불꽃 조합
   expect(new Set(ultimate.map(f=>f.attribute+f.type)).size).toBe(ultimate.length-1);
 });
 
-it('초궁극체 21종의 공격 성향을 구분하고 기존 총합과 내구, 스피드를 유지한다',()=>{
+it('초궁극체 23종의 공격 성향을 구분하고 기존 총합과 내구, 스피드를 유지한다',()=>{
   const rows=data.species.filter(f=>f.stage===4);
   const styles=rows.map(f=>Math.sign(f.base.attack-f.base.spAttack));
-  expect([1,-1,0].map(style=>styles.filter(s=>s===style).length)).toEqual([8,6,7]);
+  expect([1,-1,0].map(style=>styles.filter(s=>s===style).length)).toEqual([8,7,8]);
   for(const [id,hp,attack,defense,spAttack,spDefense,speed] of [
     ['ragnalordmon',94,140,155,86,89,56],
     ['examon',122,135,104,85,91,83],

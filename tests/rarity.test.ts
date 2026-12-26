@@ -17,7 +17,7 @@ it('595종의 단계별 종족값과 전투 성향, 세력 분류를 검증한�
     expect(Math.sign(row.base.attack-row.base.spAttack),row.name).toBe(Math.sign(raw.base.attack-raw.base.spAttack));
     expect(Object.values(row.base).every(n=>Number.isInteger(n)&&n>0)).toBe(true);
   }
-  expect(counts).toEqual([311,210,35,32,7]);
+  expect(counts).toEqual([311,210,34,33,7]);
   for(const name of factionOf.keys())expect(data.species.find(row=>row.name===name)).toBeDefined();
 });
 

@@ -21,7 +21,7 @@ function setup(id='agumon',level=5) {
 describe('100층 타워',()=>{
   it('수호자 단계와 후보 수를 확인하고 이전 저장에서 잘못된 예고만 교체한다',()=>{
     const stages=[0,1,1,2,2,3,3,3,4,4];
-    const sizes=[39,152,152,199,199,152,152,152,20,1];
+    const sizes=[39,152,152,199,199,150,150,150,22,1];
     stages.forEach((stage,i)=>{
       const floor=(i+1)*10;
       const pool=new Set(Array.from({length:500},(_,n)=>guardian(floor,()=>n/500)));
@@ -89,6 +89,11 @@ describe('100층 타워',()=>{
         expect(r.evolutionReward).toBe(true);
         expect(()=>claim(r,0)).toThrow();
         const copy=JSON.parse(JSON.stringify(r));
+        const x=structuredClone(r);
+        claimEvolutionReward(x,2);
+        expect(x.xAntibodies).toBe(1);
+        expect(x.market).toEqual(r.market);
+        expect(()=>claimEvolutionReward(x,1)).toThrow();
         const beforeCore=copy.burstCores;
         claimEvolutionReward(copy,1);
         expect(copy.burstCores).toBe(beforeCore+1);
@@ -447,4 +452,49 @@ it('성장기 도전 최종전은 전용 체력과 능력치 보정을 사용한
   expect(g.maxHp).toBe(Math.floor(Math.floor(base.maxHp*245/100)*.9));
   expect(g.attack).toBe(Math.floor(Math.floor(base.attack*110/100)*.9));
   expect(g.initial.attack).toBe(g.attack);
+});
+
+describe('X진화',()=>{
+  it.each([
+    ['dukemon','dukemon-x',75],['sakuyamon','sakuyamon-x',75],
+    ['gryzmon','panjyamon-x',32],['ikkakumon','anomalocarimon-x',32]
+  ] as const)('%s → %s에 매번 X항체 1개만 소모한다',(id,result,level)=>{
+    const {r,save,b}=setup(id,level-1);
+    r.chips=1;r.burstCores=1;r.legendaryCores=1;
+    r.knownRoutes=[id+'>'+result];
+    grant(r,'X항체',1);
+    expect(()=>evolve(save,0,result)).toThrow();
+    expect(r.xAntibodies).toBe(1);
+    b.player=rebuild(b.player,level);
+    delete r.xAntibodies;
+    expect(options(r,b.player).find(o=>o.id===result)).toMatchObject({kind:'X진화',reason:'X항체 부족'});
+    expect(()=>evolve(save,0,result)).toThrow();
+    grant(r,'X항체',1);
+    r.rookie=true;
+    expect(()=>evolve(save,0,result)).toThrow();
+    r.rookie=false;
+    evolve(save,0,result);
+    expect(r).toMatchObject({chips:1,burstCores:1,legendaryCores:1,xAntibodies:0});
+    expect(b.player.speciesId).toBe(result);
+    if(level===75){
+      expect(species(result)).toMatchObject({stage:4,starter:false,links:[]});
+      expect(data.species.filter(f=>f.links.some(l=>l.id===result)).map(f=>f.id)).toEqual([id]);
+    }
+  });
+  it('31층부터 희귀 보상에 등장하고 성장기 도전에서는 제외한다',()=>{
+    const {r}=setup();
+    function find(floor:number){
+      r.floor=floor;
+      for(let i=0;i<100;i++){
+        let n=0;
+        const card=drawCards(r,()=>n++%2?i/100:floor===30?.5:.9).find(c=>c.name==='X항체');
+        if(card)return card;
+      }
+    }
+    expect(isGear('X항체')).toBe(false);
+    expect(find(30)).toBeUndefined();
+    expect(find(31)).toEqual({rank:2,name:'X항체',qty:1});
+    r.rookie=true;
+    expect(find(31)).toBeUndefined();
+  });
 });

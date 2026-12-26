@@ -55,6 +55,7 @@ export interface Run {
   legendaryCores?:number;
   knownRoutes?:string[];
   burstCores?:number;
+  xAntibodies?:number;
   evolutionReward?:boolean;
   active:number[];
   candidate?: Fighter;

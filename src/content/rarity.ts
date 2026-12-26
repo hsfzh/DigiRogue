@@ -19,7 +19,7 @@ const uncommon=new Set(['도루몬','루가몬','류우다몬','스트라비몬'
 
 export function rarity(f:Species){
   if(myths.has(f.name))return 4;
-  if(f.stage===4||factionOf.has(f.name)||f.name==='듀크몬(X항체)')return 3;
+  if(f.stage===4||factionOf.has(f.name))return 3;
   if(heroes.has(f.name)||f.name.includes('X항체')||f.name.startsWith('에이션트')||f.starterCost===10)return 2;
   if(uncommon.has(f.name)||f.starterCost>2*(f.stage+1))return 1;
   return 0;

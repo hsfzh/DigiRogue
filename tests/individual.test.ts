@@ -64,3 +64,19 @@ describe('파트너 개체값',()=>{
     expect(initialProfile(structuredClone(s)).starterIV).toEqual(s.starterIV);
   });
 });
+
+it.each(['dukemon','sakuyamon'])('기존 %s X형의 해금과 진행 중인 파티를 보존한다',id=>{
+  const form=id+'-x';
+  const run=begin('agumon',['agumon'],7);
+  run.battle.player=fighter(form,66,firstAgumon);
+  const old:Save={version:1,unlocked:[form],run,starterIV:{[form]:firstAgumon},
+    eggs:[{id:form,wins:2}],research:{[form]:4},rareScans:[form]};
+  const save=initialProfile(old);
+  expect(save.unlocked).toEqual([form,id]);
+  expect(save.eggs).toEqual([{id,wins:2}]);
+  expect(save.starterIV?.[id]).toEqual(firstAgumon);
+  expect(save.research?.[id]).toBe(4);
+  expect(save.rareScans).toContain(id);
+  expect(save.run?.battle.player.speciesId).toBe(form);
+  expect(initialProfile(structuredClone(save))).toEqual(save);
+});
