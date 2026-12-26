@@ -271,7 +271,7 @@ export function usable(r:Run,k:string,f:Fighter,slot?:number) {
     case '기본 패치':case '좋은 패치':case '고급 패치':return f.hp>0&&f.hp<f.maxHp;
     case '복구 키트':return !f.hp;
     case '완전 복구 디스크':return f.hp<f.maxHp||!!f.status;
-    case '레벨업 데이터':return f.hp>0&&f.level<(r.floor>=91?100:99);
+    case '레벨업 데이터':return f.hp>0&&(!!r.loop||f.level<(r.floor>=91?100:99));
     case 'PP 회복 셀':return !!f.hp&&f.slots.some((t,i)=>(slot===undefined||slot===i)&&t.pp<move(t.id).pp);
     default:return false;
   }
@@ -284,7 +284,12 @@ export function use(r:Run,k:string,index:number,slot?:number) {
       const t=f.slots[slot!]!;
       t.pp=Math.min(move(t.id).pp,t.pp+10);break;
     }
-    case '레벨업 데이터':Object.assign(f,rebuild(f,f.level+1));f.experience=f.level**3;break;
+    case '레벨업 데이터':{
+      const progress=r.loop?Math.max(0,f.experience-f.level**3):0;
+      Object.assign(f,rebuild(f,f.level+1));
+      f.experience=f.level**3+progress;
+      break;
+    }
     case '완전 복구 디스크':f.hp=f.maxHp;f.status=null;f.counter=0;break;
     case '복구 키트':f.hp=Math.ceil(f.maxHp*.4);break;
     default:f.hp=Math.min(f.maxHp,f.hp+patches.find(p=>p.name===k)!.heal);

@@ -50,7 +50,7 @@ for (const row of data.species) {
 }
 
 export function statsAt(base: Stats, iv: Stats, level: number): Stats {
-  if (!Number.isInteger(level) || level < 1 || level > 100) throw new Error('레벨 범위 오류');
+  if (!Number.isSafeInteger(level) || level < 1) throw new Error('레벨 범위 오류');
   const result = { ...base };
   for (const key of Object.keys(base) as (keyof Stats)[]) {
     if (!Number.isInteger(iv[key]) || iv[key] < 0 || iv[key] > 31) throw new Error('개체치 범위 오류');

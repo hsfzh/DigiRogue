@@ -44,7 +44,7 @@ export function canonical(profile:Save){
 }
 
 function normalize(raw:Save):Save {
-  if(!raw||raw.version!==1||!Array.isArray(raw.unlocked)||raw.run&&!raw.run.battle?.player)
+  if(!raw||raw.version!==1||!Array.isArray(raw.unlocked)||[raw.run,raw.otherRun].some(r=>r&&!r.battle?.player))
     throw new SaveError('저장 데이터 형식을 확인할 수 없어.');
   return initialProfile(structuredClone(raw));
 }
@@ -59,6 +59,10 @@ export class GameSaves {
   get pending(){return !!this.snapshot?.pending;}
   get lastSaved(){return this.snapshot?.updated_at;}
   constructor(private cloud:Cloud|null,private guest=readGuest,private marker?:Pick<Storage,'getItem'|'setItem'>,private key=''){}
+
+  async preview(){
+    return this.cloud?this.snapshot?.profile:this.guest();
+  }
 
   private stored?:string|null;
   private assertCurrent(){

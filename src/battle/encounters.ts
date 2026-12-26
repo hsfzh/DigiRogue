@@ -19,6 +19,16 @@ const guardianPools=[0,1,2,3,4].map(stage=>data.species
   .filter(f=>f.stage===stage&&!f.boss&&(stage!==0||strongRookie(f)))
   .map(f=>f.id).sort());
 
+// 아마게몬은 첫 100층 전용. 새 순환의 첫 보스도 직전 보스와 겹치지 않는다.
+export function drawEndlessBoss(remaining:string[],previous:string|undefined,random:()=>number){
+  const pool=guardianPools[4]!;
+  if(!remaining.length)remaining.push(...pool);
+  const choices=remaining.filter(id=>id!==previous);
+  const id=choices[Math.floor(random()*choices.length)]!;
+  remaining.splice(remaining.indexOf(id),1);
+  return id;
+}
+
 export function guardian(floor:number,random:()=>number,previous?:string){
   if(floor===100)return data.finalBoss;
   const stage=floor===10?0:floor<=30?1:floor<=50?2:floor<=80?3:4;

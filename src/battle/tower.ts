@@ -5,7 +5,7 @@ import type {Stats} from '../content/catalog';
 import {incubate} from './eggs';
 import {neutral,stages} from './stages';
 import {enterTrait,traitFor} from './traits';
-import {cap,foeLevel,guardian,wild,zone,regionOptions} from './encounters';
+import {cap,foeLevel,drawEndlessBoss,guardian,wild,zone,regionOptions} from './encounters';
 import {prepareRoutes,setMove} from './evolution';
 import { partyLimit,partyXpBonuses,gearXpBonuses,cooperationXp,balanceXp,learnedMoves,preferredAttack,gearPool,amount,count,grant,market,rebuild,scanners,reroll,type Scanner,type Market } from './loot';
 import data from '../../data/game.json';
@@ -40,6 +40,7 @@ export interface Run {
   newBadges?:string[];
   rookie?:boolean;
   loop?:number;
+  remainingBosses?:string[];
   rival?:string[];
   rivalPlan?:RivalPlan;
   phaseNumber?:number;
@@ -112,7 +113,10 @@ export function decideSkill(run:Run,slot?:number){
 }
 
 export interface Preferences {single?:boolean;quick?:boolean;repeat?:boolean;skipBag?:boolean}
+export type GameMode='classic'|'endless';
 export interface Save {
+  activeMode?:GameMode;
+  otherRun?:Run;
   settings?:Preferences;
   scannedCount?:Record<string,number>;
   hatched?:Record<string,number>;
@@ -135,6 +139,23 @@ export interface Save {
   hatches?:string[];
   run?:Run;
 }
+// 구버전은 100층 이후의 반복 횟수로 진행 중인 모드를 구분한다.
+export function activeMode(save:Save):GameMode{
+  return save.activeMode??(save.run?.loop?'endless':'classic');
+}
+
+export function modeRun(save:Save,mode:GameMode){
+  return activeMode(save)===mode?save.run:save.otherRun;
+}
+
+export function selectMode(save:Save,mode:GameMode){
+  if(activeMode(save)!==mode){
+    [save.run,save.otherRun]=[save.otherRun,save.run];
+  }
+  save.activeMode=mode;
+  if(save.run)save.run.settings=save.settings;
+}
+
 export const members=(s:Battle)=>[s.player,...s.playerBench];
 
 // 이전 버전의 층 진입 저장본에도 새 부속성과 특성을 적용한다. 장착 기술과 PP는 유지한다.
@@ -261,9 +282,28 @@ export function tactic(floor:number){
   if(floor%10||floor<30)return;
   return ['가시갑옷','방진망토','방탄조끼','연격밴드'][(floor/10-3)%4];
 }
+// Infinity는 저장 시 null로 바뀌므로 전투 상태에는 직렬화 가능한 값을 쓴다.
+const unlimited=Number.MAX_SAFE_INTEGER;
+export function prepareGuardian(run:Run){
+  const end=zone(run.floor)*10;
+  const guardians=run.guardians??={};
+  const random=()=>roll(run.battle);
+  run.battle.levelCap=run.loop?unlimited:cap(run.floor);
+  if(!run.loop){
+    guardians[end]=guardian(end,random,guardians[end]);
+    return;
+  }
+  // 이전 버전에서 진행 중이던 무한 도전도 다음 예고부터 새 목록을 사용한다.
+  if(!run.remainingBosses||!guardians[end]){
+    guardians[end]=drawEndlessBoss(run.remainingBosses??=[],undefined,random);
+  }
+}
+
 export function endless(run:Run){
   if(run.phase!=='클리어')throw new Error('클리어 필요');
   delete run.newBadges;
+  const guardians=run.guardians??={};
+  guardians[lastFloor]=drawEndlessBoss(run.remainingBosses??=[],guardians[lastFloor],()=>roll(run.battle));
   run.loop=(run.loop??0)+1;run.floor=90;run.phase='정비';advance(run);
 }
 export function lead(run:Run,index:number) {
@@ -332,11 +372,12 @@ export function enter(run:Run) {
   const boss=floor%10===0;
   run.elite=run.phase==='선택'&&(run.room==='엘리트'||run.room==='침식된 방');
   if(run.phase!=='선택')delete run.room;
-  b.levelCap=cap(floor);
   const end=zone(floor)*10;
-  run.guardians??={};
-  run.guardians[end]=guardian(end,random,run.guardians[end]);
-  const level=foeLevel(floor,random,run.elite);
+  prepareGuardian(run);
+  // 무한 도전은 10층마다 5레벨씩 상승한다. 일반전은 보스보다 조금 낮게 시작한다.
+  const level=run.loop
+    ?100+5*run.loop-Math.ceil((lastFloor-floor)/2)+(run.elite?2:0)
+    :foeLevel(floor,random,run.elite);
   Object.assign(b,{field:{},pending:{},terrain:'',weather:'',bonus:0,last:0,turn:1,result:'진행'});
   const owned=new Set(members(b).map(f=>f.speciesId));
   let history:string[];
@@ -354,7 +395,7 @@ export function enter(run:Run) {
     });
     if(!pool.length)throw new Error('첫 조우에 유효한 공격 기술이 없습니다.');
     history=[pool[Math.floor(roll(b,pool.length))]!.id];
-  } else if(boss)history=[run.guardians[end]!];
+  } else if(boss)history=[run.guardians![end]!];
   else history=wild(floor,random,run.elite,run.region);
   run.rivalPlan=rivalOf(run);
   const rivals=rivalTeam(floor,run.rivalPlan);
@@ -396,7 +437,8 @@ export function enter(run:Run) {
     }
   }
   if(run.loop)for(const foe of [enemy,...b.enemyBench]){
-    const scale=1+.08*run.loop;
+    // 레벨과 능력치가 동시에 무한히 곱해지지 않도록 추가 보정은 최대 15%.
+    const scale=1+Math.min(.15,.015*run.loop);
     foe.hp=foe.maxHp=Math.floor(foe.hp*scale);
     for(const k of ['attack','spAttack','defense','spDefense','speed'] as const)foe.initial[k]=foe[k]=Math.floor(foe[k]*scale);
   }
@@ -468,10 +510,22 @@ function rememberStages(run:Run){
   run.leadStages={instance:f.instance,values};
 }
 
+// 일반전 5~7회, 라이벌과 보스 각 1회로 약 5레벨 성장하도록 조정한다.
+// 여러 종류의 부적은 효과를 유지하되 중첩에 따른 경험치 폭증을 완화한다.
+export function endlessExperience(run:Run,level:number,multiplier:number){
+  const enemy=run.battle.enemy;
+  const fraction=enemy.boss?1.2:run.rival?0.85:run.elite?0.65:0.45;
+  const pace=Math.max(.35,Math.min(2,1+(enemy.level-level)*.05));
+  const needed=(level+1)**3-level**3;
+  return Math.floor(needed*fraction*pace*(1+.07*Math.log2(multiplier)));
+}
+
 function settle(save:Save) {
   const run=save.run!;
   rememberStages(run);
   const s=run.battle;
+  // 기존 저장본에서 보스전 도중 재개한 경우에도 경험치 제한을 해제한다.
+  if(run.loop)s.levelCap=unlimited;
   const reached=run.floor+10*(run.loop??0);
   save.best=Math.max(save.best??0,reached);
   if(run.rookie)save.challengeBest=Math.max(save.challengeBest??0,reached);
@@ -496,6 +550,7 @@ function settle(save:Save) {
       const bonus=partyXpBonuses[key];
       if(bonus)xp=Math.floor(xp*(100+bonus*num)/100);
     }
+    if(run.loop&&xp>0)xp=endlessExperience(run,f.level,xp/source);
     const exp=Math.max(f.experience,Math.min(s.levelCap**3,f.experience+Math.floor(xp)));
     let level=f.level;
     while(level<s.levelCap && (level+1)**3<=exp) level++;
