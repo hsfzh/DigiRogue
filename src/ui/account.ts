@@ -32,9 +32,29 @@ export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online
   const auth=supabase.auth;
   let current:string|null|undefined;
   status.textContent='로그인 상태 확인 중';
+  // 만료된 세션의 갱신을 기다리지 않고 기존 계정의 기기 기록만 연다.
+  if(!navigator.onLine&&!oauthReturn){
+    try{
+      const key='sb-'+new URL(projectUrl).hostname.split('.')[0]+'-auth-token';
+      const user=JSON.parse(localStorage.getItem(key)??'null')?.user;
+      if(user?.id&&localStorage.getItem(markerKey(user.id)+'.profile')){
+        const id:string=user.id;
+        current=id;
+        button.textContent='로그아웃';
+        status.textContent='';
+        setTimeout(()=>{
+          if(!signal.aborted)connect(new GameSaves(cloudFor(supabase,id),readGuest,localStorage,markerKey(id)),true,user.user_metadata?.name);
+        },0);
+      }
+    }catch{/* 세션을 읽을 수 없으면 기본 로그인 확인을 사용한다. */}
+  }
+  const updateButton=()=>{button.disabled=!navigator.onLine||current===undefined;};
+  window.addEventListener('online',updateButton,{signal});
+  window.addEventListener('offline',updateButton,{signal});
   const {data:{subscription}}=auth.onAuthStateChange((event,session)=>{
     const id=session?.user.id??null;
     if(current!==undefined){
+      if(event==='INITIAL_SESSION'&&!id&&!navigator.onLine)return;
       if(current!==id){
         if(current)try{localStorage.removeItem(markerKey(current));}catch{}
         // 계정이 바뀐 뒤에는 열려 있던 파티와 저장 대상이 섞이지 않게 한다.
@@ -44,7 +64,7 @@ export function mountAccount(signal: AbortSignal,connect:(store:GameSaves,online
     }
     if(event!=='INITIAL_SESSION')return;
     current=id;
-    button.disabled=false;
+    updateButton();
     button.textContent=id?'로그아웃':'카카오로 로그인';
     status.textContent='';
     setTimeout(()=>{

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { icons,defaultGear,defaultItem } from './src/content/items.ts';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { writeFileSync, copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { spriteFrames } from './src/content/sprites.ts';
 
@@ -15,7 +16,7 @@ export default defineConfig({
       if(!main)throw new Error('게임 시작 파일을 찾을 수 없습니다.');
       this.emitFile({type:'asset',fileName:'version.json',source:JSON.stringify({file:main.fileName})});
     },
-    writeBundle(options) {
+    writeBundle(options,bundle) {
       const root=options.dir!;
       const reference='assets/reference/pokerogue-assets';
       const files=new Set(['assets/backgrounds/night.png','assets/effects/playback.json',
@@ -43,6 +44,21 @@ export default defineConfig({
         mkdirSync(dirname(target),{recursive:true});
         copyFileSync(file,target);
       }
+      // 첫 설치 때 수천 개의 작은 PNG를 개별 요청하지 않는다.
+      const images:Record<string,string>={};
+      const shell=['./','manifest.webmanifest','assets/backgrounds/night.png','assets/effects/playback.json',...readdirSync('public/icons').map(file=>'icons/'+file)];
+      for(const file of [...Object.keys(bundle),...files]){
+        if(file.endsWith('.png')&&(file.startsWith('assets/digimon/')||file.startsWith(reference+'/images/'))){
+          images[file]=readFileSync(resolve(root,file)).toString('base64');
+        }else if(file in bundle&&/\.(js|css|woff2|png)$/.test(file))shell.push(file);
+      }
+      const pack=JSON.stringify(images);
+      const worker=readFileSync('public/sw.js','utf8');
+      const version=createHash('sha256').update(worker).update(JSON.stringify(shell)).update(pack)
+        .update(readFileSync(resolve(root,'index.html'))).digest('hex').slice(0,16);
+      const sprites='assets/offline-'+version+'.json';
+      writeFileSync(resolve(root,sprites),pack);
+      writeFileSync(resolve(root,'sw.js'),'const build='+JSON.stringify({version,shell,sprites})+';\n'+worker);
     },
     buildStart() {
       const {species}: {species:{id:string}[]} = JSON.parse(readFileSync('data/game.json','utf8'));

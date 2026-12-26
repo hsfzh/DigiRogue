@@ -94,7 +94,7 @@ export function gameUpdate(signal:AbortSignal){
   const root=new URL(import.meta.env.BASE_URL,location.href);
   let lastCheck=0;
   async function check(){
-    if(!button.isConnected||document.hidden||Date.now()-lastCheck<60000)return;
+    if(!navigator.onLine||!button.isConnected||document.hidden||Date.now()-lastCheck<60000)return;
     lastCheck=Date.now();
     try{
       const response=await fetch(new URL('version.json',root),{cache:'no-store',signal});

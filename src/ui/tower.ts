@@ -88,6 +88,21 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     signedIn=online;
     void synchronize();
   });
+  async function reconnect(){
+    if(!connected||!signedIn||!storage||busy)return;
+    try{
+      await storage.sync();
+      titleState();
+    }catch(err){
+      if(!controller.signal.aborted&&!busy)saveFailure(err);
+    }
+  }
+  window.addEventListener('online',reconnect,{signal:controller.signal});
+  window.addEventListener('offline',()=>titleState(),{signal:controller.signal});
+  const retrySync=window.setInterval(()=>{
+    if(navigator.onLine&&storage?.offline)void reconnect();
+  },30000);
+  controller.signal.addEventListener('abort',()=>clearInterval(retrySync),{once:true});
   function titleState(){
     if(!sheet.classList.contains('title'))return;
     const button=sheet.querySelector<HTMLButtonElement>('#start')!;
@@ -97,11 +112,13 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     if(signedIn){
       one('#nickname').textContent=nickname;
       const time=storage?.lastSaved;
-      one('#last-saved').textContent=connected&&time?'마지막 서버 저장 '+new Date(time).toLocaleString('ko-KR'):'서버 기록 확인 중';
+      one('#last-saved').textContent=connected&&(storage?.offline||storage?.pending||!navigator.onLine)
+        ?(storage?.pending?'기기 저장 · 동기화 대기 중':'오프라인 · 기기 저장')
+        :connected&&time?'마지막 서버 저장 '+new Date(time).toLocaleString('ko-KR'):'서버 기록 확인 중';
     }
     const reset=sheet.querySelector<HTMLButtonElement>('#reset')!;
     reset.textContent=signedIn?'서버 데이터 초기화':'데이터 초기화';
-    reset.disabled=!connected;
+    reset.disabled=!connected||signedIn&&(!navigator.onLine||!!storage?.offline||!!storage?.pending);
     one('#reset-status').textContent=connected&&!signedIn?'비로그인 · 기기 저장':'';
     if(connected)focusMenu();
   }
@@ -134,7 +151,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         <span>${r?'선봉 Lv.'+Number(r.battle.player.level)+' · '+Number(r.bits)+'비트':'파티 미편성'}</span>`;
     }
     show(`<div class="box save-choice"><h2>어느 기록으로 이어갈까?</h2>
-      <p>선택한 기록을 서버에 저장해. 이 기기의 비로그인 기록은 그대로 남아.</p>
+      <p>선택한 기록으로 이 계정의 기기와 서버 기록을 맞춰. 비로그인 기록은 그대로 남아.</p>
       <div class="save-options"><button id="device-save"><b>기기 기록</b>${summary(local)}</button>
       <button id="server-save"><b>서버 기록</b>${summary(server.profile)}<small>${new Date(server.updated_at).toLocaleString('ko-KR')}</small></button></div>
       <div class="actions"></div></div>`,'dialog');

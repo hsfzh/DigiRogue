@@ -91,3 +91,76 @@ it('초기화 확인 중 다른 기기에서 저장하면 초기화를 중단한
   await expect(store.reset()).rejects.toThrow(SaveError);
   expect((await read())?.profile.tickets).toBe(50);
 });
+
+function device(){
+  const cloud=fixture(undefined,profile(9));
+  const files=new Map<string,string>();
+  const storage={
+    getItem:(key:string)=>files.get(key)??null,
+    setItem:(key:string,value:string)=>files.set(key,value)
+  };
+  const open=(user='a')=>new GameSaves(cloud,async()=>undefined,storage,user);
+  return {...cloud,open};
+}
+
+it('연결이 끊기면 계정별 기록을 읽고 재시작 후 마지막 변경만 동기화한다',async()=>{
+  const {open,read,write}=device();
+  const first=open();
+  await first.connect();
+  write.mockRejectedValueOnce(new TypeError('network'));
+  await first.progress(profile(8));
+  expect(first.pending).toBe(true);
+  const offline=open();
+  read.mockRejectedValueOnce(new TypeError('network'));
+  await offline.connect();
+  expect((await offline.progress()).tickets).toBe(8);
+  write.mockRejectedValueOnce(new TypeError('network'));
+  await offline.progress(profile(7));
+  read.mockRejectedValueOnce(new TypeError('network'));
+  await expect(open('b').connect()).rejects.toThrow();
+  await offline.sync();
+  expect(offline.pending).toBe(false);
+  expect(write).toHaveBeenLastCalledWith(profile(7),3);
+  expect((await read())?.profile.tickets).toBe(7);
+});
+
+it('오프라인 진행과 다른 기기 변경이 겹치면 선택 전 양쪽을 보존한다',async()=>{
+  const {open,write,read}=device();
+  const first=open();
+  await first.connect();
+  write.mockRejectedValueOnce(new TypeError('network'));
+  await first.progress(profile(8));
+  await write(profile(5),3);
+  const next=open();
+  const conflict=await next.connect();
+  expect(conflict?.local.tickets).toBe(8);
+  expect(conflict?.server.profile.tickets).toBe(5);
+  expect(write).toHaveBeenCalledTimes(2);
+  await next.select('local');
+  expect((await read())?.profile.tickets).toBe(8);
+});
+
+it('저장 응답만 유실된 경우 다시 업로드하지 않는다',async()=>{
+  const {open,write}=device();
+  const first=open();
+  await first.connect();
+  write.mockRejectedValueOnce(new TypeError('network'));
+  await first.progress(profile(8));
+  await write(profile(8),3);
+  const next=open();
+  expect(await next.connect()).toBeUndefined();
+  expect(next.pending).toBe(false);
+  expect(write).toHaveBeenCalledTimes(2);
+});
+
+it('다른 탭의 미동기화 진행을 오래된 탭에서 덮어쓰지 않는다',async()=>{
+  const {open,write}=device();
+  const first=open(),second=open();
+  await first.connect();
+  await second.connect();
+  write.mockRejectedValueOnce(new TypeError('network'));
+  await first.progress(profile(8));
+  await expect(second.progress(profile(7))).rejects.toThrow(SaveError);
+  await first.sync();
+  expect(write).toHaveBeenLastCalledWith(profile(8),3);
+});
