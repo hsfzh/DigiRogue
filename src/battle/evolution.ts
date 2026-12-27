@@ -33,8 +33,8 @@ export function options(r:Run,f:Fighter){
   return links.map(l=>{
     const x=isX(l.id);
     const special=!l.partner&&species(l.id).stage===4;
-    const kind=l.partner?'조그레스':x?'X진화':special?'버스트 진화':l.id===mode?'모드 체인지':'일반 진화';
-    const item=x?'X항체':kind==='버스트 진화'?'버스트 코어':undefined;
+    const kind=l.partner?'조그레스':x?'X진화':l.id.includes('-bond-of-')?'유대 진화':special?'버스트 진화':l.id===mode?'모드 체인지':'일반 진화';
+    const item=x?'X항체':special?'버스트 코어':undefined;
     const partners=team(r).filter(p=>p.instance!==f.instance&&p.speciesId===l.partner);
     const level=special?burstLevel:threshold(l.id);
     const next=level+interval*(Math.floor((f.level-level)/interval)+1);

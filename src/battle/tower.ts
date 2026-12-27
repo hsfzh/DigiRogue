@@ -430,11 +430,12 @@ export function enter(run:Run) {
     const hpBonus=guardianBonus(floor,run.rookie).hp;
     enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*hpBonus/100);
   }else if(run.elite){
-    enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*140/100);
+    enemy.hp=enemy.maxHp=Math.floor(enemy.maxHp*(run.rookie?140:132)/100);
   }
   if(run.elite||floor===lastFloor){
+    const statBonus=floor===lastFloor||run.rookie?110:106;
     for(const key of ['attack','spAttack','defense','spDefense','speed'] as const){
-      if(boss||key==='attack'||key==='spAttack')enemy.initial[key]=enemy[key]=Math.floor(enemy[key]*110/100);
+      if(boss||key==='attack'||key==='spAttack')enemy.initial[key]=enemy[key]=Math.floor(enemy[key]*statBonus/100);
     }
   }
   if(run.loop)for(const foe of [enemy,...b.enemyBench]){
@@ -446,10 +447,10 @@ export function enter(run:Run) {
   if(boss||(!run.rookie&&rivals.length&&floor>=20)){
     for(const foe of [enemy,...b.enemyBench]){
       if((!run.rookie&&floor>=20)||floor===lastFloor)prepareOpponent(foe);
-      // 후반 라이벌의 선봉은 유지하고, 연속으로 상대하는 예비 멤버의 강화만 줄인다.
+      // 85층부터는 연속으로 상대하는 예비 멤버의 강화 배율을 선봉보다 낮춘다.
       const reserve=!boss&&floor>=85&&foe!==enemy;
-      if(!boss&&floor>=45)foe.hp=foe.maxHp=Math.floor(foe.maxHp*(reserve?1.10:floor>=65?1.22:1.08));
-      const scale=boss?guardianBonus(floor,run.rookie).offense:reserve?1.07:floor>=65?1.13:floor>=45?1.05:1;
+      if(!boss&&floor>=45)foe.hp=foe.maxHp=Math.floor(foe.maxHp*(reserve?1.06:floor>=65?1.16:1.08));
+      const scale=boss?guardianBonus(floor,run.rookie).offense:reserve?1.04:floor>=65?1.08:floor>=45?1.05:1;
       if(scale!==1)for(const key of ['attack','spAttack','speed'] as const)
         foe.initial[key]=foe[key]=Math.floor(foe[key]*scale);
     }

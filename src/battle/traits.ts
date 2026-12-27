@@ -35,6 +35,13 @@ export const descriptions:Record<string,string>={
 export type Trait=keyof typeof descriptions;
 type Pair=[Trait,Trait];
 const overrides:Record<string,Pair>={
+  'megidramon-x':['위압','역경'],'blackwargreymon-x':['갑각','반격'],
+  'wargreymon-x':['용의 투지','역경'],'magnamon-x':['강철 비늘','결계'],
+  'jesmon-x':['정밀','강습'],'ulforcevdramon-x':['선제','바람 귀'],
+  'beelzebumon-x':['강습','집념'],
+  'lucemon-satan-mode':['위압','반격'],'omegamon-x':['오메가 포스','강철 비늘'],
+  'agumon-bond-of-bravery':['불씨','역경'],'gabumon-bond-of-friendship':['선제','결계'],
+  'metalgarurumon-x':['빙결 추적','연격'],
   guilmon:['디지털 해저드','역경'],renamon:['여우불','분석'],terriermon:['바람 귀','응급'],
   wargreymon:['용의 투지','강습'],metalgarurumon:['빙결 추적','정밀'],omegamon:['오메가 포스','연격'],
   greymon:['위압','강철 비늘'], agumon:['불씨','돌격 준비'],

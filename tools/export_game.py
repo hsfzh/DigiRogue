@@ -156,6 +156,12 @@ def export():
             row["links"].append(dict(id=burst[row["id"]], partner=None))
         if row["id"] in promoted:
             row.update(stage=4, starter=False, starterCost=99)
+    # 추가 폼은 원본 카드 자동 배분 이후에 지정한 능력치와 습득표를 적용한다.
+    parents = {row["id"]: row for row in species}
+    for form in dataset("data/extraForms.json", "id").values():
+        parents[form.pop("from")]["links"].append(dict(id=form["id"], partner=None))
+        form["learn"] = [dict(level=level, id=skill) for level, skill in form["learn"]]
+        species.append(dict(**form, stage=4, starter=False, starterCost=99, boss=False, links=[]))
     chart = {}
     section = plan.split("#### 기술 타입 배율")[1].split("#### 피해 처리 순서")[0]
     for line in section.splitlines():

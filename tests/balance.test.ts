@@ -71,9 +71,10 @@ it('각 계열의 방패와 결계, 필살기 성향을 반영한다',()=>{
 });
 
 it('원전 필살기 습득과 단일 공격 분류의 종족값 성향을 보존한다',()=>{
-  const tables=new Map(origins.map(row=>[row.종ID,row.습득표]));
-  for(const f of data.species){
-    const signatures=tables.get(f.id)!.filter(t=>t.선정근거==='필살기');
+  const tables=new Map(data.species.map(row=>[row.id,row]));
+  for(const row of origins){
+    const f=tables.get(row.종ID)!;
+    const signatures=row.습득표.filter(t=>t.선정근거==='필살기');
     const categories=new Set(signatures.map(t=>move(t.번호).category));
     for(const entry of signatures)expect(f.learn.some(t=>t.id===entry.번호),f.name).toBe(true);
     categories.delete('변화');
@@ -83,7 +84,7 @@ it('원전 필살기 습득과 단일 공격 분류의 종족값 성향을 보�
   }
 });
 
-it('궁극체는 18개 부속성에 고르게 분포하고 백신·불꽃 조합만 두 초궁극체가 공유한다',()=>{
+it('궁극체는 18개 부속성에 고르게 분포하고 초궁극체는 26개 속성 조합을 제공한다',()=>{
   const mega=data.species.filter(f=>f.stage===3);
   for(const type of Object.keys(data.chart)){
     const n=mega.filter(f=>f.type===type).length;
@@ -92,14 +93,14 @@ it('궁극체는 18개 부속성에 고르게 분포하고 백신·불꽃 조합
   }
   const ultimate=data.species.filter(f=>f.stage===4);
   expect(new Set(ultimate.map(f=>f.type)).size).toBeGreaterThanOrEqual(10);
-  expect(ultimate.filter(f=>f.attribute+f.type==='백신불꽃').map(f=>f.id).sort()).toEqual(['gracenovamon','shinegreymon-burst-mode']);
-  expect(new Set(ultimate.map(f=>f.attribute+f.type)).size).toBe(ultimate.length-1);
+  expect(ultimate.filter(f=>f.attribute+f.type==='백신불꽃').map(f=>f.id).sort()).toEqual(['gracenovamon','shinegreymon-burst-mode','wargreymon-x']);
+  expect(new Set(ultimate.map(f=>f.attribute+f.type)).size).toBe(26);
 });
 
-it('초궁극체 23종의 공격 성향을 구분하고 기존 총합과 내구, 스피드를 유지한다',()=>{
+it('초궁극체 35종의 공격 성향을 구분하고 기존 총합과 내구, 스피드를 유지한다',()=>{
   const rows=data.species.filter(f=>f.stage===4);
   const styles=rows.map(f=>Math.sign(f.base.attack-f.base.spAttack));
-  expect([1,-1,0].map(style=>styles.filter(s=>s===style).length)).toEqual([8,7,8]);
+  expect([1,-1,0].map(style=>styles.filter(s=>s===style).length)).toEqual([13,12,10]);
   for(const [id,hp,attack,defense,spAttack,spDefense,speed] of [
     ['ragnalordmon',94,140,155,86,89,56],
     ['examon',122,135,104,85,91,83],

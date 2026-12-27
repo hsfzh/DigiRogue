@@ -64,7 +64,9 @@ def main():
     for name in sorted(required):
         require((effect_dir / name).is_file(), f"연출 파일 누락 {name}")
     folders = {p.name for p in sprite_dir.iterdir() if p.is_dir()}
-    require(folders == species.keys() == stats.keys() == routes.keys(), "종 ID 집합 불일치")
+    forms = dataset("data/extraForms.json", "id")
+    require(not forms.keys() & species.keys(), "추가 폼 ID 중복")
+    require(species.keys() == stats.keys() == routes.keys() and folders == species.keys() | forms.keys(), "종 ID 집합 불일치")
     require(len(moves) == 824 and moves.keys() == anim.keys() == names.keys(), "기술 번호 불일치")
     html = read("previews/디지로그_종별_기술_습득표.html")
 
@@ -90,11 +92,22 @@ def main():
         require(len(edges[k]) == int(row[2]) and "armagemon" not in edges[k], f"{k} 후보 오류")
     require(edges["plotmon"] == {"tailmon", "nefertimon"} and edges["gomamon"] == {"ikkakumon"}, "신규 진화 경로 오류")
     require(edges["nefertimon"] == {"angewomon", "tyilinmon", "mihiramon"}, "네페르티몬 완전체 후보 오류")
-    for k, d in species.items():
+    for k, form in forms.items():
+        require(form["from"] in edges and form["name"] not in lookup, f"{k} 진화 경로 오류")
+        lookup[form["name"]] = k
+        edges[form["from"]].add(k)
+        edges[k] = set()
+        levels, skills = zip(*form["learn"])
+        require(list(levels[:4]) == [1,1,3,5] and sorted(levels) == list(levels) and levels[-1] <= 100,
+                f"{k} 레벨 순서")
+        require(len(set(skills)) == len(skills) and set(skills) <= moves.keys(), f"{k} 습득 기술 오류")
+        require(sum(form["base"].values()) in (736, 748), f"{k} 초궁극체 능력치 오류")
+    for k in folders:
         for file in ("idle_01", "idle_02", "secret"):
             with (sprite_dir / k / (file + ".png")).open("rb") as fp:
                 head = fp.read(24)
             require(head[:8] == bytes.fromhex("89504e470d0a1a0a") and struct.unpack(">II",head[16:]) == (72,72), f"{k} 도트 오류")
+    for k, d in species.items():
         row = stats[k]
         require(row[4:6] == [d["속성"], d["타입"]] and sum(map(int, row[6:12])) == int(row[12]), f"{k} 능력치 오류")
         ms = d["습득표"]
@@ -112,6 +125,7 @@ def main():
 
     parts = read("docs/digilog-route-analysis.md").split('<a id="stage-')
     valid = {k for k,d in species.items() if d["구분"] != "최종 보스"}
+    valid.update(forms)
     starts = {k for k in valid if chr(96)+k+chr(96) in parts[1]}
     joins = []
     for line in read("docs/디지로그_기획서.md").splitlines():
@@ -134,9 +148,9 @@ def main():
             break
         reach.update(new)
     require(valid == reach, f"도달 불가 종 변경 {valid - reach}")
-    require({m["번호"] for k in reach for m in species[k]["습득표"]} == moves.keys(), "수집 가능한 종의 기술 누락")
-    print(f"검증 통과 · {len(species)}종 · 진화 {count}개 · 성장기 {len(starts)}종 · 획득 경로 {len(reach)}종")
-    print(f"기술 {len(moves)}개 · 습득 {sum(len(d['습득표']) for d in species.values())}건")
+    require({m["번호"] for k in reach & species.keys() for m in species[k]["습득표"]} == moves.keys(), "수집 가능한 종의 기술 누락")
+    print(f"검증 통과 · {len(folders)}종 · 진화 {count}개 · 성장기 {len(starts)}종 · 획득 경로 {len(reach)}종")
+    print(f"기술 {len(moves)}개 · 습득 {sum(len(d['습득표']) for d in species.values()) + sum(len(f['learn']) for f in forms.values())}건")
 
 
 if __name__ == "__main__":

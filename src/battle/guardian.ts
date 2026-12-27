@@ -34,7 +34,7 @@ export function guardianBonus(floor:number,rookie=false){
   if(rookie)return {hp:floor===100?245:130,offense:1};
   if(floor===30)return {hp:135,offense:1.05};
   if(floor===40)return {hp:145,offense:1.10};
-  if(floor===100)return {hp:220,offense:1.38};
-  if(floor>=60)return {hp:225,offense:1.52};
+  if(floor===100)return {hp:208,offense:1.31};
+  if(floor>=60)return {hp:212,offense:1.44};
   return {hp:160,offense:1+floor*.005};
 }

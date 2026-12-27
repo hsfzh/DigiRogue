@@ -27,7 +27,7 @@ export function effectiveness(attack: string, defense: string) {
   return chart[attack]?.[defense] ?? 1;
 }
 
-if (!finalBoss.boss || finalBoss.links.length || data.species.length !== 595 ||
+if (!finalBoss.boss || finalBoss.links.length || data.species.length !== 607 ||
     data.moves.length !== 824 || Object.keys(chart).length !== 18) {
   throw new Error('게임 데이터 구성 오류');
 }

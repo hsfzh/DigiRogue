@@ -7,7 +7,7 @@ describe('기획서 3장과 종별 데이터', () => {
   it('최종 보스와 진화 후보를 ID로 연결한다', () => {
     expect(finalBoss.id).toBe('armagemon');
     expect(species('plotmon').links.map(link => link.id).sort()).toEqual(['nefertimon', 'tailmon']);
-    expect(species('agumon').links).toHaveLength(6);
+    expect(species('agumon').links).toHaveLength(7);
     expect(species('wargreymon').links.find(link => link.id === 'omegamon')?.partner).toBeTruthy();
   });
 

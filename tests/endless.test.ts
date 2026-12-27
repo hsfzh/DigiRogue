@@ -19,13 +19,13 @@ function encounter(run:Run,floor:number){
   enter(run);
 }
 
-it('아마게몬 이후 매 22회마다 초궁극체 전원이 한 번씩 나오고 저장한 예고를 유지한다',()=>{
+it('아마게몬 이후 매 34회마다 초궁극체 전원이 한 번씩 나오고 저장한 예고를 유지한다',()=>{
   let run=cleared();
   encounter(run,100);
   expect(run.battle.enemy.speciesId).toBe(data.finalBoss);
   expect(run.battle.levelCap).toBe(100);
   const pool=data.species.filter(s=>s.stage===4&&!s.boss).map(s=>s.id).sort();
-  expect(pool).toHaveLength(22);
+  expect(pool).toHaveLength(34);
   const sequence:string[]=[];
   for(let i=1;i<=2*pool.length;i++){
     run.phase='클리어';
@@ -58,7 +58,7 @@ it('기존 무한 도전의 예고를 한 번만 갱신하며 레벨업 데이�
   prepareGuardian(run);
   expect(run.guardians[100]).not.toBe(data.finalBoss);
   prepareGuardian(run);
-  expect(run.remainingBosses).toHaveLength(21);
+  expect(run.remainingBosses).toHaveLength(33);
   f.experience+=500;
   const hp=f.maxHp;
   use(run,'레벨업 데이터',0);

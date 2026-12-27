@@ -7,7 +7,7 @@ import {addStarter,prepare,type Save} from '../src/battle/tower';
 import {evolve,options} from '../src/battle/evolution';
 import {rebuild} from '../src/battle/loot';
 
-it('595종의 단계별 종족값과 전투 성향, 세력 분류를 검증한다',()=>{
+it('607종의 단계별 종족값과 전투 성향, 세력 분류를 검증한다',()=>{
   const counts=[0,0,0,0,0];
   for(const raw of data.species){
     const row=species(raw.id),rank=rarity(row);
@@ -17,7 +17,7 @@ it('595종의 단계별 종족값과 전투 성향, 세력 분류를 검증한�
     expect(Math.sign(row.base.attack-row.base.spAttack),row.name).toBe(Math.sign(raw.base.attack-raw.base.spAttack));
     expect(Object.values(row.base).every(n=>Number.isInteger(n)&&n>0)).toBe(true);
   }
-  expect(counts).toEqual([311,210,34,33,7]);
+  expect(counts).toEqual([311,210,34,41,11]);
   for(const name of factionOf.keys())expect(data.species.find(row=>row.name===name)).toBeDefined();
 });
 

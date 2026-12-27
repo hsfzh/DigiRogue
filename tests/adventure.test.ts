@@ -100,7 +100,8 @@ describe('도전과 수집',()=>{
     const r=start();r.phase='정비';r.research={agumon:2};
     const f=r.battle.player=rebuild(r.battle.player,15);
     prepare(r);
-    expect(options(r,f).every(o=>!o.reason)).toBe(true);
+    expect(options(r,f).filter(o=>!o.reason)).toHaveLength(6);
+    expect(options(r,f).find(o=>o.kind==='유대 진화')?.reason).toContain('Lv.75');
     const s:Save={version:1,unlocked:['agumon'],run:r};
     evolve(s,0,'greymon');expect(s.routes).toContain('agumon>greymon');
     const skills=learnedMoves(f).map(t=>t.id);

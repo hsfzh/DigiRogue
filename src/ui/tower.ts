@@ -751,7 +751,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const tabs=party.map((p,i)=>`<button class="member ${i===index?'go':''}">${p.name} · Lv.${p.level}</button>`).join('');
     const choices=rows.map(o=>`<button class="route" ${o.reason?'disabled':''}>
       <div class="portrait">${art(o.id,!!o.reason&&o.kind==='일반 진화',f.rare)}</div>
-      <div><small>${rankTag(o.id)} · ${o.kind}${o.needsLegend?' · 전설 코어 1개':''}${o.kind==='X진화'?' · X항체 1개':''}${o.kind==='버스트 진화'&&!o.reason?' · Lv.'+burstLevel:''}${o.partner?' · 칩 또는 '+species(o.partner).name:''}</small>
+      <div><small>${rankTag(o.id)} · ${o.kind}${o.needsLegend?' · 전설 코어 1개':''}${o.kind==='X진화'?' · X항체 1개':''}${o.item==='버스트 코어'?' · 버스트 코어 1개 · Lv.'+burstLevel:''}${o.partner?' · 칩 또는 '+species(o.partner).name:''}</small>
       <b>${species(o.id).name}</b><span>${o.reason||'진화 가능 ▶'}</span></div></button>`).join('');
     panelList('진화 · 조그레스',`<div class="tabs">${tabs}</div>
       <div class="party-head"><span>${f.attribute} · ${f.type}　HP ${f.hp}/${f.maxHp}</span>
@@ -1184,8 +1184,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       panelList('80층 · 진화 보상 선택',`<div class="station-grid supplies">${evolutionRewards.map(name=>
         `<button class="product evolution-reward">${icon(name)}<b>${name} ×1</b><br><span>보유 ${amount(r,name)}</span></button>`).join('')}</div>
         <p>조그레스 칩 · 파트너 대신 1개를 소모해 조그레스</p>
-        <p>버스트 코어 · Lv.${burstLevel} 이상인 일부 궁극체를 단독 진화</p>
-        <p>X항체 · Lv.${burstLevel} 이상 듀크몬 또는 샤크라몬을 X진화</p>`);
+        <p>버스트 코어 · Lv.${burstLevel} 이상 버스트 진화 및 아구몬·파피몬의 유대 진화</p>
+        <p>X항체 · Lv.${burstLevel} 이상에서 X진화 경로가 있는 디지몬을 초궁극체로 진화</p>`);
       when('.evolution-reward',i=>void update(next=>claimEvolutionReward(next.run!,i)));
       return;
     }

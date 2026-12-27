@@ -6,7 +6,7 @@ import {recordGrowth,decideSkill,levelStats,begin,enter,advance,canEscape,canSca
 import {fighter,choices} from '../src/battle/turn';
 import {cap,guardian,wild,wildStage,foeLevel} from '../src/battle/encounters';
 import {evolve,options,unlockRoutes,setMove} from '../src/battle/evolution';
-import {claimEvolutionReward,drawCards,isGear,rebuild,claim,grant,learnedMoves,team} from '../src/battle/loot';
+import {amount,claimEvolutionReward,drawCards,isGear,rebuild,claim,grant,learnedMoves,team} from '../src/battle/loot';
 import {visit,leave,rest,chooseEvent,specialBuy,research} from '../src/battle/rooms';
 import {previewFactor,calculate} from '../src/battle/power';
 import {effectivePower} from '../src/battle/rules';
@@ -21,7 +21,7 @@ function setup(id='agumon',level=5) {
 describe('100층 타워',()=>{
   it('수호자 단계와 후보 수를 확인하고 이전 저장에서 잘못된 예고만 교체한다',()=>{
     const stages=[0,1,1,2,2,3,3,3,4,4];
-    const sizes=[39,152,152,199,199,150,150,150,22,1];
+    const sizes=[39,152,152,199,199,150,150,150,34,1];
     stages.forEach((stage,i)=>{
       const floor=(i+1)*10;
       const pool=new Set(Array.from({length:500},(_,n)=>guardian(floor,()=>n/500)));
@@ -65,10 +65,10 @@ describe('100층 타워',()=>{
         expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,4,4][floor/10-1]);
         expect(canScan(r)||canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
-        expect(g.maxHp).toBe(Math.floor(normal.maxHp*([90,100,135,145,160,225,225,225,225,220][floor/10-1]!)/100));
+        expect(g.maxHp).toBe(Math.floor(normal.maxHp*([90,100,135,145,160,212,212,212,212,208][floor/10-1]!)/100));
         for(const key of ['attack','defense','spAttack','spDefense','speed'] as const){
           const base=floor===100?Math.floor(normal[key]*110/100):normal[key];
-          const scale=[.90,.95,1.05,1.10,1.25,1.52,1.52,1.52,1.52,1.38][floor/10-1]!;
+          const scale=[.90,.95,1.05,1.10,1.25,1.44,1.44,1.44,1.44,1.31][floor/10-1]!;
           expect(g[key]).toBe(key==='defense'||key==='spDefense'?base:Math.floor(base*scale));
         }
         b.player.slots=[{id:12,pp:1}];
@@ -193,7 +193,7 @@ describe('진화 및 조그레스',()=>{
       const {r,b}=setup(id,lv-1);
       expect(options(r,b.player).every(o=>o.reason)).toBe(true);
       b.player.level++;prepare(r);
-      const rows=options(r,b.player);
+      const rows=options(r,b.player).filter(o=>o.kind==='일반 진화');
       expect(rows.length).toBeGreaterThan(0);
       expect(rows.filter(o=>!o.reason).length).toBe(Math.ceil(rows.length/2));
     }
@@ -205,7 +205,43 @@ describe('진화 및 조그레스',()=>{
     expect(()=>unlockRoutes(r,0)).toThrow();
     expect(r.cores).toBe(0);
     const copy=structuredClone(r);prepare(copy);
-    expect(options(copy,copy.battle.player)).toEqual(open());
+    expect(options(copy,copy.battle.player)).toEqual(options(r,b.player));
+  });
+  it.each([
+    ['wargreymon','wargreymon-x','X항체'],
+    ['magnamon','magnamon-x','X항체'],
+    ['jesmon','jesmon-x','X항체'],
+    ['ulforcevdramon','ulforcevdramon-x','X항체'],
+    ['megidramon','megidramon-x','X항체'],
+    ['blackwargreymon','blackwargreymon-x','X항체'],
+    ['beelzebumon','beelzebumon-x','X항체'],
+    ['lucemon-falldown-mode','lucemon-satan-mode','버스트 코어'],
+    ['omegamon','omegamon-x','X항체'],
+    ['agumon','agumon-bond-of-bravery','버스트 코어'],
+    ['gabumon','gabumon-bond-of-friendship','버스트 코어'],
+    ['metalgarurumon','metalgarurumon-x','X항체']
+  ] as const)('%s → %s 진화 조건과 기술 습득을 확인한다',(from,id,item)=>{
+    const {r,b,save}=setup(from,74);
+    const form=species(id);
+    expect(form).toMatchObject({stage:4,starter:false,boss:false});
+    expect(form.learn).toHaveLength(18);
+    grant(r,item,1);
+    expect(()=>evolve(save,0,id)).toThrow();
+    expect(amount(r,item)).toBe(1);
+    b.player=rebuild(b.player,75);
+    grant(r,item,-1);
+    grant(r,item==='X항체'?'버스트 코어':'X항체',1);
+    expect(()=>evolve(save,0,id)).toThrow();
+    grant(r,item,1);
+    evolve(save,0,id);
+    expect(amount(r,item)).toBe(0);
+    expect(save.owned).toContain(id);
+    expect(b.player.speciesId).toBe(id);
+    for(const level of [75,100]){
+      const ids=learnedMoves(rebuild(b.player,level)).map(m=>m.id);
+      for(const t of form.learn)if(t.level<=level)expect(ids).toContain(t.id);
+      expect(ids.includes(form.learn.at(-1)!.id)).toBe(level===100);
+    }
   });
   it('일반 진화 시 체력 비율, 경험치, 장비와 기존 기술 PP를 보존한다',()=>{
     const {r,b,save}=setup('agumon',15),f=b.player;
@@ -435,9 +471,9 @@ it.each([65,85,95])('%i층 라이벌의 선봉과 교체 멤버에 해당 강화
   for(const f of [r.battle.enemy,...r.battle.enemyBench]){
     const base=fighter(f.speciesId,f.level,f.iv);
     const reserve=floor>=85&&f!==r.battle.enemy;
-    expect(f.maxHp).toBe(Math.floor(base.maxHp*(reserve?1.10:1.22)));
+    expect(f.maxHp).toBe(Math.floor(base.maxHp*(reserve?1.06:1.16)));
     for(const key of ['attack','spAttack','speed'] as const)
-      expect(f.initial[key]).toBe(Math.floor(base[key]*(reserve?1.07:1.13)));
+      expect(f.initial[key]).toBe(Math.floor(base[key]*(reserve?1.04:1.08)));
   }
 });
 
