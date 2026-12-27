@@ -96,6 +96,13 @@ export function fixedAction(actor:Fighter){
   return actor.effects.recharge ? 150 : actor.charge || actor.forced;
 }
 
+export function automaticAttack(battle: Battle) {
+  const {player, enemy, pivot, result} = battle;
+  if (result !== '진행' || pivot || !player.hp || !enemy.hp) return;
+  if (player.charge && has(player.charge, 'SemiInvulnerable') && fixedAction(player) === player.charge)
+    return player.charge;
+}
+
 export function choices(actor:Fighter,s?:Battle) {
   const fixed=fixedAction(actor);
   if(fixed)return [fixed];

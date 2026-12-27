@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { finalBoss, move, species, statsAt } from '../src/content/catalog';
 import { damage, effectivePower, firstSide, hits, multiplier } from '../src/battle/rules';
-import { choices, chooseEnemy, resolveTurn, training } from '../src/battle/turn';
+import { automaticAttack, choices, chooseEnemy, resolveTurn, training } from '../src/battle/turn';
 
 describe('기획서 3장과 종별 데이터', () => {
   it('최종 보스와 진화 후보를 ID로 연결한다', () => {
@@ -161,4 +161,33 @@ it('선택한 기술의 배율은 속성과 기술 타입을 반영하고 변화
   expect(multiplier(player,enemy,move(52))).toBe(1.6);
   enemy.extraType='풀';
   expect(multiplier(player,enemy,move(52))).toBe(3.2);
+});
+
+describe('은신 후 자동 공격', () => {
+  it.each([19,91,291,340,467,507,566])('%i 사용 후 한 턴만 자동 진행하며 PP를 한 번 쓴다', id => {
+    const battle = training();
+    battle.player.slots = [{id,pp:1}];
+    battle.enemy.slots = [{id:150,pp:5}];
+    const first = resolveTurn(battle,id,150).next;
+    const attack = automaticAttack(first);
+    expect(attack).toBe(id);
+    const second = resolveTurn(first,attack!,150).next;
+    expect(second.turn).toBe(battle.turn+2);
+    expect(second.player.slots[0]?.pp).toBe(0);
+    expect(automaticAttack(second)).toBeUndefined();
+  });
+
+  it('일반 충전, 상대 은신, 교대 선택, 전투 종료 때는 자동 진행하지 않는다', () => {
+    const b = training();
+    b.enemy.charge = 91;
+    expect(automaticAttack(b)).toBeUndefined();
+    b.player.charge = 76;
+    expect(automaticAttack(b)).toBeUndefined();
+    b.player.charge = 340;
+    b.pivot = {moveId:226};
+    expect(automaticAttack(b)).toBeUndefined();
+    delete b.pivot;
+    b.result = '승리';
+    expect(automaticAttack(b)).toBeUndefined();
+  });
 });

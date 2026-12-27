@@ -3,6 +3,7 @@ import { existsSync,readFileSync } from 'node:fs';
 import index from '../assets/effects/playback.json';
 import table from '../assets/effects/기술별_연결.json';
 import { move } from '../src/content/catalog';
+import { hiddenDuringCharge, placeSelfEffect } from '../src/scenes/effectPlacement';
 import { resolveTurn, training } from '../src/battle/turn';
 
 describe('기술별 연출과 우선도', () => {
@@ -58,5 +59,31 @@ describe('기술별 연출과 우선도', () => {
     battle.player.status = '마비';
     battle.player.speed = 20;
     expect(resolveTurn(battle, 52, 129).actions[0]!.side).toBe('enemy');
+  });
+});
+
+
+describe('기술 사용자의 도트', () => {
+  it.each([349, 483, 97, 14] as const)('%i의 동작과 입자를 사용자 위치에 맞춘다', id => {
+    const key = index.moves[id][0];
+    const clip = JSON.parse(readFileSync('assets/effects/battle-anims/' + key + '.json','utf8'));
+    const cells = placeSelfEffect(id, clip.frames, 0).flat();
+    expect(cells.some(cell => cell.target === 1)).toBe(false);
+    if (id !== 14) expect(cells.some(cell => cell.target === 0 && (cell.x || cell.y))).toBe(true);
+    const particles = cells.filter(cell => cell.target === 2);
+    if (id !== 97) expect(Math.abs(particles.reduce((n,c) => n+c.x,0)/particles.length)).toBeLessThan(10);
+  });
+
+  it.each([91,340,19,291,467,566,76])('%i의 준비 상태에서만 은신 여부를 반영한다', id => {
+    const battle = training();
+    battle.player.slots = [{id,pp:5}];
+    battle.enemy.slots = [{id:150,pp:5}];
+    battle.player.speed = 999;
+    const first = resolveTurn(battle,id,150);
+    expect(first.actions[0]?.charging).toBe(true);
+    expect(hiddenDuringCharge(first.actions[1]!.player.charge)).toBe(id !== 76);
+    expect(hiddenDuringCharge(first.next.player.charge)).toBe(id !== 76);
+    const second = resolveTurn(first.next,id,150);
+    expect(hiddenDuringCharge(second.actions[0]!.player.charge)).toBe(false);
   });
 });

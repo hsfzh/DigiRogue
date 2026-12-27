@@ -18,7 +18,7 @@ import {rooms,loss,events,eventEnabled,chooseEvent,visit,rest,research,leave,spe
 import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,isScanner,items,rerollPrice,scanners,upgrades,usable,use} from '../battle/loot';
 import {advance,refresh,escapeBattle} from '../battle/tower';
 import { move, species } from '../content/catalog';
-import { canSwitch, type Action, type Battle } from '../battle/turn';
+import { automaticAttack, canSwitch, type Action, type Battle } from '../battle/turn';
 import {addStarter,cost,startingCost,starterDraft,starterBudget,endless,enter,activeMode,modeRun,selectMode,type GameMode, lead, members, recruit, starters, takeTurn,
   type Input, type Save } from '../battle/tower';
 import type { Fighter } from '../battle/rules';
@@ -993,71 +993,74 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   }
 
   async function choose(input:Input) {
-    await guard(async()=>{
-      const protectedScan=scannerProtected(save.run!);
-      const lastPhase=save.run!.phaseNumber??1;
-      const previous=save.run!.battle;
-      const next=structuredClone(save);
-      const actions=takeTurn(next,input);
-      const r=next.run!;
-      // 진행 중에는 진입 시점의 저장본을 그대로 둔다. 결과와 보상은 함께 확정한다.
-      save=r.phase==='전투'?next:await progress(next);
-      close();
-      const hud=oneHud();
-      hud.inert=true;
-      parent.querySelector<HTMLElement>('.commands')!.inert=true;
-      const paint=(player:Fighter,enemy:Fighter)=>{
-        battleItems(r,player);
-        hud.querySelector('.player')!.innerHTML=panel(player,true);
-        hud.querySelector('.enemy')!.innerHTML=panel(enemy,false,r.floor);
-        hud.querySelector<HTMLElement>('#factor')!.hidden=true;
-      };
-      if (input==='scan'||typeof input==='object'&&'scanner' in input) {
-        await scanEffect(parent,r.scanned,r.rate ?? 1,protectedScan&&!r.scanned);
-        if (controller.signal.aborted) return;
-      }
-      if (typeof input==='object'&&'switchTo' in input) {
-        const incoming=previous.playerBench[input.switchTo]!;
-        await display({...previous,player:incoming});
-        paint(incoming,previous.enemy);
-        await new Promise<void>(resolve=>window.setTimeout(resolve,220/(r.rate ?? 1)));
-      }
-      let before=typeof input==='object'&&'switchTo' in input
-        ?{...previous,player:previous.playerBench[input.switchTo]!}:previous;
-      for (const a of actions) {
-        if (controller.signal.aborted) return;
-        await animate(a,r.rate ?? 1,(index=0)=>{
-          const strike=a.strikes?.[index];
-          const target=a.side==='player'?'enemy':'player';
-          const last=!strike||index===a.strikes!.length-1;
-          const frame=last?a:{...before,[target]:{...before[target],hp:strike.hp}};
-          paint(frame.player,frame.enemy);
-          for(const side of ['player','enemy'] as const){
-            const hit=side===target?strike:undefined;
-            if(!hit&&!last)continue;
-            const delta=hit?-hit.damage:a[side].hp-before[side].hp;
-            if(!hit&&(!delta||a[side].instance!==before[side].instance))continue;
-            const critical=hit?.critical??a.critical;
-            const label=document.createElement('span');
-            label.className='accuracy-miss over-'+side;
-            label.style.color=delta>0?'#92ffa6':critical?'#ffd766':'#fff';
-            if(hit)parent.querySelector('.strike.over-'+side)?.remove();
-            if(hit)label.classList.add('strike');
-            label.textContent=(hit?(index+1)+'타 '+(hit.shield?'분신 ':''):'')+(delta>0?'+':critical?'급소! ':'')+delta;
-            parent.append(label);
-            label.animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,-110%)',opacity:0}],{duration:Math.max(360,750/(r.rate??1))}).finished.then(()=>label.remove());
-          }
-        });
-        before={...before,player:a.player,enemy:a.enemy};
-      }
-      if(r.phase==='전투'&&r.battle.enemy.boss&&(r.phaseNumber??1)>lastPhase){
-        const label=document.createElement('div');
-        label.className='accuracy-miss over-enemy';
-        label.textContent=r.phaseNumber===2?'2단계':'3단계 · 방어 ↓';
-        parent.append(label);await new Promise(resolve=>setTimeout(resolve,700));label.remove();
-      }
-      await render();
-    });
+    await guard(() => playTurn(input));
+  }
+
+  async function playTurn(input: Input): Promise<void> {
+    const protectedScan=scannerProtected(save.run!);
+    const lastPhase=save.run!.phaseNumber??1;
+    const previous=save.run!.battle;
+    const next=structuredClone(save);
+    const actions=takeTurn(next,input);
+    const r=next.run!;
+    // 진행 중에는 진입 시점의 저장본을 그대로 둔다. 결과와 보상은 함께 확정한다.
+    save=r.phase==='전투'?next:await progress(next);
+    close();
+    const hud=oneHud();
+    hud.inert=true;
+    parent.querySelector<HTMLElement>('.commands')!.inert=true;
+    const paint=(player:Fighter,enemy:Fighter)=>{
+      battleItems(r,player);
+      hud.querySelector('.player')!.innerHTML=panel(player,true);
+      hud.querySelector('.enemy')!.innerHTML=panel(enemy,false,r.floor);
+      hud.querySelector<HTMLElement>('#factor')!.hidden=true;
+    };
+    if (input==='scan'||typeof input==='object'&&'scanner' in input) {
+      await scanEffect(parent,r.scanned,r.rate ?? 1,protectedScan&&!r.scanned);
+      if (controller.signal.aborted) return;
+    }
+    if (typeof input==='object'&&'switchTo' in input) {
+      const incoming=previous.playerBench[input.switchTo]!;
+      await display({...previous,player:incoming});
+      paint(incoming,previous.enemy);
+      await new Promise<void>(resolve=>window.setTimeout(resolve,220/(r.rate ?? 1)));
+    }
+    let before=typeof input==='object'&&'switchTo' in input
+      ?{...previous,player:previous.playerBench[input.switchTo]!}:previous;
+    for (const a of actions) {
+      if (controller.signal.aborted) return;
+      await animate(a,r.rate ?? 1,(index=0)=>{
+        const strike=a.strikes?.[index];
+        const target=a.side==='player'?'enemy':'player';
+        const last=!strike||index===a.strikes!.length-1;
+        const frame=last?a:{...before,[target]:{...before[target],hp:strike.hp}};
+        paint(frame.player,frame.enemy);
+        for(const side of ['player','enemy'] as const){
+          const hit=side===target?strike:undefined;
+          if(!hit&&!last)continue;
+          const delta=hit?-hit.damage:a[side].hp-before[side].hp;
+          if(!hit&&(!delta||a[side].instance!==before[side].instance))continue;
+          const critical=hit?.critical??a.critical;
+          const label=document.createElement('span');
+          label.className='accuracy-miss over-'+side;
+          label.style.color=delta>0?'#92ffa6':critical?'#ffd766':'#fff';
+          if(hit)parent.querySelector('.strike.over-'+side)?.remove();
+          if(hit)label.classList.add('strike');
+          label.textContent=(hit?(index+1)+'타 '+(hit.shield?'분신 ':''):'')+(delta>0?'+':critical?'급소! ':'')+delta;
+          parent.append(label);
+          label.animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,-110%)',opacity:0}],{duration:Math.max(360,750/(r.rate??1))}).finished.then(()=>label.remove());
+        }
+      });
+      before={...before,player:a.player,enemy:a.enemy};
+    }
+    if(r.phase==='전투'&&r.battle.enemy.boss&&(r.phaseNumber??1)>lastPhase){
+      const label=document.createElement('div');
+      label.className='accuracy-miss over-enemy';
+      label.textContent=r.phaseNumber===2?'2단계':'3단계 · 방어 ↓';
+      parent.append(label);await new Promise(resolve=>setTimeout(resolve,700));label.remove();
+    }
+    await render();
+
   }
   function growthScreen(done:()=>void|Promise<void>=render){
     const r=save.run!,growth=r.growth!;
@@ -1214,6 +1217,12 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       label.append(conditions);
     }
     await announceEncounter(r);
+    const attack = automaticAttack(r.battle);
+    if (attack && !controller.signal.aborted) {
+      // 직전 턴의 입력 잠금을 유지한 채 다음 턴을 처리한다.
+      if (busy) await playTurn(attack);
+      else await choose(attack);
+    }
   }
   function focusMenu(){
     if(busy||sheet.hidden||sheet.contains(document.activeElement))return;

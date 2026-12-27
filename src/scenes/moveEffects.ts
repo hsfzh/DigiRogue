@@ -1,7 +1,8 @@
+import { hiddenDuringCharge, placeSelfEffect } from './effectPlacement';
 import Phaser from 'phaser';
 import type { Action } from '../battle/turn';
 
-type EffectAction = Pick<Action, 'moveId' | 'side' | 'hit' | 'missed'>;
+type EffectAction = Pick<Action, 'moveId' | 'side' | 'hit' | 'missed' | 'charging'>;
 type Unit = Phaser.GameObjects.Container;
 type Image = Phaser.GameObjects.Image;
 interface Index {
@@ -126,12 +127,14 @@ export async function playEffect(scene: Phaser.Scene, action: EffectAction, rate
       clip = { ...clip, frameTimedEvents: data[1].frameTimedEvents };
     }
     if (!clip?.frames.length) return false;
+    const actorSlot = !left && Array.isArray(data) && data[1] ? 1 : 0;
+    clip = { ...clip, frames: placeSelfEffect(action.moveId, clip.frames, actorSlot) };
     items = resources(scene, clip, action.moveId);
     if (items.size) {
       for (const load of items.values()) load();
       await loadQueue(scene);
     }
-    await render(scene, action, rate, player, enemy, impact, clip, !left && !Array.isArray(data));
+    await render(scene, action, rate, player, enemy, impact, clip, !left && actorSlot === 0);
     return true;
   } finally {
     if (temporary) scene.cache.json.remove(key);
@@ -164,6 +167,9 @@ function tint(cell: Cell) {
 function render(scene: Phaser.Scene, action: EffectAction, rate: number,
                 player: Unit, enemy: Unit, impact: () => void, clip: Clip, reverse: boolean) {
   const target = action.side === 'player' ? enemy : player;
+  const hidden = new Set([player, enemy].filter(unit => !unit.visible));
+  const vanish = action.charging && hiddenDuringCharge(action.moveId);
+  const actor = action.side === 'player' ? player : enemy;
   const pool: Image[] = [];
   const sheet = scene.textures.exists(clip.graphic) ? scene.textures.get(clip.graphic) : null;
   const cues = clip.frameTimedEvents;
@@ -206,6 +212,9 @@ function render(scene: Phaser.Scene, action: EffectAction, rate: number,
       const px = player.x + x * (enemy.x - player.x) / 128;
       const cy = py + y * (py - ey) / 64;
       const unit = cell.target < 2 ? ((cell.target === 0) !== reverse ? player : enemy) : null;
+      // 사라지는 준비 연출은 투명도가 0인 프레임에서 opacity를 생략한다.
+      if (vanish && unit === actor && !cell.opacity) hidden.add(actor);
+      if (unit && hidden.has(unit)) continue;
       const source = unit?.list[0];
       if (unit && !(source instanceof Phaser.GameObjects.Image)) continue;
       if (!unit && !sheet) continue;
@@ -227,7 +236,7 @@ function render(scene: Phaser.Scene, action: EffectAction, rate: number,
         .setAlpha(blink * (cell.opacity ?? 255) / 255)
         .setBlendMode(cell.blendType === 1 ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL);
     }
-    for (const unit of [player, enemy]) unit.setVisible(!seen.has(unit));
+    for (const unit of [player, enemy]) unit.setVisible(!hidden.has(unit) && !seen.has(unit));
     for (; used < pool.length; used++) pool[used]!.setVisible(false);
   }
 
@@ -253,6 +262,7 @@ function render(scene: Phaser.Scene, action: EffectAction, rate: number,
         }
       }
       previous = frame;
+      if (vanish && frame >= clip.frames.length) hidden.add(actor);
       draw(clip.frames[frame] ?? [], elapsed);
       if (!applied && elapsed >= hitAt) {
         applied = true;
@@ -263,8 +273,8 @@ function render(scene: Phaser.Scene, action: EffectAction, rate: number,
       transition?.stop();
       bg?.destroy();
       for (const sprite of pool) sprite.destroy();
-      player.setVisible(true).setDepth(0);
-      enemy.setVisible(true).setDepth(0);
+      player.setVisible(!hidden.has(player)).setDepth(0);
+      enemy.setVisible(!hidden.has(enemy)).setDepth(0);
       resolve();
     }
     scene.events.on(Phaser.Scenes.Events.UPDATE, update);

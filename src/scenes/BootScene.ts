@@ -1,3 +1,4 @@
+import { hiddenDuringCharge } from './effectPlacement';
 import {rareFrame} from '../content/rarePalette';
 import {regions} from '../battle/encounters';
 import {spriteUrl} from '../content/sprites';
@@ -126,7 +127,7 @@ export class BootScene extends Phaser.Scene {
       }
       const ids=sides.map(side=>battle[side].speciesId);
       const visible=ids.join('/')+sides.map(side=>battle[side].rare?'★':'-').join('');
-      if (visible===current) return;
+      if (visible===current) return this.syncVisibility(battle);
       const active=new Set<string>();
       let pending=false;
       for (const id of new Set(ids)) for (const n of [1,2]) {
@@ -155,6 +156,7 @@ export class BootScene extends Phaser.Scene {
         }
       }
       show(false,battle);
+      this.syncVisibility(battle);
       releaseFrames(active);
       current=visible;
     };
@@ -173,7 +175,7 @@ export class BootScene extends Phaser.Scene {
             hit: !variant && move(moveId).category !== '변화' }, 1,
             this.units.get('player')!, this.units.get('enemy')!, () => {}, variant);
         })
-      : test ? mountTraining(arena.parentElement!, show, this.animate.bind(this))
+      : test ? mountTraining(arena.parentElement!, show, this.animate.bind(this), undefined, battle => this.syncVisibility(battle))
       : mountTower(arena.parentElement!,display,this.animate.bind(this),clearUnits);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
 
@@ -211,7 +213,24 @@ export class BootScene extends Phaser.Scene {
     } finally {text.remove();}
   }
 
+  private syncVisibility(state: Pick<Battle, 'player' | 'enemy'>) {
+    for (const side of sides) {
+      this.units.get(side)?.setVisible(!hiddenDuringCharge(state[side].charge));
+    }
+  }
+
   private async animate(action: Action, rate: number, impact: (index?:number) => void) {
+    // 행동 스냅샷은 기술 사용 후 상태다. 준비 동작 중에는 시전자가 보여야 한다.
+    this.syncVisibility(action);
+    if (action.charging) this.units.get(action.side)?.setVisible(true);
+    try {
+      await this.animateHits(action, rate, impact);
+    } finally {
+      this.syncVisibility(action);
+    }
+  }
+
+  private async animateHits(action: Action, rate: number, impact: (index?:number) => void) {
     const hits=action.strikes?.length??0;
     if(!hits)return this.playAction(action,rate,impact);
     let started=false;

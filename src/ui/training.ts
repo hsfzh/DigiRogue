@@ -1,7 +1,7 @@
 import {regions} from '../battle/encounters';
 import { canEscape, canScan, type Run, type Input } from '../battle/tower';
 import { type Fighter } from '../battle/rules';
-import { choices, fixedAction, resolveTurn, training, type Action } from '../battle/turn';
+import { automaticAttack, choices, fixedAction, resolveTurn, training, type Action, type Battle } from '../battle/turn';
 import { move } from '../content/catalog';
 import { customBattle } from './battleSetup';
 import { names, stages } from '../battle/stages';
@@ -29,7 +29,8 @@ export interface TowerControls {
 }
 
 export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void,
-                              animate: (action: Action, rate: number, impact: () => void) => Promise<void>, live?:TowerControls) {
+                              animate: (action: Action, rate: number, impact: () => void) => Promise<void>, live?:TowerControls,
+                              syncVisibility?: (battle: Battle) => void) {
   const arena = document.getElementById('game')!;
   const hud = document.createElement('div');
   hud.className = 'hud';
@@ -175,6 +176,17 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       get('#replay').focus();
       return;
     }
+    const attack = automaticAttack(battle);
+    if (attack) {
+      commands.hidden = true;
+      get('#factor').hidden = true;
+      details.textContent = move(attack).name + ' 계속';
+      if (!live) {
+        selected = attack;
+        void commit();
+      }
+      return;
+    }
     if(main)return rootMenu();
     const available = choices(player,battle);
     const slots = available[0] === 165 || !player.slots.some(t=>available.includes(t.id))
@@ -231,6 +243,7 @@ export function mountTraining(parent: HTMLElement, show: (swap: boolean) => void
       });
     }
     if (controller.signal.aborted) return;
+    syncVisibility?.(battle);
     busy = false;
     commands.inert = false;
     render();
