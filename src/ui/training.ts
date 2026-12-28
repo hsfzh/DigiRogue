@@ -12,6 +12,29 @@ import { battlePanel, moveTags } from './battleArt';
 
 import '../styles/battleArt.css';
 
+// 레벨과 등급 표시를 제외한 폭과 글꼴 로딩 후의 이름 폭을 각각 측정한다.
+// transform은 레이아웃 폭을 바꾸지 않아 화면 회전 후에도 원래 크기로 비교할 수 있다.
+if (!customElements.get('battle-name')) customElements.define('battle-name', class extends HTMLElement {
+  private available = 0;
+  private natural = 0;
+  private observer = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      if (target === this) this.available = contentRect.width;
+      else this.natural = contentRect.width;
+    }
+    const label = this.firstElementChild as HTMLElement;
+    if (this.available && this.natural) {
+      label.style.transform = this.natural > this.available
+        ? `scale(${this.available / this.natural})` : '';
+    }
+  });
+  connectedCallback() {
+    this.observer.observe(this);
+    this.observer.observe(this.firstElementChild!);
+  }
+  disconnectedCallback() { this.observer.disconnect(); }
+});
+
 export function panel(actor: Fighter, own: boolean,floor=0) {
   const effects = [actor.trait, actor.status, actor.effects.confusion && '혼란', actor.team.tailwind && '순풍',
     actor.charge && '충전', actor.effects.recharge && '반동', actor.substitute && '분신',

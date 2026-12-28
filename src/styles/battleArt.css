@@ -16,9 +16,11 @@
   top: -4em; right: 0; height: 42em;
   background-image: url('/assets/reference/pokerogue-assets/images/ui/pbinfo_player.png');
 }
-.plate .identity { left: 1.95cqw; right: 8.65cqw; top: 1.34cqw; font-size: 2.55cqw; }
-.player .plate .identity { left: 4.55cqw; right: 6.25cqw; top: 1.48cqw; }
-.plate .identity b { display: flex; align-items: end; gap: .3cqw; }
+.plate .identity { gap: .5cqw; left: 1.95cqw; right: 8.65cqw; top: 1.34cqw; font-size: 2.55cqw; }
+.player .plate .identity { gap: .5cqw; left: 4.55cqw; right: 6.25cqw; top: 1.48cqw; }
+.plate .identity battle-name { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+.plate .identity battle-name span { display: block; width: max-content; transform-origin: left center; }
+.plate .identity b { flex: none; display: flex; align-items: end; gap: .3cqw; }
 .plate .identity b::before {
   content: ""; width: 2.5cqw; height: 2.1875cqw;
   background: url('/assets/reference/pokerogue-assets/images/ui/text_images/ko/battle_ui/overlay_lv_ko.png') center / 100% 100%;

@@ -33,7 +33,7 @@ export function battlePanel(actor: Fighter, own: boolean, floor=0) {
   const hp = ratio <= .2 ? 100 : ratio <= .5 ? 50 : 0;
   const pixels = actor.hp ? Math.max(1, Math.floor(width * ratio)) : 0;
   return `<div class="plate"${limits.length?` style="--hp-start:${left}em;--hp-width:${width}em"`:''}>
-    <div class="identity" title="${ranks[rank]}" style="color:${rankColors[rank]}">${rank>=3?'<small>◆</small>':''}${actor.rare?'✦ ':''}${actor.name}<b aria-label="레벨 ${actor.level}">${digits(String(actor.level))}</b></div>
+    <div class="identity" title="${ranks[rank]}" style="color:${rankColors[rank]}">${rank>=3?'<small>◆</small>':''}${actor.rare?'<span>✦</span>':''}<battle-name><span>${actor.name}</span></battle-name><b aria-label="레벨 ${actor.level}">${digits(String(actor.level))}</b></div>
     <div class="hp-label"></div>
     <div class="meter" role="meter" aria-label="${actor.name} 체력" aria-valuemin="0"
       aria-valuemax="${actor.maxHp}" aria-valuenow="${actor.hp}"
