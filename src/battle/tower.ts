@@ -1,3 +1,4 @@
+import {cure} from './effects';
 import {planRival,rivalFloors,rivalOf,rivalTeam,type RivalPlan} from './rivals';
 import {guardianBonus,segmentCount} from './guardian';
 import {firstAgumon,recordScan} from './individual';
@@ -469,7 +470,10 @@ export function enter(run:Run) {
   b.enemy=enemy;
   const carry=run.leadStages;
   delete run.leadStages;
-  const continuing=carry && carry.instance===b.player.instance && floor%10!==1 && !rivals.length && floor!==lastFloor;
+  // 선봉 교체만으로는 상태이상이 해제되지 않는다.
+  const resetParty=floor%10===1 || rivals.length>0 || floor===lastFloor;
+  if(resetParty)for(const member of members(b))cure(member);
+  const continuing=carry && carry.instance===b.player.instance && !resetParty;
   for(const key of stages)b.player[key]=continuing?carry.values[key]:0;
   if(b.player.trait){
     enemy.trait=traitFor(enemy.speciesId,enemy.latent);

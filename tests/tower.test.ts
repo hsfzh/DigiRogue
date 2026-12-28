@@ -225,6 +225,21 @@ describe('구역 내 선봉 능력 단계',()=>{
     expect(run.battle.player.spAttackStage).toBe(value);
   });
 
+  it.each([2,8,10,11,25,45,65,85,95,100])('%i층 입장 시 파티 상태이상과 지속 횟수',floor=>{
+    const {run}=fresh();
+    escapeBattle(run);
+    run.floor=floor-1;
+    const p=run.battle.player;
+    const ally=fighter('bokomon',5,p.iv);
+    run.battle.playerBench.push(ally);
+    Object.assign(p,{hp:3,status:'마비'});
+    Object.assign(ally,{hp:2,status:'맹독',counter:4});
+    enter(run);
+    const keep=floor===2||floor===10;
+    expect(p).toMatchObject({hp:3,status:keep?'마비':null});
+    expect(ally).toMatchObject({hp:2,status:keep?'맹독':null,counter:keep?4:0});
+  });
+
   it('선봉을 바꿨다가 복귀하거나 사건에 진입하면 초기화한다',()=>{
     for(const event of [true,false]){
       const {run}=fresh();
