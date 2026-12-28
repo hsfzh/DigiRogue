@@ -1,3 +1,4 @@
+import { setOfflineMode } from '../src/offline';
 import {expect,it,vi} from 'vitest';
 import {GameSaves,SaveError,type Row} from '../src/ui/cloudSaves';
 import {initialProfile} from '../src/ui/runStore';
@@ -163,4 +164,28 @@ it('다른 탭의 미동기화 진행을 오래된 탭에서 덮어쓰지 않는
   await expect(second.progress(profile(7))).rejects.toThrow(SaveError);
   await first.sync();
   expect(write).toHaveBeenLastCalledWith(profile(8),3);
+});
+
+it('수동 오프라인 모드에서는 연결 중에도 기기에만 저장하고 해제 후 최신 기록을 동기화한다',async()=>{
+  const {open,read,write}=device();
+  const store=open();
+  await store.connect();
+  setOfflineMode(true);
+  try {
+    await store.progress(profile(8));
+    await store.progress(profile(7));
+    await store.sync();
+    const cached=open();
+    await cached.connect();
+    expect((await cached.progress()).tickets).toBe(7);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(write).not.toHaveBeenCalled();
+    expect(store.pending).toBe(true);
+  } finally {
+    setOfflineMode(false);
+  }
+  await store.connect();
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(write).toHaveBeenCalledWith(profile(7),3);
+  expect(store.pending).toBe(false);
 });

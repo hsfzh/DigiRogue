@@ -1,3 +1,4 @@
+import { isOffline } from '../offline';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Save} from '../battle/tower';
 import {initialProfile,readGuest,localProgress,resetProfile} from './runStore';
@@ -98,7 +99,7 @@ export class GameSaves {
     const cached=this.snapshot=this.load();
     let row:Row|null;
     try{
-      if(globalThis.navigator?.onLine===false)throw new Unavailable('처음 로그인할 때는 인터넷 연결이 필요해.');
+      if(isOffline())throw new Unavailable('처음 로그인할 때는 인터넷 연결이 필요해.');
       row=await this.cloud.read();
       this.offline=false;
     }catch(error){
@@ -176,7 +177,7 @@ export class GameSaves {
   }
   private async flush(){
     const data=this.snapshot!;
-    if(globalThis.navigator?.onLine===false){
+    if(isOffline()){
       if(!this.marker)throw new SaveError('기기 저장 공간을 사용할 수 없어. 다시 연결해 줘.');
       this.offline=true;
       return;

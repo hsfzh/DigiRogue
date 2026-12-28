@@ -19,7 +19,9 @@
 .tower .title-account button:is(:hover:enabled,:focus-visible) {background:#fff072;color:#191600;outline:.26cqw solid #fff4a0}
 .title-account p {position:absolute;top:calc(100% + 1cqw);left:0;width:max-content;max-width:60cqw;background:#08182eee;color:#f7f8ff;padding:.6cqw 1cqw;font-size:1.55cqw}
 .title-account p:empty {display:none}
-.tower #reset {font-size:1.9cqw;padding:1.2cqw 2cqw;background:#0b1c38e8;color:#d7eaff;box-shadow:0 0 0 .22cqw #7495b6}
+.tower #offline-mode[data-active="true"] {background:#125344;color:#acffda;box-shadow:0 0 0 .22cqw #65edb8}
+.title-actions .title-account[inert] {opacity:.55}
+.tower #offline-mode,.tower #reset {font-size:1.9cqw;padding:1.2cqw 2cqw;background:#0b1c38e8;color:#d7eaff;box-shadow:0 0 0 .22cqw #7495b6}
 .tower #reset:is(:hover,:focus-visible) {color:#ffc2a2;outline:.26cqw solid #ffa589}
 .tower.title .game-version {
   position:absolute;right:1.5cqw;bottom:1.3cqw;padding:.45cqw .8cqw;

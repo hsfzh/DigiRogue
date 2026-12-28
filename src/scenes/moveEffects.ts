@@ -1,3 +1,4 @@
+import { isOffline } from '../offline';
 import { hiddenDuringCharge, placeSelfEffect } from './effectPlacement';
 import Phaser from 'phaser';
 import type { Action } from '../battle/turn';
@@ -108,7 +109,7 @@ function loadQueue(scene: Phaser.Scene) {
 
 export async function playEffect(scene: Phaser.Scene, action: EffectAction, rate: number,
                                  player: Unit, enemy: Unit, impact: () => void, variant = 0) {
-  if(navigator.onLine===false)return false;
+  if(isOffline())return false;
   const original = effectKeys(scene, action.moveId)[variant];
   if (!original || action.missed) return false;
   const key = replacements[original] ?? original;

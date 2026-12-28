@@ -1,3 +1,4 @@
+import { offlineMode, setOfflineMode } from '../offline';
 import {rarity,ranks,rankColors,factionOf,factions} from '../content/rarity';
 import {rareFrame} from '../content/rarePalette';
 import {rivalOf,rivalName,rivalTeam} from '../battle/rivals';
@@ -89,7 +90,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     void synchronize();
   });
   async function reconnect(){
-    if(!connected||!signedIn||!storage||busy)return;
+    if(offlineMode||!connected||!signedIn||!storage||busy)return;
     try{
       await storage.sync();
       titleState();
@@ -116,19 +117,26 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
           floorLabel(run)+'층 · '+(run.phase==='클리어'?'클리어':run.phase==='패배'?'도전 종료':'이어하기');
       }
     }).catch(()=>{/* 기록을 여는 시점에 저장 오류를 안내한다. */});
+    const toggle=sheet.querySelector<HTMLButtonElement>('#offline-mode')!;
+    toggle.disabled=!connected;
+    toggle.textContent=offlineMode?'온라인 모드로 전환':'오프라인 모드로 플레이하기';
+    toggle.dataset.active=String(offlineMode);
+    account.inert=offlineMode;
     const summary=one('#account-summary');
     summary.hidden=!signedIn;
     if(signedIn){
       one('#nickname').textContent=nickname;
       const time=storage?.lastSaved;
-      one('#last-saved').textContent=connected&&(storage?.offline||storage?.pending||!navigator.onLine)
+      one('#last-saved').textContent=connected&&(offlineMode||storage?.offline||storage?.pending||!navigator.onLine)
         ?(storage?.pending?'기기 저장 · 동기화 대기 중':'오프라인 · 기기 저장')
         :connected&&time?'마지막 서버 저장 '+new Date(time).toLocaleString('ko-KR'):'서버 기록 확인 중';
     }
     const reset=sheet.querySelector<HTMLButtonElement>('#reset')!;
     reset.textContent=signedIn?'서버 데이터 초기화':'데이터 초기화';
-    reset.disabled=!connected||signedIn&&(!navigator.onLine||!!storage?.offline||!!storage?.pending);
-    one('#reset-status').textContent=connected&&!signedIn?'비로그인 · 기기 저장':'';
+    reset.disabled=!connected||offlineMode||signedIn&&(!navigator.onLine||!!storage?.offline||!!storage?.pending);
+    one('#reset-status').textContent=offlineMode
+      ?'오프라인 · 간편 연출 · 기기 저장'+(signedIn?' · 온라인 전환 시 동기화':'')
+      :connected&&!signedIn?'비로그인 · 기기 저장':'';
     if(connected)focusMenu();
   }
   async function synchronize(){
@@ -291,12 +299,18 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
         </button>
       </div>
       <div id="account-summary" hidden><b id="nickname"></b><span id="last-saved"></span></div>
-      <div class="title-actions"><button id="reset">데이터 초기화</button></div>
+      <div class="title-actions"><button id="offline-mode"></button><button id="reset">데이터 초기화</button></div>
       <button class="game-version" aria-label="${version} 패치 노트" title="패치 노트">${version}</button>
       <p id="reset-status" role="status"></p>`,'title');
     one('.title-actions').prepend(account);
     sheet.append(updateButton);
     titleState();
+    on('#offline-mode',()=>{
+      if(!connected||busy)return;
+      setOfflineMode(!offlineMode);
+      titleState();
+      if(!offlineMode&&signedIn)void guard(synchronize);
+    });
     on('.game-version',()=>{
       panelList('패치 노트','',start);
       const body=one('.station-body');
