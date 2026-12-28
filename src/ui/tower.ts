@@ -740,7 +740,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const action=(index:number,slot?:number)=>{
         void update(next=>gear?equip(next.run!,k,index):use(next.run!,k,index,slot),home);
       };
-      const targets=()=>list(k,party.map(f=>f.name+'　HP '+f.hp+'/'+f.maxHp+(gear?'<small>'+(f.plugins?.includes(k)?'해제':'장착')+' · '+(f.plugins?.join(' / ')||'빈 슬롯')+'</small>':'')),
+      const targets=()=>list(k,party.map(f=>f.name+'　HP '+f.hp+'/'+f.maxHp+(f.status?' · '+f.status:'')+(gear?'<small>'+(f.plugins?.includes(k)?'해제':'장착')+' · '+(f.plugins?.join(' / ')||'빈 슬롯')+'</small>':'')),
         party.map(f=>gear?!!f.plugins?.includes(k)||!!count(r,k):usable(r,k,f)),j=>{
           const f=party[j]!;
           if(k==='PP 회복 셀')list('회복할 기술',f.slots.map(t=>move(t.id).name+'　'+t.pp+'/'+move(t.id).pp),f.slots.map((_,n)=>usable(r,k,f,n)),n=>action(j,n),targets);

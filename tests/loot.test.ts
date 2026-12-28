@@ -133,7 +133,7 @@ describe('전투 보상 및 상점',()=>{
     r.market!.cards[0]={name:'회복 패치',qty:2,rank:0};
     r.inventory={'회복 패치 55%':1};
     migrateItems(r);migrateItems(r);
-    expect(r.market!.stock).toEqual({'기본 패치':2});
+    expect(r.market!.stock).toEqual({'기본 패치':2,'만병통치약':1});
     expect(amount(r,'좋은 패치')).toBe(1);
     claim(r,0);expect(r.patches).toBe(4);
   });
@@ -316,4 +316,33 @@ describe('파티 경험치',()=>{
     expect(gains(state)).toEqual([27,0,0]);
     expect(amount(state.run,'경험치 증폭기')).toBe(1);
   });
+});
+
+it('만병통치약은 복구 키트와 가격과 할인이 같고 기존 상점에서도 한 번만 구매한다',()=>{
+  const r=clear();
+  const price=(name:string)=>goods(r).find(g=>g.name===name)!.price;
+  expect(price('만병통치약')).toBe(160);
+  grant(r,'할인 프로그램',1);
+  expect(price('만병통치약')).toBe(price('복구 키트'));
+  r.bits=144;
+  delete r.market!.stock['만병통치약'];
+  migrateItems(r);
+  buy(r,'만병통치약');
+  expect(r.bits).toBe(0);
+  expect(amount(r,'만병통치약')).toBe(1);
+  migrateItems(r);
+  expect(r.market!.stock['만병통치약']).toBe(0);
+});
+
+it.each(['독','맹독','화상','마비','잠듦','얼음'] as const)('만병통치약으로 %s 해제 시 HP를 유지한다',status=>{
+  const r=clear(),f=r.battle.player;
+  grant(r,'만병통치약',1);
+  f.hp=5;f.status=null;
+  expect(()=>use(r,'만병통치약',0)).toThrow();
+  f.hp=0;f.status=status;f.counter=3;
+  expect(()=>use(r,'만병통치약',0)).toThrow();
+  f.hp=5;
+  use(r,'만병통치약',0);
+  expect(f).toMatchObject({hp:5,status:null,counter:0});
+  expect(amount(r,'만병통치약')).toBe(0);
 });

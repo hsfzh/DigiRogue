@@ -66,6 +66,7 @@ const patchFor=(floor:number)=>patches.filter(p=>p.min<=floor).at(-1)!;
 const supplies:Record<string,string>={
   '기본 스캐너':'체력이 낮을수록 스캔 성공률 상승','정밀 스캐너':'성공률 +15%p','고성능 스캐너':'성공률 +30%p',
   ...Object.fromEntries(patches.map(p=>[p.name,'HP '+p.heal+' 회복'])),'복구 키트':'기절한 동료 HP 40% 복구','PP 회복 셀':'기술 하나의 PP +10',
+  '만병통치약':'기절하지 않은 동료 한 명의 상태이상 해제',
   '완전 복구 디스크':'기절 포함 HP 전부 회복 · 상태 해제','레벨업 데이터':'생존한 동료 레벨 +1',
   'X항체':'X진화 시 1개 소모 · 완전체 Lv.32, 초궁극체 Lv.75','버스트 코어':'Lv.75 이상 버스트 진화 및 아구몬·파피몬의 유대 진화','진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'파트너 대신 1개를 소모해 조그레스','비트':'상점과 재추첨에 사용'
 };
@@ -88,11 +89,12 @@ export function grant(r:Run,k:string,n:number) {
   else if(k==='조그레스 칩') r.chips+=n;
   else (r.inventory??={})[k]=count(r,k)+n;
 }
+const recoveryPrice=160;
 export function goods(r:Run) {
   const patch=patchFor(r.floor);
   return [
     ['기본 스캐너',60,3,1],['정밀 스캐너',120,2,11],['고성능 스캐너',220,1,31],
-    [patch.name,patch.price,patch.stock,patch.min],['복구 키트',160,1,1],['PP 회복 셀',40,2,1]
+    [patch.name,patch.price,patch.stock,patch.min],['복구 키트',recoveryPrice,1,1],['만병통치약',recoveryPrice,1,1],['PP 회복 셀',40,2,1]
   ].map(([name,price,stock,min])=>({name:String(name),price:Math.ceil(Number(price)*(10-count(r,'할인 프로그램'))/10),stock:Number(stock),min:Number(min)}))
 }
 export const info=describe;
@@ -116,6 +118,7 @@ export function migrateItems(r:Run) {
   }
   if(!r.market)return;
   const {stock,cards}=r.market;
+  stock['만병통치약']??=1;
   for(const c of cards)c.name=rename(c.name);
   const patch=patchFor(r.floor);
   for(const k of Object.keys(stock)){
@@ -271,6 +274,7 @@ export function usable(r:Run,k:string,f:Fighter,slot?:number) {
   if(!amount(r,k)||!['정비','준비','거점'].includes(r.phase)) return false;
   switch(k){
     case '기본 패치':case '좋은 패치':case '고급 패치':return f.hp>0&&f.hp<f.maxHp;
+    case '만병통치약':return f.hp>0&&!!f.status;
     case '복구 키트':return !f.hp;
     case '완전 복구 디스크':return f.hp<f.maxHp||!!f.status;
     case '레벨업 데이터':return f.hp>0&&(!!r.loop||f.level<(r.floor>=91?100:99));
@@ -293,6 +297,7 @@ export function use(r:Run,k:string,index:number,slot?:number) {
       break;
     }
     case '완전 복구 디스크':f.hp=f.maxHp;f.status=null;f.counter=0;break;
+    case '만병통치약':f.status=null;f.counter=0;break;
     case '복구 키트':f.hp=Math.ceil(f.maxHp*.4);break;
     default:f.hp=Math.min(f.maxHp,f.hp+patches.find(p=>p.name===k)!.heal);
   }

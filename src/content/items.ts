@@ -21,7 +21,7 @@ export const icons:Record<string,string>={
   '결전장치':'focus_band',
   '기상증폭기':'mystical_rock',
   '대타분쇄기':'black_belt',
-  '기본 패치':'potion','좋은 패치':'super_potion','고급 패치':'hyper_potion','복구 키트':'revive','PP 회복 셀':'ether',
+  '기본 패치':'potion','좋은 패치':'super_potion','고급 패치':'hyper_potion','복구 키트':'revive','만병통치약':'full_heal','PP 회복 셀':'ether',
   '기본 스캐너':'scanner','정밀 스캐너':'scope_lens','고성능 스캐너':'multi_lens',비트:'nugget',
   '완전 복구 디스크':'max_revive','X항체':'ability_capsule','버스트 코어':'griseous_core','진화 코어':'light_ball','조그레스 칩':'dubious_disc','레벨업 데이터':'rare_candy',
   '분석 렌즈':'wide_lens','경험치 증폭기':'exp_share','경험치 부적':'exp_charm','고급 경험치 부적':'super_exp_charm',
