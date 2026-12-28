@@ -19,6 +19,27 @@ function setup(id='agumon',level=5) {
   return {r,save,b:r.battle};
 }
 describe('100층 타워',()=>{
+  it('현재 성장기 종과 층수에 따라 영웅 보상 문장을 추첨한다',()=>{
+    const {r,b}=setup('agumon',75);
+    const first=(chance=0,index=0)=>{
+      const rolls=[.96,chance,index];
+      return drawCards(r,()=>rolls.shift()??0)[0]!;
+    };
+    r.floor=49;
+    expect(first().name).toBe('용기의 문장');
+    expect(first(.1).name).not.toBe('용기의 문장');
+    r.floor=51;
+    expect(first(.1).name).toBe('용기의 문장');
+    b.playerBench=[fighter('gabumon',5,b.player.iv)];
+    expect(first(0,.5).name).toBe('우정의 문장');
+    b.player=fighter('greymon',75,b.player.iv);
+    expect(first().name).toBe('우정의 문장');
+    r.market={cards:[first()],rolls:0,stock:{}};
+    b.playerBench=[];
+    expect(first().name).not.toContain('문장');
+    claim(r,0);
+    expect(r.claimedItem).toBe('비트');
+  });
   it('수호자 단계와 후보 수를 확인하고 이전 저장에서 잘못된 예고만 교체한다',()=>{
     const stages=[0,1,1,2,2,3,3,3,4,4];
     const sizes=[39,152,152,199,199,150,150,150,34,1];
@@ -217,8 +238,8 @@ describe('진화 및 조그레스',()=>{
     ['beelzebumon','beelzebumon-x','X항체'],
     ['lucemon-falldown-mode','lucemon-satan-mode','버스트 코어'],
     ['omegamon','omegamon-x','X항체'],
-    ['agumon','agumon-bond-of-bravery','버스트 코어'],
-    ['gabumon','gabumon-bond-of-friendship','버스트 코어'],
+    ['agumon','agumon-bond-of-bravery','용기의 문장'],
+    ['gabumon','gabumon-bond-of-friendship','우정의 문장'],
     ['metalgarurumon','metalgarurumon-x','X항체']
   ] as const)('%s → %s 진화 조건과 기술 습득을 확인한다',(from,id,item)=>{
     const {r,b,save}=setup(from,74);

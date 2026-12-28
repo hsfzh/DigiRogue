@@ -1,7 +1,7 @@
 import {rarity} from '../content/rarity';
 import type {Run,Save} from './tower';
 import {species} from '../content/catalog';
-import {grant,amount,count,team,learnedMoves,rebuild} from './loot';
+import {crests,grant,amount,count,team,learnedMoves,rebuild} from './loot';
 import type {Fighter} from './rules';
 
 export const mode='imperialdramon-fighter-mode';
@@ -34,7 +34,7 @@ export function options(r:Run,f:Fighter){
     const x=isX(l.id);
     const special=!l.partner&&species(l.id).stage===4;
     const kind=l.partner?'조그레스':x?'X진화':l.id.includes('-bond-of-')?'유대 진화':special?'버스트 진화':l.id===mode?'모드 체인지':'일반 진화';
-    const item=x?'X항체':special?'버스트 코어':undefined;
+    const item=x?'X항체':special?(crests.find(c=>c.form===l.id)?.name??'버스트 코어'):undefined;
     const partners=team(r).filter(p=>p.instance!==f.instance&&p.speciesId===l.partner);
     const level=special?burstLevel:threshold(l.id);
     const next=level+interval*(Math.floor((f.level-level)/interval)+1);

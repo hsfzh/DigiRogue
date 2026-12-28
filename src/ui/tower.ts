@@ -13,7 +13,7 @@ import {canStudy,drawBatch,drawEgg,eggWins,exchange,points,researchCost,tiers,we
 import {descriptions,traitFor,combos,activeCombos} from '../battle/traits';
 import {burstLevel,options,evolve,preview,unlockRoutes,setMove} from '../battle/evolution';
 import {areas,zone,regionOptions,regions,regionLegends} from '../battle/encounters';
-import {claimEvolutionReward,evolutionRewards,partyLimit,gear,gearPool,learnedMoves} from '../battle/loot';
+import {crests,refreshCrests,claimEvolutionReward,evolutionRewards,partyLimit,gear,gearPool,learnedMoves} from '../battle/loot';
 import {syncPartnerData,tactic,prepare,prepareGuardian,scannerProtected,levelStats,decideSkill,recordGrowth} from '../battle/tower';
 import {rooms,loss,events,eventEnabled,chooseEvent,visit,rest,research,leave,specialPrice,specialBuy} from '../battle/rooms';
 import {amount,migrateItems,buy,claim,count,equip,goods,grade,held,info,isGear,isScanner,items,rerollPrice,scanners,upgrades,usable,use} from '../battle/loot';
@@ -45,6 +45,8 @@ async function scanEffect(parent:HTMLElement,success:boolean,rate:number,refunde
 }
 
 function icon(k:string){
+  const crest=crests.find(c=>c.name===k);
+  if(crest)return `<img alt="" src="${import.meta.env.BASE_URL}icons/${crest.icon}.png">`;
   const name=icons[k]??(isGear(k)?defaultGear:defaultItem);
   return `<img alt="" src="${import.meta.env.BASE_URL}assets/reference/pokerogue-assets/images/items/${name}.png">`;
 }
@@ -669,6 +671,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   }
   function store(focus=0) {
     const r=save.run!, m=r.market!, shop=goods(r).filter(g=>g.min<=r.floor);
+    refreshCrests(r);
     const entries=[...shop.map(g=>g.name),...m.cards.map(c=>c.name)];
     const price=rerollPrice(r);
     const ready=members(r.battle).some(f=>options(r,f).some(o=>!o.reason));
@@ -732,7 +735,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const home=()=>bag(back,afterReward);
     list(acquired?'도구 관리 · '+acquired+' 획득':'도구 관리',[
       ...keys.map(k=>icon(k)+k+' ×'+amount(r,k)+'<small>'+info(k)+(isGear(k)?'<br>'+comboHint(k):'')+'</small>'),
-      '전설 코어 ×'+(r.legendaryCores??0)+' · 진화 코어 ×'+r.cores+' · 조그레스 칩 ×'+r.chips+' · 버스트 코어 ×'+(r.burstCores??0)+' · X항체 ×'+(r.xAntibodies??0),...buffs,
+      '전설 코어 ×'+(r.legendaryCores??0)+' · 진화 코어 ×'+r.cores+' · 조그레스 칩 ×'+r.chips+' · 버스트 코어 ×'+(r.burstCores??0)+' · X항체 ×'+(r.xAntibodies??0),...crests.filter(c=>count(r,c.name)).map(c=>c.name+' ×'+count(r,c.name)),...buffs,
       ...teamBonuses(r.battle)
     ],keys.map(()=>true),i=>{
       const k=keys[i]!,gear=isGear(k);
@@ -765,7 +768,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const tabs=party.map((p,i)=>`<button class="member ${i===index?'go':''}">${p.name} · Lv.${p.level}</button>`).join('');
     const choices=rows.map(o=>`<button class="route" ${o.reason?'disabled':''}>
       <div class="portrait">${art(o.id,!!o.reason&&o.kind==='일반 진화',f.rare)}</div>
-      <div><small>${rankTag(o.id)} · ${o.kind}${o.needsLegend?' · 전설 코어 1개':''}${o.kind==='X진화'?' · X항체 1개':''}${o.item==='버스트 코어'?' · 버스트 코어 1개 · Lv.'+burstLevel:''}${o.partner?' · 칩 또는 '+species(o.partner).name:''}</small>
+      <div><small>${rankTag(o.id)} · ${o.kind}${o.needsLegend?' · 전설 코어 1개':''}${o.kind==='X진화'?' · X항체 1개':''}${o.item&&o.kind!=='X진화'?' · '+o.item+' 1개 · Lv.'+burstLevel:''}${o.partner?' · 칩 또는 '+species(o.partner).name:''}</small>
       <b>${species(o.id).name}</b><span>${o.reason||'진화 가능 ▶'}</span></div></button>`).join('');
     panelList('진화 · 조그레스',`<div class="tabs">${tabs}</div>
       <div class="party-head"><span>${f.attribute} · ${f.type}　HP ${f.hp}/${f.maxHp}</span>
@@ -1201,7 +1204,8 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       panelList('80층 · 진화 보상 선택',`<div class="station-grid supplies">${evolutionRewards.map(name=>
         `<button class="product evolution-reward">${icon(name)}<b>${name} ×1</b><br><span>보유 ${amount(r,name)}</span></button>`).join('')}</div>
         <p>조그레스 칩 · 파트너 대신 1개를 소모해 조그레스</p>
-        <p>버스트 코어 · Lv.${burstLevel} 이상 버스트 진화 및 아구몬·파피몬의 유대 진화</p>
+        <p>버스트 코어 · Lv.${burstLevel} 이상 버스트 진화</p>
+        <p>Lv.${burstLevel} 이상 유대 진화 · 아구몬은 용기의 문장, 파피몬은 우정의 문장 1개 소모</p>
         <p>X항체 · Lv.${burstLevel} 이상에서 X진화 경로가 있는 디지몬을 초궁극체로 진화</p>`);
       when('.evolution-reward',i=>void update(next=>claimEvolutionReward(next.run!,i)));
       return;

@@ -63,12 +63,17 @@ const patches=[
   {name:'고급 패치',min:51,price:100,stock:2,heal:200},
 ];
 const patchFor=(floor:number)=>patches.filter(p=>p.min<=floor).at(-1)!;
+export const crests=[
+  {base:'agumon',form:'agumon-bond-of-bravery',name:'용기의 문장',icon:'courage'},
+  {base:'gabumon',form:'gabumon-bond-of-friendship',name:'우정의 문장',icon:'friendship'}
+];
 const supplies:Record<string,string>={
   '기본 스캐너':'체력이 낮을수록 스캔 성공률 상승','정밀 스캐너':'성공률 +15%p','고성능 스캐너':'성공률 +30%p',
   ...Object.fromEntries(patches.map(p=>[p.name,'HP '+p.heal+' 회복'])),'복구 키트':'기절한 동료 HP 40% 복구','PP 회복 셀':'기술 하나의 PP +10',
   '만병통치약':'기절하지 않은 동료 한 명의 상태이상 해제',
   '완전 복구 디스크':'기절 포함 HP 전부 회복 · 상태 해제','레벨업 데이터':'생존한 동료 레벨 +1',
-  'X항체':'X진화 시 1개 소모 · 완전체 Lv.32, 초궁극체 Lv.75','버스트 코어':'Lv.75 이상 버스트 진화 및 아구몬·파피몬의 유대 진화','진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'파트너 대신 1개를 소모해 조그레스','비트':'상점과 재추첨에 사용'
+  'X항체':'X진화 시 1개 소모 · 완전체 Lv.32, 초궁극체 Lv.75','버스트 코어':'Lv.75 이상 버스트 진화',
+  '용기의 문장':'Lv.75 이상 아구몬의 유대 진화 시 1개 소모','우정의 문장':'Lv.75 이상 파피몬의 유대 진화 시 1개 소모','진화 코어':'일반 진화에 사용하는 자원','조그레스 칩':'파트너 대신 1개를 소모해 조그레스','비트':'상점과 재추첨에 사용'
 };
 export type Card={name:string;rank:number;qty:number};
 export type Market={cards:Card[];rolls:number;stock:Record<string,number>};
@@ -139,7 +144,21 @@ export function gearPool(r:Run,rank:number){
   }
   return pool;
 }
-export function drawCards(r:Run,random:()=>number) {
+function eligibleCrests(r:Run){
+  return crests.filter(c=>!r.rookie&&team(r).some(f=>f.speciesId===c.base));
+}
+// A party change during maintenance must also invalidate an already rolled crest.
+export function refreshCrests(r:Run){
+  const eligible=eligibleCrests(r);
+  if(r.market)r.market.cards=r.market.cards.map(c=>
+    crests.some(x=>x.name===c.name&&!eligible.includes(x))?cash(c.rank):c);
+}
+export function drawCards(r:Run,random:()=>number,rolls=0) {
+  const eligible=eligibleCrests(r);
+  // PokéRogue init-modifier-pools.ts: RARE_FORM_CHANGE_ITEM shares one
+  // Rogue slot. Use Classic's full ordinary pool without access bracelets.
+  const weight=6*Math.min(4,Math.ceil((r.floor+10*(r.loop??0))/50));
+  const crestChance=weight/(68+Math.max(3-rolls,0)+weight);
   const cards:Card[]=[];
   const types=[...new Set(team(r).flatMap(f=>f.slots.map(t=>move(t.id))).filter(m=>m.category!=='변화').map(m=>m.type))];
   const pool:Card[]=[];
@@ -167,6 +186,13 @@ export function drawCards(r:Run,random:()=>number) {
     if(count(r,'행운의 디지타마') && random()<count(r,'행운의 디지타마')*.1) rank=Math.min(4,rank+1);
     if(rank<4&&team(r).some(f=>f.rare)&&random()<.08)rank++;
     if(! (r.floor%10) && i===2+count(r,'추가 보급 슬롯') && !cards.some(c=>c.rank>=2)) rank=Math.max(2,rank);
+    if(rank===3&&eligible.length){
+      const available=eligible.filter(x=>!cards.some(c=>c.name===x.name)&&count(r,x.name)<9);
+      if(available.length&&random()<crestChance){
+        cards.push({rank,name:pick(available).name,qty:1});
+        continue;
+      }
+    }
     const choices=pool.filter(c=>c.rank===rank&&fits(r,c)&&!cards.some(d=>d.name===c.name||c.name==='타입 코어'&&d.name.endsWith(' 코어')&&isGear(d.name)));
     const card=choices.length?pick(choices):cash(rank);
     cards.push(card.name==='타입 코어'?{...card,name:pick(types)+' 코어'}:card);
@@ -197,9 +223,10 @@ export function buy(r:Run,k:string) {
 export function reroll(r:Run,random:()=>number) {
   const m=check(r),price=rerollPrice(r);
   if(r.bits<price) throw new Error('잔액 부족');
-  r.bits-=price;m.rolls++;m.cards=drawCards(r,random);
+  r.bits-=price;m.rolls++;m.cards=drawCards(r,random,m.rolls);
 }
 export function claim(r:Run,index:number) {
+  refreshCrests(r);
   const c=check(r).cards[index];
   if(!c||!fits(r,c)) throw new Error('선택 불가');
   grant(r,c.name,c.qty);
@@ -268,7 +295,7 @@ export function equip(r:Run,k:string,index:number) {
   Object.assign(f,next);
 }
 export function items(r:Run) {
-  return ['기본 패치',...Object.keys(r.inventory??{})].filter(k=>amount(r,k)>0&&supplies[k]&&!isScanner(k)&&k!=='비트');
+  return ['기본 패치',...Object.keys(r.inventory??{})].filter(k=>amount(r,k)>0&&supplies[k]&&!crests.some(c=>c.name===k)&&!isScanner(k)&&k!=='비트');
 }
 export function usable(r:Run,k:string,f:Fighter,slot?:number) {
   if(!amount(r,k)||!['정비','준비','거점'].includes(r.phase)) return false;
