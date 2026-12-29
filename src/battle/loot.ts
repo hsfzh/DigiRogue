@@ -21,7 +21,7 @@ export const upgrades:Record<string,[number,number,string]>={
   '경험치 증폭기':[2,5,partyXpText('경험치 증폭기')],'협동 학습':[2,5,'2마리 이상 출전 시 출전자 경험치 +'+cooperationXp+'%'],'균형 모듈':[2,4,'생존 파티 평균 레벨 미만인 동료 경험치 +'+balanceXp+'%'],
   '데이터 분석기':[2,1,'전투마다 첫 스캔 실패 시 스캐너 반환'],'동기화':[2,1,'대기 동료 생존 시 피해 +15%'],
   '진화 가속':[3,1,'추가 진화 후보를 매 레벨 공개'],'고급 경험치 부적':[3,30,partyXpText('고급 경험치 부적')],'행운의 디지타마':[3,2,'보상 등급 상승 확률 +10%p'],
-  '황금 경험치 부적':[4,10,partyXpText('황금 경험치 부적')],'추가 보급 슬롯':[4,2,'다음부터 보상 후보 +1장'],'백업 시스템':[4,1,'첫 전멸 시 출전자 HP 50% 복구']
+  '황금 경험치 부적':[4,10,partyXpText('황금 경험치 부적')],'추가 보급 슬롯':[4,2,'30층과 60층 클리어 시 보상 후보 +1장'],'백업 시스템':[4,1,'첫 전멸 시 출전자 HP 50% 복구']
 };
 const stats={파워:'attack',마인드:'spAttack',터보:'speed',아머:'defense',배리어:'spDefense',생명:'maxHp'} as const;
 export const gear:Record<string,[number,string]>={
@@ -158,7 +158,7 @@ export function drawCards(r:Run,random:()=>number,rolls=0) {
   // PokéRogue init-modifier-pools.ts: RARE_FORM_CHANGE_ITEM shares one
   // Rogue slot. Use Classic's full ordinary pool without access bracelets.
   const weight=6*Math.min(4,Math.ceil((r.floor+10*(r.loop??0))/50));
-  const crestChance=weight/(68+Math.max(3-rolls,0)+weight);
+  const crestChance=2*weight/(68+Math.max(3-rolls,0)+weight);
   const cards:Card[]=[];
   const types=[...new Set(team(r).flatMap(f=>f.slots.map(t=>move(t.id))).filter(m=>m.category!=='변화').map(m=>m.type))];
   const pool:Card[]=[];
@@ -173,7 +173,7 @@ export function drawCards(r:Run,random:()=>number,rolls=0) {
   if(!r.rookie)add(3,'조그레스 칩');
   add(3,'완전 복구 디스크');
   for(const [k,[rank]] of Object.entries({...gear,...upgrades})) {
-    if(r.rookie&&k==='진화 가속')continue;
+    if(k==='추가 보급 슬롯'||(r.rookie&&k==='진화 가속'))continue;
     add(rank,k);
   }
   if(types.length) add(2,'타입 코어');
@@ -202,9 +202,11 @@ export function drawCards(r:Run,random:()=>number,rolls=0) {
 export function market(r:Run,random:()=>number):Market {
   return {cards:drawCards(r,random),rolls:0,stock:Object.fromEntries(goods(r).filter(g=>g.min<=r.floor).map(g=>[g.name,g.stock]))};
 }
-export const evolutionRewards=['조그레스 칩','버스트 코어','X항체'] as const;
+export function evolutionRewards(r:Run){
+  return ['조그레스 칩','버스트 코어','X항체',...eligibleCrests(r).map(c=>c.name)];
+}
 export function claimEvolutionReward(r:Run,index:number){
-  const name=evolutionRewards[index];
+  const name=evolutionRewards(r)[index];
   if(!name||r.rookie||!r.evolutionReward||r.floor!==80||r.phase!=='정비'||!r.market)throw new Error('진화 보상 선택 불가');
   grant(r,name,1);
   delete r.evolutionReward;

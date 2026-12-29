@@ -6,7 +6,7 @@ import {recordGrowth,decideSkill,levelStats,begin,enter,advance,canEscape,canSca
 import {fighter,choices} from '../src/battle/turn';
 import {cap,guardian,wild,wildStage,foeLevel} from '../src/battle/encounters';
 import {evolve,options,unlockRoutes,setMove} from '../src/battle/evolution';
-import {amount,claimEvolutionReward,drawCards,isGear,rebuild,claim,grant,learnedMoves,team} from '../src/battle/loot';
+import {amount,evolutionRewards,claimEvolutionReward,drawCards,isGear,rebuild,claim,grant,learnedMoves,team} from '../src/battle/loot';
 import {visit,leave,rest,chooseEvent,specialBuy,research} from '../src/battle/rooms';
 import {previewFactor,calculate} from '../src/battle/power';
 import {effectivePower} from '../src/battle/rules';
@@ -19,6 +19,21 @@ function setup(id='agumon',level=5) {
   return {r,save,b:r.battle};
 }
 describe('100층 타워',()=>{
+  it('80층에서 현재 파티의 성장기에 맞는 문장을 하나 선택한다',()=>{
+    const {r,b}=setup('agumon',75);
+    r.floor=80;
+    r.evolutionReward=true;
+    r.market={cards:[],rolls:0,stock:{}};
+    expect(evolutionRewards(r).slice(3)).toEqual(['용기의 문장']);
+    b.playerBench=[fighter('gabumon',5,b.player.iv)];
+    expect(evolutionRewards(r).slice(3)).toEqual(['용기의 문장','우정의 문장']);
+    b.player=fighter('greymon',75,b.player.iv);
+    expect(evolutionRewards(r).slice(3)).toEqual(['우정의 문장']);
+    expect(()=>claimEvolutionReward(r,4)).toThrow();
+    claimEvolutionReward(r,3);
+    expect(amount(r,'우정의 문장')).toBe(1);
+    expect(()=>claimEvolutionReward(r,0)).toThrow();
+  });
   it('현재 성장기 종과 층수에 따라 영웅 보상 문장을 추첨한다',()=>{
     const {r,b}=setup('agumon',75);
     const first=(chance=0,index=0)=>{
@@ -27,9 +42,11 @@ describe('100층 타워',()=>{
     };
     r.floor=49;
     expect(first().name).toBe('용기의 문장');
-    expect(first(.1).name).not.toBe('용기의 문장');
+    expect(first(.155).name).toBe('용기의 문장');
+    expect(first(.156).name).not.toBe('용기의 문장');
     r.floor=51;
-    expect(first(.1).name).toBe('용기의 문장');
+    expect(first(.289).name).toBe('용기의 문장');
+    expect(first(.290).name).not.toBe('용기의 문장');
     b.playerBench=[fighter('gabumon',5,b.player.iv)];
     expect(first(0,.5).name).toBe('우정의 문장');
     b.player=fighter('greymon',75,b.player.iv);
@@ -141,6 +158,7 @@ describe('100층 타워',()=>{
         expect(save.clears).toHaveLength(1);break;
       }
       expect(r.market).toBeDefined();
+      expect(r.market!.cards).toHaveLength(floor>=60?5:floor>=30?4:3);
       if(r.market!.cards[0]!.name==='조그레스 칩')bonusChips+=r.market!.cards[0]!.qty;
       claim(r,0);advance(r);
     }

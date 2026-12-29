@@ -1201,7 +1201,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       on('#home',infinite?start:()=>void update(next=>{delete next.run;},start));return;
     }
     if(r.evolutionReward){
-      panelList('80층 · 진화 보상 선택',`<div class="station-grid supplies">${evolutionRewards.map(name=>
+      panelList('80층 · 진화 보상 선택',`<div class="station-grid supplies">${evolutionRewards(r).map(name=>
         `<button class="product evolution-reward">${icon(name)}<b>${name} ×1</b><br><span>보유 ${amount(r,name)}</span></button>`).join('')}</div>
         <p>조그레스 칩 · 파트너 대신 1개를 소모해 조그레스</p>
         <p>버스트 코어 · Lv.${burstLevel} 이상 버스트 진화</p>

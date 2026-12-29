@@ -578,6 +578,12 @@ function settle(save:Save) {
   run.reward=Math.floor(fixed*(100+15*count(run,'데이터 압축'))/100)+Math.floor(fixed*s.bonus);
   if([8,25].includes(run.floor)&&count(run,'경험치 증폭기')<5){grant(run,'경험치 증폭기',1);report.push('경험치 증폭기 +1');}
   run.bits+=run.reward;
+  // 이전 버전에서 진행 중이던 도전도 다음 승리 때 부족한 슬롯만 채운다.
+  const missingSlots=Math.min(2,Math.floor(run.floor/30))-count(run,'추가 보급 슬롯');
+  if(missingSlots>0){
+    grant(run,'추가 보급 슬롯',missingSlots);
+    report.push('추가 보급 슬롯 +'+missingSlots);
+  }
   incubate(save,report);
   // 100층까지 라이벌 6장, 일반 수호자 18장, 최종 수호자 6장. 무한 도전은 기존 보상을 유지한다.
   const tickets=s.enemy.boss ? (run.loop?1:run.floor===lastFloor?6:2) : run.rival&&!run.loop?1:0;

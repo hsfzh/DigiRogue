@@ -72,6 +72,10 @@ describe('전투 보상 및 상점',()=>{
   });
   it('일반전 등급 구간과 후보 중복, 추가 슬롯을 검사한다',()=>{
     const r=clear();
+    for(let i=0;i<10;i++){
+      const rolls=[.995,i/10];
+      expect(drawCards(r,()=>rolls.shift()??0).map(c=>c.name)).not.toContain('추가 보급 슬롯');
+    }
     grant(r,'추가 보급 슬롯',2);
     for(const [rank,x] of [.59,.6,.85,.95,.99].entries()){
       const cards=drawCards(r,()=>x);
