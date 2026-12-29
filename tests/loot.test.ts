@@ -1,3 +1,4 @@
+import { profileToPersist } from '../src/ui/runStore';
 import { describe,it,expect } from 'vitest';
 import { advance,begin,enter,refresh,escapeBattle,takeTurn,scanChance,type Save } from '../src/battle/tower';
 import { upgrades,gear,info,amount,migrateItems,buy,claim,drawCards,equip,goods,grant,market,rerollPrice,use } from '../src/battle/loot';
@@ -16,6 +17,32 @@ function clear(){
   return run;
 }
 describe('전투 보상 및 상점',()=>{
+  it('무료 보상 확정 전에는 재추첨과 구매를 저장하지 않고 확정 시 함께 저장한다',()=>{
+    const entry:Save={version:1,unlocked:['agumon'],run:clear(),tickets:5};
+    entry.run!.bits=1000;
+    const initial=structuredClone(entry);
+    expect(profileToPersist(undefined,initial,entry)).toBe(entry);
+    const rolled=structuredClone(entry);
+    refresh(rolled.run!);
+    refresh(rolled.run!);
+    expect(rolled.run!.market!.rolls).toBe(2);
+    expect(profileToPersist(entry,entry,rolled)).toBeUndefined();
+    const bought=structuredClone(rolled);
+    buy(bought.run!,'기본 패치');
+    expect(profileToPersist(entry,rolled,bought)).toBeUndefined();
+    const draw=structuredClone(bought);
+    draw.tickets=4;
+    draw.eggs=[{id:'agumon',wins:0,study:true}];
+    const restored=profileToPersist(entry,bought,draw)!;
+    expect(restored.run).toEqual(initial.run);
+    expect(restored.tickets).toBe(4);
+    expect(restored.eggs).toEqual(draw.eggs);
+    const claimed=structuredClone(draw);
+    claim(claimed.run!,0);
+    expect(profileToPersist(entry,draw,claimed)).toBe(claimed);
+    expect(claimed.run!.market).toBeUndefined();
+    expect(entry).toEqual(initial);
+  });
   it('데이터 분석기는 첫 실패에만 사용한 스캐너를 반환하고 턴과 실패 보정은 유지한다',()=>{
     const {run,save}=battle();
     grant(run,'데이터 분석기',1);

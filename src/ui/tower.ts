@@ -1,3 +1,4 @@
+import {profileToPersist} from './runStore';
 import { offlineMode, setOfflineMode } from '../offline';
 import {rarity,ranks,rankColors,factionOf,factions} from '../content/rarity';
 import {rareFrame} from '../content/rarePalette';
@@ -190,6 +191,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     on('#server-save',()=>chooseSave('server'));
   }
   let save:Save;
+  let rewardEntry:Save|undefined;
   let clearBattle:(()=>void)|undefined;
   let busy=false;
   let modal=false;
@@ -277,6 +279,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
   const floorLabel=(r:NonNullable<Save['run']>)=>r.floor+10*(r.loop??0);
   let announcedFloor=0;
   function start() {
+    rewardEntry=undefined;
     announcedFloor=0;
     draft.clear();
     cleanup();
@@ -354,6 +357,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const openMode=(mode:GameMode)=>void guard(async()=>{
       if(!connected)return;
       void enterMobileGame();
+      rewardEntry=undefined;
       save=await progress();
       selectMode(save,mode);
       if(save.run){
@@ -396,7 +400,10 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
           if(before)recordGrowth(r,before,f);
         }
       }
-      save=await progress(next);
+      const profile=profileToPersist(rewardEntry,save,next);
+      if(profile)await progress(profile);
+      if(profile===next)rewardEntry=undefined;
+      save=next;
       if(r?.growth&&then!==render)return growthScreen(then);
       await then();
     });
@@ -670,6 +677,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     sheet.querySelectorAll<HTMLButtonElement>('[data-slot]:enabled').forEach(b=>b.onclick=()=>fn(Number(b.dataset.slot)));
   }
   function store(focus=0) {
+    rewardEntry??=structuredClone(save);
     const r=save.run!, m=r.market!, shop=goods(r).filter(g=>g.min<=r.floor);
     refreshCrests(r);
     const entries=[...shop.map(g=>g.name),...m.cards.map(c=>c.name)];
