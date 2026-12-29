@@ -111,6 +111,7 @@ describe('도전과 수집',()=>{
   });
   it('안전 거점에서 동료 호출 없이 칩만으로 합체하며 파티와 비트를 보존한다',()=>{
     const r=begin('tailmon',['tailmon'],42);
+    r.battle.player=rebuild(r.battle.player,32);
     r.phase='거점';r.room='안전 거점';r.bits=300;r.chips=1;
     r.battle.playerBench=Array.from({length:5},(_,i)=>({...start().battle.player,instance:i+1}));
     r.battle.playerBench[4]!.plugins=['파워'];

@@ -776,7 +776,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
     const tabs=party.map((p,i)=>`<button class="member ${i===index?'go':''}">${p.name} · Lv.${p.level}</button>`).join('');
     const choices=rows.map(o=>`<button class="route" ${o.reason?'disabled':''}>
       <div class="portrait">${art(o.id,!!o.reason&&o.kind==='일반 진화',f.rare)}</div>
-      <div><small>${rankTag(o.id)} · ${o.kind}${o.needsLegend?' · 전설 코어 1개':''}${o.kind==='X진화'?' · X항체 1개':''}${o.item&&o.kind!=='X진화'?' · '+o.item+' 1개 · Lv.'+burstLevel:''}${o.partner?' · 칩 또는 '+species(o.partner).name:''}</small>
+      <div><small>${rankTag(o.id)} · ${o.kind}${o.needsLegend?' · 전설 코어 1개':''}${o.kind==='X진화'?' · X항체 1개':''}${o.item&&o.kind!=='X진화'?' · '+o.item+' 1개 · Lv.'+burstLevel:''}${o.partner?' · Lv.'+o.level+' · 칩 또는 '+species(o.partner).name:''}</small>
       <b>${species(o.id).name}</b><span>${o.reason||'진화 가능 ▶'}</span></div></button>`).join('');
     panelList('진화 · 조그레스',`<div class="tabs">${tabs}</div>
       <div class="party-head"><span>${f.attribute} · ${f.type}　HP ${f.hp}/${f.maxHp}</span>

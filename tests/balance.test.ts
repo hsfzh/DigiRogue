@@ -175,7 +175,7 @@ it('합체형 초궁극체 13종은 칩과 파트너 중 선택한 자원만 소
     const run=begin('agumon',['agumon'],42);
     run.phase='정비';
     run.chips=1;
-    run.battle.player=fighter(f.id,5,firstAgumon);
+    run.battle.player=fighter(f.id,75,firstAgumon);
     run.battle.playerBench=[{...fighter(link.partner,5,firstAgumon),instance:1}];
     expect(()=>evolve({version:1,unlocked:[],run},0,link.id,2)).toThrow();
     expect(run.chips).toBe(1);

@@ -5,8 +5,8 @@ import {crests,grant,amount,count,team,learnedMoves,rebuild} from './loot';
 import type {Fighter} from './rules';
 
 export const mode='imperialdramon-fighter-mode';
-const threshold=(id:string)=>[0,15,32,55][species(id).stage]??Infinity;
 export const burstLevel=75;
+const threshold=(id:string)=>[0,15,32,55,burstLevel][species(id).stage]??Infinity;
 const isX=(id:string)=>id.endsWith('-x');
 export const regular=(id:string)=>species(id).links.filter(l=>!l.partner&&l.id!==mode&&species(l.id).stage<4&&!species(l.id).boss);
 export function prepareRoutes(r:Run,random:()=>number){
@@ -36,16 +36,16 @@ export function options(r:Run,f:Fighter){
     const kind=l.partner?'조그레스':x?'X진화':l.id.includes('-bond-of-')?'유대 진화':special?'버스트 진화':l.id===mode?'모드 체인지':'일반 진화';
     const item=x?'X항체':special?(crests.find(c=>c.form===l.id)?.name??'버스트 코어'):undefined;
     const partners=team(r).filter(p=>p.instance!==f.instance&&p.speciesId===l.partner);
-    const level=special?burstLevel:threshold(l.id);
+    const level=threshold(l.id);
     const next=level+interval*(Math.floor((f.level-level)/interval)+1);
     const open=plan&&((r.research?.[f.speciesId]??0)>=2||plan.core||plan.order.indexOf(l.id)<Math.ceil(plan.order.length/2)+Math.floor((f.level-level)/interval));
     const needsLegend=kind==='일반 진화'&&rarity(species(l.id))===3&&
       !r.knownRoutes?.includes(f.speciesId+'>'+l.id);
     const reason=r.rookie?'성장기 도전':!f.hp?'기절 상태':l.partner?
-      (!partners.length&&!r.chips?'칩 또는 파트너 필요':''):
+      [f.level<level?'Lv.'+level:'',!partners.length&&!r.chips?'칩 또는 파트너 필요':''].filter(Boolean).join(' · '):
       item?[f.level<level?'Lv.'+level:'',amount(r,item)<1?item+' 부족':''].filter(Boolean).join(' · '):
       l.id===mode?'':f.level<level?'Lv.'+level:!open?'다음 공개 Lv.'+next:needsLegend&&!r.legendaryCores?'전설 코어 부족':'';
-    return {...l,kind,item,partners,reason,needsLegend,locked:kind==='일반 진화'&&f.level>=level&&!open};
+    return {...l,kind,item,partners,level,reason,needsLegend,locked:kind==='일반 진화'&&f.level>=level&&!open};
   });
 }
 function target(r:Run,index:number){

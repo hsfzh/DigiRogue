@@ -327,8 +327,19 @@ describe('진화 및 조그레스',()=>{
     for(const row of data.species)for(const l of row.links){
       if(!l.partner)continue;
       total++;results.add(l.id);
-      const {save,r,b}=setup(row.id);
+      const level=species(l.id).stage===4?75:32;
+      const {save,r,b}=setup(row.id,level-1);
       const partner={...fighter(l.partner,5,b.player.iv),instance:2,hp:0};
+      r.chips=1;
+      expect(options(r,b.player).find(o=>o.id===l.id)?.reason).toBe('Lv.'+level);
+      expect(()=>evolve(save,0,l.id)).toThrow();
+      expect(r.chips).toBe(1);
+      r.chips=0;
+      b.playerBench=[partner];
+      expect(()=>evolve(save,0,l.id,2)).toThrow();
+      expect(b.playerBench).toEqual([partner]);
+      b.playerBench=[];
+      b.player=rebuild(b.player,level);
       expect(()=>evolve(save,0,l.id)).toThrow();
       expect(b.player.speciesId).toBe(row.id);
       const copy=structuredClone(save);
@@ -350,7 +361,7 @@ describe('진화 및 조그레스',()=>{
   it('선발을 파트너로 합체하면 선택한 개체만 소모하고 같은 종의 동료와 장비는 보존한다',()=>{
     const {save,r,b}=setup('aquilamon');
     b.player.instance=5;b.player.plugins=['터보'];
-    const base={...fighter('tailmon',30,b.player.iv),instance:7};
+    const base={...fighter('tailmon',32,b.player.iv),instance:7};
     const other={...b.player,instance:8,plugins:['파워']};
     b.playerBench=[other,base];r.chips=1;
     const link=options(r,base).find(o=>o.partner==='aquilamon')!;
