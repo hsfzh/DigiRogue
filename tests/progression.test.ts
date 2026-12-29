@@ -34,6 +34,34 @@ describe('100층 타워',()=>{
     expect(amount(r,'우정의 문장')).toBe(1);
     expect(()=>claimEvolutionReward(r,0)).toThrow();
   });
+  it('80층에서 받은 문장은 같은 층 무료 보상에서도 제외하고 사용 후 복원해도 다시 주지 않는다',()=>{
+    const {r,b,save}=setup('agumon',75);
+    b.playerBench=[fighter('gabumon',5,b.player.iv)];
+    r.floor=80;
+    r.evolutionReward=true;
+    const name='용기의 문장';
+    r.market={cards:[{name,rank:3,qty:1}],rolls:0,stock:{}};
+    claimEvolutionReward(r,3);
+    expect(r.market.cards[0]?.name).toBe('비트');
+    expect(()=>grant(r,name,1)).toThrow();
+    expect(evolutionRewards(r).slice(3)).toEqual(['우정의 문장']);
+    evolve(save,0,'agumon-bond-of-bravery');
+    b.player=fighter('agumon',75,b.player.iv);
+    const restored=JSON.parse(JSON.stringify(r));
+    expect(amount(restored,name)).toBe(0);
+    expect(()=>grant(restored,name,1)).toThrow();
+    expect(evolutionRewards(restored).slice(3)).toEqual(['우정의 문장']);
+    const rolls=[.8,0,0];
+    expect(drawCards(restored,()=>rolls.shift()??0,1)[0]?.name).toBe('우정의 문장');
+    expect(evolutionRewards(setup().r)).toContain(name);
+  });
+  it('일반 보상에서 얻은 우정의 문장은 80층 선택 목록에서 제외한다',()=>{
+    const {r}=setup('gabumon');
+    r.market={cards:[{name:'우정의 문장',rank:3,qty:1}],rolls:0,stock:{}};
+    claim(r,0);
+    r.floor=80;
+    expect(evolutionRewards(r)).not.toContain('우정의 문장');
+  });
   it('현재 성장기 종과 층수에 따라 영웅 보상 문장을 추첨한다',()=>{
     const {r,b}=setup('agumon',75);
     const first=(chance=0,index=0)=>{
@@ -268,10 +296,10 @@ describe('진화 및 조그레스',()=>{
     expect(()=>evolve(save,0,id)).toThrow();
     expect(amount(r,item)).toBe(1);
     b.player=rebuild(b.player,75);
-    grant(r,item,-1);
-    grant(r,item==='X항체'?'버스트 코어':'X항체',1);
-    expect(()=>evolve(save,0,id)).toThrow();
-    grant(r,item,1);
+    const missing=structuredClone(save);
+    grant(missing.run!,item,-1);
+    grant(missing.run!,item==='X항체'?'버스트 코어':'X항체',1);
+    expect(()=>evolve(missing,0,id)).toThrow();
     evolve(save,0,id);
     expect(amount(r,item)).toBe(0);
     expect(save.owned).toContain(id);

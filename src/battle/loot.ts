@@ -84,7 +84,10 @@ export const describe=(k:string)=>supplies[k]??upgrades[k]?.[2]??gear[k]?.[1]??k
 export const partyLimit=6;
 export const team=(r:Run)=>[r.battle.player,...r.battle.playerBench];
 export const isScanner=(k:string):k is Scanner=>scanners.some(name=>name===k);
+// 사용 후에도 수량 0인 키를 남겨 기존 저장에서도 도전별 획득 여부를 구분한다.
+const acquiredCrest=(r:Run,name:string)=>r.inventory?.[name]!==undefined;
 export function grant(r:Run,k:string,n:number) {
+  if(n>0&&crests.some(c=>c.name===k)&&(n!==1||acquiredCrest(r,k)))throw new Error('문장은 도전당 한 번만 획득 가능');
   if(k==='비트') r.bits+=n;
   else if(k===scanners[0]) r.scans+=n;
   else if(k==='기본 패치') r.patches+=n;
@@ -145,7 +148,7 @@ export function gearPool(r:Run,rank:number){
   return pool;
 }
 function eligibleCrests(r:Run){
-  return crests.filter(c=>!r.rookie&&team(r).some(f=>f.speciesId===c.base));
+  return crests.filter(c=>!r.rookie&&!acquiredCrest(r,c.name)&&team(r).some(f=>f.speciesId===c.base));
 }
 // A party change during maintenance must also invalidate an already rolled crest.
 export function refreshCrests(r:Run){
@@ -187,7 +190,7 @@ export function drawCards(r:Run,random:()=>number,rolls=0) {
     if(rank<4&&team(r).some(f=>f.rare)&&random()<.08)rank++;
     if(! (r.floor%10) && i===2+count(r,'추가 보급 슬롯') && !cards.some(c=>c.rank>=2)) rank=Math.max(2,rank);
     if(rank===3&&eligible.length){
-      const available=eligible.filter(x=>!cards.some(c=>c.name===x.name)&&count(r,x.name)<9);
+      const available=eligible.filter(x=>!cards.some(c=>c.name===x.name));
       if(available.length&&random()<crestChance){
         cards.push({rank,name:pick(available).name,qty:1});
         continue;
@@ -209,6 +212,7 @@ export function claimEvolutionReward(r:Run,index:number){
   const name=evolutionRewards(r)[index];
   if(!name||r.rookie||!r.evolutionReward||r.floor!==80||r.phase!=='정비'||!r.market)throw new Error('진화 보상 선택 불가');
   grant(r,name,1);
+  if(crests.some(c=>c.name===name))refreshCrests(r);
   delete r.evolutionReward;
   r.summary=(r.summary??'')+' · '+name+' +1';
 }
