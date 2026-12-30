@@ -1,4 +1,4 @@
-import {registerStarter} from './individual';
+import {axes,labels,recordScan,registerStarter,rollStarterIV} from './individual';
 import data from '../../data/game.json';
 import { species } from '../content/catalog';
 import type { Save } from './tower';
@@ -67,7 +67,7 @@ export function drawEgg(save:Save,target?:string,random=Math.random){
   return tiers[rarity(species(id))]+(target?' · '+species(id).name+' 연구 시작':' 디지타마 획득');
 }
 
-export function incubate(save:Save,report:string[]){
+export function incubate(save:Save,report:string[],random=Math.random){
   save.eggs=(save.eggs??[]).filter(egg=>{
     if(++egg.wins<eggWins)return true;
     if(!egg.study){const counts=save.hatched??={};counts[egg.id]=(counts[egg.id]??0)+1;}
@@ -76,7 +76,17 @@ export function incubate(save:Save,report:string[]){
       save.unlocked.push(egg.id);
       registerStarter(save,egg.id);
       result=species(egg.id).name+' · 신규 해금';
-    }else result=addPoint(save,egg.id);
+    }else{
+      result=addPoint(save,egg.id);
+      if(!egg.study){
+        const iv=rollStarterIV(random);
+        const before=recordScan(save,egg.id,iv);
+        if(before){
+          const gains=axes.filter(k=>iv[k]>before[k]).map(k=>labels[k]+' '+before[k]+'→'+iv[k]);
+          if(gains.length)result+=' · 개체값 '+gains.join(', ');
+        }
+      }
+    }
     if(!egg.study && !save.owned?.includes(egg.id))(save.owned??=[]).push(egg.id);
     const message=(egg.study?'연구 완료　':'부화　')+result;
     report.push(message);

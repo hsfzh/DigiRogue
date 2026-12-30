@@ -438,7 +438,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
             <button class="shard" ${(save.fragments??0)>=3?'':'disabled'}>조각 3개 · 즉시</button></div>`;
         }).join('')||'<p>연구 대상 없음</p>'}`;
     }else{
-      body=`<p>승리·스캔 5회로 부화 · 중복은 연구 +1</p>
+      body=`<p>승리·스캔 5회로 부화 · 중복 부화 시 연구 +1 · 더 높은 개체값만 갱신</p>
         <div class="egg-grid">${waiting.map(e=>`<div>${eggArt(rarity(species(e.id)))}<b>${e.study?species(e.id).name+' 연구':tiers[rarity(species(e.id))]+' 알'}</b>
           <progress max="${eggWins}" value="${e.wins}"></progress>${eggWins-e.wins}승 남음</div>`).join('')}</div>
         <h3>최근 기록</h3><p>${save.hatches?.join('<br>')||'기록 없음'}</p>`;

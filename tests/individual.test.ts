@@ -53,6 +53,34 @@ describe('파트너 개체값',()=>{
     }
     expect(s.starterIV!.patamon).toEqual({...first,hp:10,defense:8});
   });
+  it('중복 부화 시 연구와 함께 기존 최고 개체값을 항목별로 갱신한다',()=>{
+    const s=initialProfile();
+    s.eggs=[{id:'agumon',wins:4}];
+    const rolls=[31,1,20,28,0,25];
+    const report:string[]=[];
+    incubate(s,report,()=>rolls.shift()!/32);
+    const best={...firstAgumon,hp:31,spAttack:28,speed:25};
+    expect(s.starterIV!.agumon).toEqual(best);
+    expect(s.research?.agumon).toBe(1);
+    expect(s.hatched?.agumon).toBe(1);
+    expect(s.scannedCount?.agumon).toBeUndefined();
+    expect(report[0]).toContain('HP 20→31, 스피드 20→25, 특수공격 20→28');
+    expect(s.hatches?.[0]).toBe(report[0]);
+    expect(initialProfile(JSON.parse(JSON.stringify(s))).starterIV!.agumon).toEqual(best);
+  });
+  it('같은 종이 연속 부화하면 연구 상한에서도 개체값을 누적하고 지정 연구는 제외한다',()=>{
+    const s=initialProfile();
+    s.research={agumon:6};
+    s.eggs=[{id:'agumon',wins:4},{id:'agumon',wins:4}];
+    const rolls=[30,0,0,0,0,0,0,31,0,0,0,0];
+    incubate(s,[],()=>rolls.shift()!/32);
+    expect(s.starterIV!.agumon).toEqual({...firstAgumon,hp:30,attack:31});
+    expect(s.fragments).toBe(2);
+    s.eggs=[{id:'agumon',wins:4,study:true}];
+    incubate(s,[],()=>.999);
+    expect(s.starterIV!.agumon).toEqual({...firstAgumon,hp:30,attack:31});
+    expect(s.hatched?.agumon).toBe(2);
+  });
   it('부화와 구버전 해금 기록의 값은 재접속 시 유지된다',()=>{
     const s:Save=initialProfile({version:1,unlocked:['agumon','tentomon'],eggs:[{id:'patamon',wins:4}]});
     incubate(s,[]);

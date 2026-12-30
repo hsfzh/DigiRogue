@@ -16,13 +16,17 @@ export function recordScan(save:Save,id:string,iv:Stats){
   return before;
 }
 
+export function rollStarterIV(random=Math.random):Stats{
+  const roll=()=>Math.floor(random()*32);
+  return {hp:roll(),attack:roll(),defense:roll(),spAttack:roll(),spDefense:roll(),speed:roll()};
+}
+
 export function registerStarter(save:Save,id:string){
   const table=save.starterIV??={};
   if(table[id])return;
   if(id==='agumon'){table[id]={...firstAgumon};return;}
   // 부화 해금 또는 개체값이 남아 있지 않은 구버전 기록에 한 번만 부여한다.
-  const roll=()=>Math.floor(Math.random()*32);
-  table[id]={hp:roll(),attack:roll(),defense:roll(),spAttack:roll(),spDefense:roll(),speed:roll()};
+  table[id]=rollStarterIV();
 }
 
 export function migrateStarters(save:Save){
