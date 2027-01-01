@@ -489,10 +489,13 @@ export function enter(run:Run) {
 }
 
 export function canScan(run:Run) {
-  if(run.floor>=lastFloor || run.loop)return false;
   const {player,enemy}=run.battle;
-  return run.phase==='전투' && !run.battle.pivot && !run.rival && (!run.rookie||!species(enemy.speciesId).stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 &&
-    (run.floor%10===0 || (!enemy.boss && species(enemy.speciesId).stage<4)) && player.hp>0 && !player.charge && !player.forced && !player.effects.recharge;
+  if(enemy.boss && (run.loop || run.floor>=lastFloor))return false;
+  // 이전 버전에서 이미 시작한 90층 초궁극체 전투는 마지막 체력 구간에서만 스캔한다.
+  const stage=species(enemy.speciesId).stage;
+  if(stage===4 && !(run.floor===90 && enemy.boss && run.phaseNumber===segmentCount(run.floor)))return false;
+  return run.phase==='전투' && !run.battle.pivot && !run.rival && (!run.rookie||!stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 &&
+    player.hp>0 && !player.charge && !player.forced && !player.effects.recharge;
 }
 
 export function scanChance(run:Run,key:Scanner='기본 스캐너') {

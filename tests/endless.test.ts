@@ -116,7 +116,7 @@ it.each([10,90])('%i층 수호자 스캔은 보상을 지급하고 일반 개체
   expect(run.phase).toBe('정비');
 });
 
-it('99층까지 스캔 가능하고 100층부터는 무한 모드 일반 전투에서도 소모 없이 거부한다',()=>{
+it('100층부터 수호자 스캔은 거부하고 무한 모드 일반 전투는 영입을 허용한다',()=>{
   const run=cleared();
   encounter(run,99);
   expect(canScan(run)).toBe(true);
@@ -133,7 +133,27 @@ it('99층까지 스캔 가능하고 100층부터는 무한 모드 일반 전투�
   endless(run);
   encounter(run,91);
   expect(run.battle.enemy.boss).toBe(false);
-  blocked();
+  expect(canScan(run)).toBe(true);
+  run.battle.seed=1;
+  const id=run.battle.enemy.speciesId;
+  takeTurn(save,'scan');
+  expect(run.battle.playerBench[0]!.speciesId).toBe(id);
+  expect(run.phase).toBe('정비');
   encounter(run,100);
   blocked();
+});
+
+it('기존 저장의 90층 초궁극체는 마지막 체력 구간에서만 영입하고 스타팅으로 해금하지 않는다',()=>{
+  const run=cleared();
+  encounter(run,90);
+  run.battle.enemy.speciesId='omegamon';
+  expect(canScan(run)).toBe(false);
+  run.phaseNumber=2;
+  expect(canScan(run)).toBe(true);
+  const save={version:1 as const,run,unlocked:['agumon'],owned:[] as string[]};
+  run.battle.seed=1;
+  takeTurn(save,'scan');
+  expect(run.battle.playerBench[0]).toMatchObject({speciesId:'omegamon',boss:false});
+  expect(save.owned).toContain('omegamon');
+  expect(save.unlocked).not.toContain('omegamon');
 });

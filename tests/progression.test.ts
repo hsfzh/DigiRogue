@@ -86,21 +86,23 @@ describe('100층 타워',()=>{
     expect(r.claimedItem).toBe('비트');
   });
   it('수호자 단계와 후보 수를 확인하고 이전 저장에서 잘못된 예고만 교체한다',()=>{
-    const stages=[0,1,1,2,2,3,3,3,4,4];
-    const sizes=[39,152,152,199,199,150,150,150,34,1];
+    const stages=[0,1,1,2,2,3,3,3,3,4];
+    const sizes=[39,152,152,199,199,150,150,150,37,1];
     stages.forEach((stage,i)=>{
       const floor=(i+1)*10;
       const pool=new Set(Array.from({length:500},(_,n)=>guardian(floor,()=>n/500)));
       expect(pool.size).toBe(sizes[i]);
       for(const id of pool){
         expect(species(id).stage).toBe(stage);
+        if(floor===90)expect(rarity(species(id))).toBeGreaterThanOrEqual(2);
         expect(guardian(floor,()=>{throw Error('재추첨');},id)).toBe(id);
       }
     });
-    for(const [floor,old] of [[10,'greymon'],[30,'metalgreymon'],[50,'wargreymon'],[90,'wargreymon']] as const){
+    for(const [floor,old] of [[10,'greymon'],[30,'metalgreymon'],[50,'wargreymon'],[90,'omegamon']] as const){
       const r=begin('agumon',['agumon'],42);
       r.phase='선택';r.floor=floor;r.guardians={[floor]:old};
       enter(r);
+      expect(r.battle.enemy.speciesId).not.toBe(old);
       expect(r.battle.enemy.speciesId).toBe(r.guardians![floor]);
       expect(species(r.battle.enemy.speciesId).stage).toBe(stages[floor/10-1]);
     }
@@ -128,7 +130,7 @@ describe('100층 타워',()=>{
       if(g.boss){
         bosses++;
         expect(g.speciesId).toBe(r.guardians![floor]);
-        expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,4,4][floor/10-1]);
+        expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,3,4][floor/10-1]);
         expect(canScan(r)).toBe(floor<100);
         expect(canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);

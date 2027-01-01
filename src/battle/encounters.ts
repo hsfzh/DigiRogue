@@ -19,6 +19,8 @@ const guardianPools=[0,1,2,3,4].map(stage=>data.species
   .filter(f=>f.stage===stage&&!f.boss&&(stage!==0||strongRookie(f)))
   .map(f=>f.id).sort());
 
+const highRankMegas=guardianPools[3]!.filter(id=>rarity(species(id))>=2);
+
 // 아마게몬은 첫 100층 전용. 새 순환의 첫 보스도 직전 보스와 겹치지 않는다.
 export function drawEndlessBoss(remaining:string[],previous:string|undefined,random:()=>number){
   const pool=guardianPools[4]!;
@@ -31,8 +33,8 @@ export function drawEndlessBoss(remaining:string[],previous:string|undefined,ran
 
 export function guardian(floor:number,random:()=>number,previous?:string){
   if(floor===100)return data.finalBoss;
-  const stage=floor===10?0:floor<=30?1:floor<=50?2:floor<=80?3:4;
-  const ids=guardianPools[stage]!;
+  const stage=floor===10?0:floor<=30?1:floor<=50?2:3;
+  const ids=floor===90?highRankMegas:guardianPools[stage]!;
   // 유효한 예고는 유지하고 이전 규칙으로 배정된 후보만 다시 뽑는다.
   if(previous&&ids.includes(previous))return previous;
   return ids[Math.floor(random()*ids.length)]!;
