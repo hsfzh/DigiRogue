@@ -182,7 +182,6 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
   if(b.plugins?.includes('수호방패')&&b.hp*2<=b.maxHp)mult*=.9;
   if(a.plugins?.includes('강타벨트')&&m.power>=80)mult*=1.1;
   if(b.plugins?.includes('방탄조끼')&&m.category==='특수')mult*=.9;
-  if(b.plugins?.includes('방진망토')&&index>0)mult*=.7;
   mult*=synergy(a,b,m,index,critical);
   const value=id===851 && a.stellar ? 100 : power(s,a,b,m,draw,index);
   if (value<=0) return 0;

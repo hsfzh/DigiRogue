@@ -955,7 +955,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       ${cards('영입')}
       <div class="actions"><button id="decline">영입 포기</button></div></div>`);
     const join=(i:number|null)=>void update(next=>recruit(next.run!,i));
-    on('#decline',()=>confirmChoice('영입 포기 · 스타팅 해금 유지','포기',()=>join(null),recruitment));
+    on('#decline',()=>confirmChoice(species(f.speciesId).starter?'영입 포기 · 스타팅 해금 유지':'영입 포기 · 스캔 기록 유지','포기',()=>join(null),recruitment));
     slots(i=>confirmChoice(members(r.battle)[i]!.name+' 방출 → '+f.name+' 영입','교체',()=>join(i),recruitment));
   }
 
@@ -1180,7 +1180,7 @@ export function mountTower(parent:HTMLElement, display:(b:Battle)=>Promise<void>
       const updates=before?changed.map(k=>labels[k]+' '+before[k]+' → '+best[k]).join('<br>')||'변동 없음':'신규 등록';
       show(`<div class="box iv-panel">${ivChart(f.iv)}
         <div class="iv-info"><h2>${f.rare?'✦ 희귀 개체 스캔':'스캔 성공'}</h2><b>${f.name} · Lv.${f.level}</b>
-        ${f.rare?'<p>잠재 · '+f.trait+'　보상 승급 기회 8%</p>':''}<strong>스타팅 기록</strong><p>${updates}</p>
+        ${f.rare?'<p>잠재 · '+f.trait+'　보상 승급 기회 8%</p>':''}<strong>${species(f.speciesId).starter?'스타팅 기록':'개체값 기록 · 스타팅 제외'}</strong><p>${updates}</p>
         <button id="cancel" class="go" autofocus>${r.phase==='영입'?'영입 선택':'확인'}</button></div></div>`,'dialog');
       on('#cancel',()=>void update(next=>{delete next.run!.scanReport;}));
       return;

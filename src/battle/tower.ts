@@ -203,6 +203,7 @@ function create(s:Battle,id:string,level:number,instance:number,registered?:Stat
 export function scanRecruit(f:Fighter){
   const unit=fighter(f.speciesId,f.level,f.iv);
   unit.instance=f.instance;
+  unit.boss=false;
   unit.history=f.history;
   unit.hp=Math.ceil(unit.maxHp/2);
   if(f.rare){
@@ -489,8 +490,8 @@ export function enter(run:Run) {
 
 export function canScan(run:Run) {
   const {player,enemy}=run.battle;
-  return run.phase==='전투' && !run.battle.pivot && !run.rival && (!run.rookie||!species(enemy.speciesId).stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 && !enemy.boss &&
-    species(enemy.speciesId).stage<4 && player.hp>0 && !player.charge && !player.forced && !player.effects.recharge;
+  return run.phase==='전투' && !run.battle.pivot && !run.rival && (!run.rookie||!species(enemy.speciesId).stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 &&
+    (run.floor%10===0 || (!enemy.boss && species(enemy.speciesId).stage<4)) && player.hp>0 && !player.charge && !player.forced && !player.effects.recharge;
 }
 
 export function scanChance(run:Run,key:Scanner='기본 스캐너') {
@@ -538,14 +539,14 @@ function settle(save:Save) {
   const living=members(s).filter(f=>f.hp);
   const avg=living.reduce((sum,f)=>sum+f.level,0)/Math.max(1,living.length);
   const balance=count(run,'균형 모듈');
-  const cooperation=run.active.length>1?count(run,'협동 학습'):0;
+  const cooperation=run.loop?0:Math.min(5,count(run,'협동 학습'));
   const base=run.floor===100?450:[65,150,230,300,450][species(s.enemy.speciesId).stage]!;
   const source=(base*s.enemy.level/5+1)*(run.rival?1.5:1)*(run.floor>=10&&run.floor<20?1.25:1);
   const report:string[]=[];
   delete run.growth;
-  function finish(f:Fighter) {
-    const bonus=run.active.includes(f.instance)?cooperation:0;
-    let xp=f.hp&&f.level<s.levelCap?source*(100+cooperationXp*bonus)/100:0;
+  let overflow=0;
+  const awards=members(s).map(f=>{
+    let xp=f.hp?source:0;
     for(const k of f.plugins??[]) {
       const rate=gearXpBonuses[k];
       if(rate)xp=Math.floor(xp*(100+rate)/100);
@@ -557,7 +558,24 @@ function settle(save:Save) {
       if(bonus)xp=Math.floor(xp*(100+bonus*num)/100);
     }
     if(run.loop&&xp>0)xp=endlessExperience(run,f.level,xp/source);
-    const exp=Math.max(f.experience,Math.min(s.levelCap**3,f.experience+Math.floor(xp)));
+    const capacity=f.hp&&f.level<s.levelCap?Math.max(0,s.levelCap**3-f.experience):0;
+    const gain=Math.min(capacity,Math.floor(xp));
+    overflow+=Math.floor(xp)-gain;
+    return {gain,capacity};
+  });
+  let pool=Math.floor(overflow*cooperation*cooperationXp/100);
+  while(pool>0){
+    const eligible=awards.filter(a=>a.gain<a.capacity);
+    if(!eligible.length)break;
+    const share=Math.floor(pool/eligible.length),extra=pool%eligible.length;
+    eligible.forEach((a,i)=>{
+      const amount=Math.min(a.capacity-a.gain,share+(i<extra?1:0));
+      a.gain+=amount;
+      pool-=amount;
+    });
+  }
+  function finish(f:Fighter,index:number) {
+    const exp=f.experience+awards[index]!.gain;
     let level=f.level;
     while(level<s.levelCap && (level+1)**3<=exp) level++;
     if(exp>f.experience)report.push(f.name+' +'+(exp-f.experience)+(level!==f.level?' Lv.'+level:''));
@@ -571,8 +589,8 @@ function settle(save:Save) {
     }else if(f.hp)unit.hp=Math.min(unit.maxHp,unit.hp+Math.max(1,Math.floor(unit.maxHp*((run.floor<10?15:run.floor<20?22:run.rookie?10:6)+4*count(run,'자동 복구'))/100)));
     return unit;
   }
-  s.player=finish(s.player);
-  s.playerBench=s.playerBench.map(finish);
+  s.player=finish(s.player,0);
+  s.playerBench=s.playerBench.map((f,i)=>finish(f,i+1));
   const z=zone(run.floor);
   const fixed=s.enemy.boss?100+15*z:run.elite?50+10*z:25+5*z;
   run.reward=Math.floor(fixed*(100+15*count(run,'데이터 압축'))/100)+Math.floor(fixed*s.bonus);
@@ -622,10 +640,11 @@ function settle(save:Save) {
       if(!badges.includes(id)){run.newBadges.push(id);badges.push(id);}
     }
     (save.clears??=[]).push({starter:run.starter??s.player.history?.[0]??s.player.speciesId,party:members(s).map(f=>f.speciesId),bits:run.bits});
-    return;
+    if(!run.candidate)return;
+  }else{
+    prepare(run);
+    if(!run.candidate) run.market=market(run,()=>roll(s));
   }
-  prepare(run);
-  if(!run.candidate) run.market=market(run,()=>roll(s));
   run.phase=run.candidate ? '영입':'정비';
   if (run.candidate && members(s).length<partyLimit) recruit(run,members(s).length);
 }
@@ -646,6 +665,7 @@ export function recruit(run:Run,slot:number|null) {
     if(!run.growth.rows.length)delete run.growth;
   }
   delete run.candidate;
+  if(run.floor===lastFloor){run.phase='클리어';return;}
   prepare(run);
   run.market=market(run,()=>roll(b));
   run.phase='정비';
@@ -698,7 +718,12 @@ export function takeTurn(save:Save,input:Input):Action[] {
       run.scanned=true;
       const counts=save.scannedCount??={};counts[f.speciesId]=(counts[f.speciesId]??0)+1;
       run.scanReport={before:recordScan(save,f.speciesId,f.iv)};
-      if (!save.unlocked.includes(f.speciesId)) save.unlocked.push(f.speciesId);
+      if (species(f.speciesId).starter){
+        if (!save.unlocked.includes(f.speciesId)) save.unlocked.push(f.speciesId);
+      }else{
+        const owned=save.owned??=[];
+        if(!owned.includes(f.speciesId))owned.push(f.speciesId);
+      }
       b.result='승리';
       settle(save);
       return [];

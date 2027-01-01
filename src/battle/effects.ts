@@ -46,10 +46,15 @@ export function confuse(s:Battle,b:Fighter,draw:Draw) {
   if (!b.effects.confusion && !b.team.safe && !(s.terrain==='안개' && grounded(b,s.field)))
     b.effects.confusion=2+draw(4);
 }
+function blocksSecondary(b:Fighter,id:number){
+  return b.plugins?.includes('방진망토') && move(id).category!=='변화';
+}
+
 export function secondary(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
   const chance=move(id).chance;
   const roll=(percent=chance)=>percent<0 || percent>=100 || draw(100)<percent;
   if ([503,592,815,902].includes(id) && b.status==='얼음') cure(b);
+  if (blocksSecondary(b,id)) return true;
   const ailment=ailments.get(id);
   if (ailment && roll() && !condition(s,b,ailment,draw) && move(id).category==='변화' && id!==672) return false;
   if ((id===161 || id===827) && roll()) {
@@ -107,6 +112,7 @@ export function triggerItems(f:Fighter){
   if(f.plugins.includes('충전열매')&&f.slots.some(t=>!t.pp&&t.id!==165))eat(f,f,'충전열매');
 }
 export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
+  const blocked=blocksSecondary(b,id);
   const x=a.effects,y=b.effects,team=a.team;
   const bench=reserve(s,a);
   if (weather[id]) { s.weather=weather[id]!; s.field.weather=5; }
@@ -125,8 +131,8 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
   if ([229,866].includes(id)) { delete x.seed; delete x.bind; }
   if ([882,432].includes(id)) clearTraps(b);
   if ([432,798,861].includes(id)) { delete s.field.terrain; s.terrain=''; }
-  if ([169,212,335,615,662,677,753,746].includes(id) && b.type!=='고스트') y.trapped=-1;
-  if ([180,826].includes(id)) {
+  if (!blocked && [169,212,335,615,662,677,753,746].includes(id) && b.type!=='고스트') y.trapped=-1;
+  if (!blocked && [180,826].includes(id)) {
     const slot=b.slots.find(t=>t.id===b.last);
     if (slot) slot.pp=Math.max(0,slot.pp-(id===180 ? 4 : 3));
   }
@@ -137,7 +143,7 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
   }
   switch (id) {
     case 50: y.disabled=4; y.sealed=b.last; break;
-    case 73: case 738: if (b.type!=='풀') y.seed=-1; break;
+    case 73: case 738: if (!blocked && b.type!=='풀') y.seed=-1; break;
     case 99: x.rage=-1; break;
     case 102: case 166: {
       if (b.last && ![102,166,165,144].includes(b.last) && !a.slots.some(t=>t.id===b.last)) {
@@ -222,7 +228,7 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
     case 470: case 471: for (const stat of (id===470 ? ['defense','spDefense'] : ['attack','spAttack']) as (keyof Pick<Fighter,'attack'|'defense'|'spAttack'|'spDefense'>)[])
       a[stat]=b[stat]=Math.floor((a[stat]+b[stat])/2); break;
     case 477: y.telekinesis=y.float=3; break;
-    case 479: case 614: y.grounded=-1; if ([19,340,507].includes(b.charge)) b.charge=0; break;
+    case 479: case 614: if(blocked) break; y.grounded=-1; if ([19,340,507].includes(b.charge)) b.charge=0; break;
     case 487: delete b.extraType; b.type='물'; break;
     case 493: y.simple=3; break;
     case 505: heal(a,a.maxHp/2); break;
@@ -239,7 +245,7 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
     case 664: if (b.status==='화상') cure(b); break;
     case 666: heal(a,a.maxHp*(s.terrain==='풀' ? 2/3 : .5)); break;
     case 673: x.laser=2; break;
-    case 675: y.silent=2; break;
+    case 675: if(!blocked) y.silent=2; break;
     case 682: case 892: a.type=''; break;
     case 683: [a.speed,b.speed]=[b.speed,a.speed]; break;
     case 685: if (b.status) { cure(b); heal(a,a.maxHp/2); } break;
@@ -261,12 +267,12 @@ export function after(s:Battle,a:Fighter,b:Fighter,id:number,draw:Draw) {
       const f=bench.find(f=>!f.hp);
       if (f) f.hp=Math.max(1,Math.floor(f.maxHp/2)); break;
     }
-    case 864: y.salt=-1; break;
+    case 864: if(!blocked) y.salt=-1; break;
     case 882: a.substitute=b.substitute=0; break;
-    case 903: y.slow=3; break;
-    case 917: y.healBlock=2; break;
+    case 903: if(!blocked) y.slow=3; break;
+    case 917: if(!blocked) y.healBlock=2; break;
   }
-  boost(id,a,b,s,draw);
+  boost(id,a,b,s,draw,blocked);
 }
 
 const values = new Set(['sealed','encored','fainted','wishHp','taken','guard','turns','stored','remaining','confusion','rock','spikes','web','toxic']);

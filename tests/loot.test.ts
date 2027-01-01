@@ -1,3 +1,5 @@
+import { training } from "../src/battle/turn";
+import { after,secondary } from "../src/battle/effects";
 import { profileToPersist } from '../src/ui/runStore';
 import { describe,it,expect } from 'vitest';
 import { advance,begin,enter,refresh,escapeBattle,takeTurn,scanChance,type Save } from '../src/battle/tower';
@@ -331,11 +333,26 @@ describe('파티 경험치',()=>{
     state.run.battle.playerBench[0]!.plugins=['학습 플러그인'];
     expect(gains(state)).toEqual([43,64,43]);
   });
-  it('교체해도 기본량이 줄지 않으며 협동 학습은 출전자만 적용한다',()=>{
+  it('협동 학습은 상한 초과분만 균등 분배한다',()=>{
     const state=party();
     state.run.active.push(1);
     grant(state.run,'협동 학습',1);
-    expect(gains(state)).toEqual([37,37,27]);
+    expect(gains(state)).toEqual([27,27,27]);
+    for(const qty of [1,5]){
+      const next=party(),b=next.run.battle;
+      b.player.level=b.levelCap;
+      b.player.experience=b.levelCap**3;
+      grant(next.run,'협동 학습',qty);
+      expect(gains(next)).toEqual(qty===1?[0,30,29]:[0,41,40]);
+    }
+  });
+  it('분배 도중 상한에 닿은 동료의 잔여분을 다시 나눈다',()=>{
+    const state=party(),b=state.run.battle;
+    b.player.level=b.levelCap;
+    b.player.experience=b.levelCap**3;
+    b.playerBench[0]!.experience=b.levelCap**3-30;
+    grant(state.run,'협동 학습',5);
+    expect(gains(state)).toEqual([0,30,51]);
   });
   it('기절과 레벨 상한을 유지하고 승리 보상은 다음 전투부터 적용한다',()=>{
     const state=party();
@@ -376,4 +393,24 @@ it.each(['독','맹독','화상','마비','잠듦','얼음'] as const)('만병�
   use(r,'만병통치약',0);
   expect(f).toMatchObject({hp:5,status:null,counter:0});
   expect(amount(r,'만병통치약')).toBe(0);
+});
+
+it('방진망토는 공격의 상태 이상과 풀죽음, 혼란, 능력 하락을 막고 변화 기술은 허용한다',()=>{
+  for(const cloak of [true,false]){
+    const s=training(),a=s.enemy,b=s.player;
+    b.type='물';
+    if(cloak)b.plugins=['방진망토'];
+    for(const id of [609,252,60])secondary(s,a,b,id,()=>0);
+    after(s,a,b,196,()=>0);
+    expect(b.status).toBe(cloak?null:'마비');
+    expect(!!b.effects.flinch).toBe(!cloak);
+    expect(!!b.effects.confusion).toBe(!cloak);
+    expect(b.speedStage).toBe(cloak?0:-1);
+    if(cloak){
+      secondary(s,a,b,86,()=>0);
+      after(s,a,b,43,()=>0);
+      expect(b.status).toBe('마비');
+      expect(b.defenseStage).toBe(-1);
+    }
+  }
 });

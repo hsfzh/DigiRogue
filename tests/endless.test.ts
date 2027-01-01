@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import data from '../data/game.json';
-import {begin,canScan,endless,endlessExperience,enter,prepareGuardian,takeTurn,type Run} from '../src/battle/tower';
+import {begin,canScan,recruit,endless,endlessExperience,enter,prepareGuardian,takeTurn,type Run} from '../src/battle/tower';
 import {grant,rebuild,usable,use} from '../src/battle/loot';
 
 function cleared(seed=123){
@@ -38,7 +38,7 @@ it('아마게몬 이후 매 34회마다 초궁극체 전원이 한 번씩 나오
     expect(run.battle.seed).toBe(seed);
     encounter(run,100);
     expect(run.battle.enemy).toMatchObject({speciesId:predicted,boss:true,level:100+5*i});
-    expect(canScan(run)).toBe(false);
+    expect(canScan(run)).toBe(true);
     sequence.push(predicted);
   }
   expect(sequence.slice(0,pool.length).sort()).toEqual(pool);
@@ -103,4 +103,36 @@ it('전투 선택과 경험치 보너스가 달라도 500층까지 보스와의 
       expect(Math.abs(level-boss)).toBeLessThan(12);
     }
   }
+});
+
+it.each([10,90,100])('%i층 수호자 스캔은 보상을 지급하고 일반 개체로 영입한다',floor=>{
+  const run=begin('agumon',['agumon'],42);
+  encounter(run,floor);
+  const save={version:1 as const,run,unlocked:['agumon'],tickets:0};
+  run.battle.seed=1;
+  takeTurn(save,'scan');
+  expect(run.battle.playerBench[0]).toMatchObject({speciesId:run.battle.enemy.speciesId,boss:false});
+  expect(save.tickets).toBe(floor===100?6:2);
+  expect(run.phase).toBe(floor===100?'클리어':'정비');
+  if(floor===100){
+    expect(save.unlocked).not.toContain(data.finalBoss);
+    endless(run);
+    expect(run.loop).toBe(1);
+  }
+});
+
+it.each([null,2])('100층에서 파티가 가득 차면 영입 결정(%s) 후 클리어한다',slot=>{
+  const run=cleared();
+  encounter(run,100);
+  const b=run.battle;
+  b.playerBench=Array.from({length:5},(_,i)=>({...structuredClone(b.player),instance:i+1}));
+  b.seed=1;
+  const save={version:1 as const,run,unlocked:['agumon'],tickets:0};
+  takeTurn(save,'scan');
+  expect(run.phase).toBe('영입');
+  recruit(run,slot);
+  expect(run.phase).toBe('클리어');
+  expect(run.market).toBeUndefined();
+  expect(save.tickets).toBe(6);
+  expect(b.playerBench[1]!.speciesId).toBe(slot===null?'agumon':data.finalBoss);
 });

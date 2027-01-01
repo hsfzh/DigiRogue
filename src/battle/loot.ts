@@ -12,13 +12,13 @@ export const partyXpBonuses:Record<string,number>={
   '경험치 부적':20,'경험치 증폭기':30,'고급 경험치 부적':60,'황금 경험치 부적':100
 };
 export const gearXpBonuses:Record<string,number>={'학습 플러그인':50,'황금 학습 플러그인':150};
-export const cooperationXp=40, balanceXp=40;
+export const cooperationXp=20, balanceXp=40;
 const partyXpText=(key:string)=>'파티 전원 경험치 +'+partyXpBonuses[key]+'%';
 const gearXpText=(key:string)=>'장착한 동료 경험치 +'+gearXpBonuses[key]+'%';
 export const upgrades:Record<string,[number,number,string]>={
   '분석 렌즈':[1,3,'스캔 성공률 +5%p'],'데이터 압축':[1,2,'전투 보수 +15%'],'자동 복구':[1,2,'전투 후 회복 +4%p'],
   '할인 프로그램':[1,2,'상점 가격 −10%'],'재검색':[1,2,'첫 재추첨 비용 −25%'],'경험치 부적':[1,99,partyXpText('경험치 부적')],
-  '경험치 증폭기':[2,5,partyXpText('경험치 증폭기')],'협동 학습':[2,5,'2마리 이상 출전 시 출전자 경험치 +'+cooperationXp+'%'],'균형 모듈':[2,4,'생존 파티 평균 레벨 미만인 동료 경험치 +'+balanceXp+'%'],
+  '경험치 증폭기':[2,5,partyXpText('경험치 증폭기')],'협동 학습':[2,5,'레벨 상한 초과 경험치의 '+cooperationXp+'%를 성장 가능한 생존 동료에게 균등 분배'],'균형 모듈':[2,4,'생존 파티 평균 레벨 미만인 동료 경험치 +'+balanceXp+'%'],
   '데이터 분석기':[2,1,'전투마다 첫 스캔 실패 시 스캐너 반환'],'동기화':[2,1,'대기 동료 생존 시 피해 +15%'],
   '진화 가속':[3,1,'추가 진화 후보를 매 레벨 공개'],'고급 경험치 부적':[3,30,partyXpText('고급 경험치 부적')],'행운의 디지타마':[3,2,'보상 등급 상승 확률 +10%p'],
   '황금 경험치 부적':[4,10,partyXpText('황금 경험치 부적')],'추가 보급 슬롯':[4,2,'30층과 60층 클리어 시 보상 후보 +1장'],'백업 시스템':[4,1,'첫 전멸 시 출전자 HP 50% 복구']
@@ -42,7 +42,7 @@ export const gear:Record<string,[number,string]>={
   '연격밴드':[1,'같은 기술을 연속으로 명중시키면 두 번째부터 피해 +10%'],
   '방탄조끼':[2,'특수 공격으로 받는 피해 −10%'],
   '반격장갑':[1,'상대가 먼저 행동하면 피해 +10%'],
-  '방진망토':[2,'다단 공격 두 번째 타격부터 받는 피해 −30%'],
+  '방진망토':[2,'상대 공격 기술의 상태 이상·혼란·풀죽음·능력 하락 등 부가 효과 차단'],
   '돌격부츠':[1,'출전 첫 행동의 피해 +12%'],
   '결전장치':[3,'마지막 생존자라면 주는 피해 +20%'],
   '수호방패':[1,'HP가 절반 이하일 때 받는 피해 −10%'],
@@ -187,7 +187,7 @@ export function drawCards(r:Run,random:()=>number,rolls=0) {
   if(!r.rookie)add(3,'조그레스 칩');
   add(3,'완전 복구 디스크');
   for(const [k,[rank]] of Object.entries({...gear,...upgrades})) {
-    if(k==='추가 보급 슬롯'||(r.rookie&&k==='진화 가속'))continue;
+    if(k==='추가 보급 슬롯'||(r.loop&&k==='협동 학습')||(r.rookie&&k==='진화 가속'))continue;
     add(rank,k);
   }
   if(types.length) add(2,'타입 코어');

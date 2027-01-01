@@ -88,7 +88,7 @@ export function grounded(f: Fighter, field: Battle['field']) {
     ((f.type !== '비행' || f.effects.roost) && f.extraType!=='비행' && !f.effects.float));
 }
 
-export function boost(id: number, a: Fighter, b: Fighter, state: Battle, draw: (n:number)=>number) {
+export function boost(id: number, a: Fighter, b: Fighter, state: Battle, draw: (n:number)=>number, blocked=false) {
   if (id===851 && a.stellar) { change(a,atk,-1); change(a,spa,-1); }
   if (id===856 && a.commander) change(a,a.commander,1);
   if (id === 599 && b.status !== '독' && b.status !== '맹독') return;
@@ -104,7 +104,7 @@ export function boost(id: number, a: Fighter, b: Fighter, state: Battle, draw: (
     if (possible.length) change(a,possible[draw(possible.length)]!,2);
   }
   if (id === 114 || id === 739) Object.assign(a,neutral);
-  if ([114,739,499].includes(id)) Object.assign(b,neutral);
+  if (!blocked && [114,739,499].includes(id)) Object.assign(b,neutral);
   if (id === 272 || id === 494) {
     const highest = id === 272;
     const src = highest ? b : a, dest = highest ? a : b;
@@ -123,5 +123,8 @@ export function boost(id: number, a: Fighter, b: Fighter, state: Battle, draw: (
   if (!list) return;
   const chance = id === 843 ? 50 : move(id).chance;
   if (chance > 0 && chance < 100 && draw(100) >= chance) return;
-  for (const entry of list) change(entry.own ? a : b,entry.stat,entry.amount,!entry.own);
+  for (const entry of list) {
+    if (blocked && !entry.own && entry.amount<0) continue;
+    change(entry.own ? a : b,entry.stat,entry.amount,!entry.own);
+  }
 }
