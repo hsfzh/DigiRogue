@@ -45,8 +45,8 @@ export const gear:Record<string,[number,string]>={
   '방진망토':[2,'다단 공격 두 번째 타격부터 받는 피해 −30%'],
   '돌격부츠':[1,'출전 첫 행동의 피해 +12%'],
   '결전장치':[3,'마지막 생존자라면 주는 피해 +20%'],
-  '기상증폭기':[1,'날씨가 활성화된 동안 피해 +10%'],
-  '대타분쇄기':[1,'분신을 공격할 때 피해 +50%'],
+  '수호방패':[1,'HP가 절반 이하일 때 받는 피해 −10%'],
+  '강타벨트':[1,'기본 위력 80 이상인 기술의 피해 +10%'],
   '연쇄 회로':[2,'다단 공격 두 번째 타격부터 피해 +40%'],'약점 추적':[2,'상태 이상 상대에게 피해 +30%'],
   마무리:[1,'상대 HP ⅓ 이하에서 피해 +25%'],속공:[2,'먼저 행동하면 피해 +10%'],
   '정밀 조준':[1,'급소 피해 +50%'],'가속 변환':[2,'스피드 단계가 양수면 피해 +20%'],
@@ -115,14 +115,24 @@ export function migrateItems(r:Run) {
     r.inventory=Object.fromEntries(Object.entries(r.inventory).map(([key,n])=>
       [key==='경험치 공유'?'경험치 증폭기':key,n]));
   }
-  if(r.claimedItem==='경험치 공유')r.claimedItem='경험치 증폭기';
-  if(r.summary)r.summary=r.summary.replaceAll('경험치 공유','경험치 증폭기');
+  const replaced=new Map([['기상증폭기','수호방패'],['대타분쇄기','강타벨트']]);
+  if(r.summary){
+    r.summary=r.summary.replaceAll('경험치 공유','경험치 증폭기');
+    for(const [old,key] of replaced)r.summary=r.summary.replaceAll(old,key);
+  }
   const rename=(k:string)=>k==='경험치 공유'?'경험치 증폭기':k==='회복 패치'?'기본 패치':k.startsWith('회복 패치 ')?'좋은 패치':
-    k.startsWith('대형 패치')?'고급 패치':k;
+    k.startsWith('대형 패치')?'고급 패치':replaced.get(k)??k;
   for(const [k,n] of Object.entries(r.inventory??{})){
     if(rename(k)===k)continue;
     grant(r,rename(k),n);
     delete r.inventory![k];
+  }
+  for(const f of [...team(r),r.candidate])if(f?.plugins)f.plugins=f.plugins.map(rename);
+  if(r.claimedItem)r.claimedItem=rename(r.claimedItem);
+  if(r.special)r.special=r.special.map(rename);
+  if(r.lab){
+    r.lab.key=rename(r.lab.key);
+    r.lab.choices=r.lab.choices.map(rename);
   }
   if(!r.market)return;
   const {stock,cards}=r.market;
@@ -132,6 +142,7 @@ export function migrateItems(r:Run) {
   for(const k of Object.keys(stock)){
     if(rename(k)===k)continue;
     if(k.startsWith('회복 패치'))stock[patch.name]??=Math.min(patch.stock,stock[k]!);
+    else if(replaced.has(k))stock[rename(k)]??=stock[k]!;
     delete stock[k];
   }
 }

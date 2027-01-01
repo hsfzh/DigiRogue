@@ -683,7 +683,7 @@ export function takeTurn(save:Save,input:Input):Action[] {
   const scanner=input==='scan'?scanners[0]:typeof input==='object'&&'scanner' in input?input.scanner:null;
   if (scanner && (!canScan(run)||!scanners.includes(scanner)||!amount(run,scanner))) throw new Error('스캔 불가');
   if (typeof input==='object'&&'item' in input) throw new Error('전투 중에는 도구를 직접 사용할 수 없습니다');
-  const enemy=b.pivot?(b.pivot.enemyMove??150):chooseEnemy(b);
+  const enemy=b.pivot?(b.pivot.enemyMove??150):chooseEnemy(b,b.enemy.boss||!!run.rival?.length);
   if (scanner) {
     grant(run,scanner,-1);
     if (Math.floor(roll(b,100))<scanChance(run,scanner)) {

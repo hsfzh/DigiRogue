@@ -179,8 +179,8 @@ export function calculate(s:Battle,a:Fighter,b:Fighter,m:Move,draw:Draw,roll:num
   if(a.plugins?.includes('반격장갑')&&b.effects.acted)mult*=1.1;
   if(a.plugins?.includes('돌격부츠')&&!a.effects.turns)mult*=1.12;
   if(a.plugins?.includes('결전장치')&&!reserve(s,a).some(f=>f.hp))mult*=1.2;
-  if(a.plugins?.includes('기상증폭기')&&s.field.weather)mult*=1.1;
-  if(a.plugins?.includes('대타분쇄기')&&b.substitute)mult*=1.5;
+  if(b.plugins?.includes('수호방패')&&b.hp*2<=b.maxHp)mult*=.9;
+  if(a.plugins?.includes('강타벨트')&&m.power>=80)mult*=1.1;
   if(b.plugins?.includes('방탄조끼')&&m.category==='특수')mult*=.9;
   if(b.plugins?.includes('방진망토')&&index>0)mult*=.7;
   mult*=synergy(a,b,m,index,critical);

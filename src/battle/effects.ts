@@ -19,10 +19,10 @@ register('화상',[7,52,53,126,172,221,257,261,299,394,424,436,503,517,545,551,5
 register('얼음',[8,58,59,181,423,821]);
 
 export const frostCure = [172,221,257,315,394,503,592,682,780,815,902];
-const weather:Record<number,string> = {201:'모래바람',240:'비',241:'쾌청',258:'싸라기눈',881:'눈',883:'눈'};
-const terrain:Record<number,string> = {580:'풀',581:'안개',604:'전기',678:'정신'};
-const walls:Record<number,string> = {54:'mist',113:'screen',115:'reflect',219:'safe',366:'tailwind',381:'lucky',694:'veil',736:'screen',737:'reflect'};
-const traps:Record<number,string> = {191:'spikes',390:'toxic',446:'rock',564:'web',830:'rock',845:'spikes'};
+export const weather:Record<number,string> = {201:'모래바람',240:'비',241:'쾌청',258:'싸라기눈',881:'눈',883:'눈'};
+export const terrain:Record<number,string> = {580:'풀',581:'안개',604:'전기',678:'정신'};
+export const walls:Record<number,string> = {54:'mist',113:'screen',115:'reflect',219:'safe',366:'tailwind',381:'lucky',694:'veil',736:'screen',737:'reflect'};
+export const traps:Record<number,string> = {191:'spikes',390:'toxic',446:'rock',564:'web',830:'rock',845:'spikes'};
 
 export function heal(a:Fighter, hp:number) {
   if (a.hp && !a.effects.healBlock) a.hp=Math.min(a.maxHp,a.hp+Math.max(1,Math.floor(hp)));

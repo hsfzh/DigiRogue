@@ -1,3 +1,4 @@
+import {chooseRanked,statusBenefit} from './enemyAi';
 import {segmentDamage} from './guardian';
 import {endTrait,guardFactor} from './traits';
 import { move, species, statsAt, type Stats } from '../content/catalog';
@@ -110,20 +111,21 @@ export function choices(actor:Fighter,s?:Battle) {
   return ids.length ? ids : [165];
 }
 
-export function chooseEnemy(s:Battle) {
+export function chooseEnemy(s:Battle,smart=s.enemy.boss||s.enemyBench.length>0) {
   const {enemy:a,player:b}=s;
   const ids=choices(a,s);
+  if(ids.length===1)return ids[0]!;
   function score(id:number) {
     const m=currentMove(s,a,b,id);
-    if (m.category==='변화') return 0;
+    const acc=accuracy(s,a,b,m);
+    const chance=acc<0 ? 1 : Math.min(1,acc/100);
+    if (m.category==='변화')return chance*statusBenefit(s,id,isTargeted(id));
     if (m.priority>0 && s.terrain==='정신' && grounded(b,s.field) ||
         id===798 && !s.terrain || id===138 && b.status!=='잠듦' ||
         id===173 && a.status!=='잠듦' || id===682 && a.type!=='불꽃' || id===892 && a.type!=='전기' ||
         id===918 && !choices(b,s).some(i=>priority(s,b,i)>0 && move(i).category!=='변화')) return -1;
     const fixed=(n:number)=>Math.floor(n/2);
     const range=calculate(s,a,b,m,fixed,85)+calculate(s,a,b,m,fixed,100);
-    const acc=accuracy(s,a,b,m);
-    const chance=acc<0 ? 1 : Math.min(1,acc/100);
     const party=1+reserve(s,a).filter(f=>f.hp).length;
     const count=hitCount(id,fixed,party);
     let expectation=0;
@@ -131,9 +133,14 @@ export function chooseEnemy(s:Battle) {
       ([167,813].includes(id) ? i : 1);
     if (has(id,'MultiHit') && hitCount(id,()=>0,party)!==hitCount(id,n=>n-1,party))
       expectation=chance*3;
-    return range ? range/2*expectation : -1;
+    const damage=range/2*expectation;
+    if(!damage)return 0;
+    const charge=preparation.includes(id)&&!a.charge&&
+      !([76,669].includes(id)&&s.weather==='쾌청'||id===905&&s.weather==='비');
+    if(!charge&&range/2>=b.hp&&!b.substitute)return (150+10*Math.max(0,m.priority))*chance;
+    return Math.min(100,100*damage/b.hp)*(charge ? .55 : 1);
   }
-  return ids.reduce((best,id)=>score(id)>score(best) ? id : best);
+  return chooseRanked(ids.map(id=>({id,value:score(id)})),s,smart);
 }
 
 function isTargeted(id:number) {
