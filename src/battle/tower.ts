@@ -489,6 +489,7 @@ export function enter(run:Run) {
 }
 
 export function canScan(run:Run) {
+  if(run.floor>=lastFloor || run.loop)return false;
   const {player,enemy}=run.battle;
   return run.phase==='전투' && !run.battle.pivot && !run.rival && (!run.rookie||!species(enemy.speciesId).stage) && scanners.some(k=>amount(run,k)>0) && enemy.hp>0 &&
     (run.floor%10===0 || (!enemy.boss && species(enemy.speciesId).stage<4)) && player.hp>0 && !player.charge && !player.forced && !player.effects.recharge;

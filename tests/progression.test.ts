@@ -129,7 +129,7 @@ describe('100층 타워',()=>{
         bosses++;
         expect(g.speciesId).toBe(r.guardians![floor]);
         expect(species(g.speciesId).stage).toBe([0,1,1,2,2,3,3,3,4,4][floor/10-1]);
-        expect(canScan(r)).toBe(true);
+        expect(canScan(r)).toBe(floor<100);
         expect(canEscape(r)).toBe(false);
         const normal=fighter(g.speciesId,g.level,g.iv);
         expect(g.maxHp).toBe(Math.floor(normal.maxHp*([90,100,135,145,160,212,212,212,212,208][floor/10-1]!)/100));
